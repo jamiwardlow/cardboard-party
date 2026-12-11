@@ -25,6 +25,7 @@ an event so a volunteer organizer doesn't have to do it by hand or in a spreadsh
 Flask on Google App Engine, Firestore for storage, Cloud Storage for avatars, and Secret Manager
 for secrets. Pages are rendered server-side with Jinja and driven by `fetch()` calls to a JSON API.
 The Discord bot uses HTTP Interactions, not a gateway connection.
+An iOS app (Expo / React Native, in `mobile/`) is planned; see the **iOS app** section of CLAUDE.md.
 
 ## Getting started
 

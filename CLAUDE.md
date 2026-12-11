@@ -13,7 +13,19 @@ After completing any meaningful unit of work:
 
 1. **Commit to git** with a clean, descriptive commit message summarizing *why* the change was made (not just what).
 2. **Push to GitHub** (`git push origin main`).
-3. **Deploy to staging** (`gcloud app deploy staging.yaml --project=cardboard-party-staging`) and verify the change works before considering the task done.
+3. **Verify** before considering the task done:
+   - Backend/web change → deploy to staging (`gcloud app deploy staging.yaml --project=cardboard-party-staging`) and check it there.
+   - `mobile/` change → run it in the iOS Simulator and look at it (see **iOS app** below). Staging deploy only if the backend changed too.
+
+### Parallel tasks
+
+Default is one task, one agent, on `main`. When running 2–3 at once:
+
+- **One git worktree per task** (`git worktree add ../cbp-<task> -b <task>`, or the app's worktree option), merged to `main` when done. Keep tasks on disjoint files (backend vs `mobile/` usually is).
+- **Ports:** Flask `PORT=808x python main.py`, Metro `npx expo start --port 808y`. Never share one.
+- **Simulators:** one device per task (`xcrun simctl list devices available`), so tasks don't fight over one screen.
+- **Staging is one shared project.** Only one task deploys to it at a time, or use `--version=<task> --no-promote` and open `https://<task>-dot-cardboard-party-staging.<region>.r.appspot.com`. Staging data is shared either way.
+- A new worktree has no `venv/` or `node_modules/`: reuse `/Users/wardlowj/cbp/venv/bin/python`, and run `npm install` in `mobile/`.
 
 ### Visual changes
 
@@ -30,8 +42,11 @@ states — modals, accordions, hover — drive the app with the browser tools in
 
 Describing a pixel bug in prose and guessing at CSS is how one mis-centred `vs` label
 turned into three commits and three deploys. Do not report a visual fix you have not seen.
+The same rule holds for `mobile/`: screenshot the Simulator (the `mcp__Claude_Code_iOS_Simulator__control`
+tool's `screenshot`/`inspect`) before calling a screen done.
 
-Do not batch unrelated changes into one commit. Do not deploy to prod unless explicitly asked.
+Do not batch unrelated changes into one commit. Do not deploy to prod, submit to TestFlight, or
+submit to the App Store unless explicitly asked.
 
 ## Commands
 
@@ -98,6 +113,35 @@ environment config — `AVATARS_BUCKET` (GCS bucket, `storage.py`), `CANONICAL_H
 (set only in prod's `app.yaml`), and the per-project OAuth client + Secret Manager
 secrets. Never hardcode environment-specific values; read them from the environment.
 See **DEPLOYING.md** for the full setup and the `--no-promote` safe-deploy flow.
+
+## iOS app (`mobile/`)
+
+**Status: planned, not yet scaffolded.** An Expo / React Native app in `mobile/` of this repo,
+talking to the same Flask JSON API. Read the `expo:*` skills (start with `expo:expo-overview`)
+before writing it. Don't run `expo prebuild` into a root `ios/` folder; keep everything under `mobile/`.
+
+**Mac tooling:** Xcode 27 replaced Simulator.app with **Device Hub**
+(`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`). The simulators themselves are
+unchanged: `xcrun simctl list devices available` lists them (iOS 26.5 and 27.0 runtimes installed),
+and Expo, `simctl` and Claude's iOS Simulator tool all use them. A plugged-in iPhone shows in
+`xcrun devicectl list devices`. Call the control tool's `attach` first so the user can watch.
+
+**Test loop, cheapest first — stop at the first step that answers your question:**
+1. `cd mobile && npx expo start`, press `i`. Simulator with fast refresh; iterate here.
+2. `npx expo run:ios` — local native build in the Simulator, only for native-module/config changes.
+3. `eas build --platform ios --profile preview|production`, then `eas submit --platform ios` → TestFlight.
+   Slow and shared with the outside world: only when 1–2 look right and the user asks.
+   JS-only fixes after that can go out with `eas update`.
+
+**Environments:** same principle as the backend: the app reads its API base URL from build config
+(`EXPO_PUBLIC_API_URL` per EAS profile), never hardcoded. Dev and `preview` → staging API; `production` → prod.
+
+**Open decisions (record the answer here when made):**
+- *Auth.* The API is session-cookie based (`session['user']`, manual Google/Discord OAuth in `routes/auth.py`).
+  A native client needs either `ASWebAuthenticationSession` plus a token endpoint, or a cookie-compatible flow.
+  Nothing in `routes/` supports tokens today.
+- *Design.* `DESIGN.md` tokens are CSS; decide how the 8-bit cartridge theme maps to native and document it there.
+- *CI.* `.github/workflows/ci.yml` runs Python only; add a `mobile/` typecheck/test job when the app exists.
 
 ## Architecture
 

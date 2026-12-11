@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+web (primary), iOS app planned (Expo, `mobile/`)
 
 ## Users
 

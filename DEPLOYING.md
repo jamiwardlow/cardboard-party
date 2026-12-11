@@ -39,6 +39,13 @@ gcloud app services set-traffic default --splits=<VERSION>=1 --project=cardboard
 Note: `--no-promote` still shares the **prod** database/bucket — good for catching
 code/deploy breakage, not for destructive data testing. Use staging for that.
 
+## iOS releases (planned)
+
+The Expo app in `mobile/` ships through EAS, separate from App Engine deploys. Staging-first applies:
+`preview` profile (staging API) → verify → `production` profile (prod API) → `eas submit` → TestFlight.
+Backend changes the app depends on must be live in prod **before** a build that needs them is submitted.
+Commands and the local test loop are in CLAUDE.md under **iOS app**.
+
 ## Local development (fast, isolated)
 
 ```bash
