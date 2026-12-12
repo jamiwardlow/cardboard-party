@@ -8,6 +8,7 @@ is network-free; `validate_decklist` calls Scryfall (bulk name check + fuzzy
 """
 
 import re
+import threading
 import time
 import requests
 from gcp_secrets import get_secret
@@ -118,6 +119,32 @@ def parse_decklist(text: str):
     return main, side
 
 
+_SF_GAP = 0.5            # Scryfall allows 2 req/s on these endpoints
+_sf_lock = threading.Lock()
+_sf_last = 0.0
+
+
+def _scryfall_request(method, path, **kw):
+    """Throttled Scryfall call (≥ _SF_GAP between calls); one retry on 429 honouring
+    Retry-After. ponytail: per-process throttle — N App Engine instances ≈ N× the rate."""
+    global _sf_last
+    for attempt in (0, 1):
+        with _sf_lock:
+            time.sleep(max(0.0, _sf_last + _SF_GAP - time.monotonic()))
+            try:
+                r = requests.request(method, f'{SCRYFALL}{path}', headers=_HEADERS,
+                                     timeout=10, **kw)
+            finally:
+                _sf_last = time.monotonic()
+        if r.status_code != 429 or attempt:
+            return r
+        try:
+            wait = min(float(r.headers.get('Retry-After', 1)), 5)
+        except ValueError:
+            wait = 1
+        time.sleep(wait)
+
+
 def _scryfall_cards(names):
     """(by_name, not_found, reached). by_name maps a lowercased card/face name to
     {'name', 'type_line', 'legalities'}; not_found lists names Scryfall didn't know.
@@ -130,8 +157,8 @@ def _scryfall_cards(names):
     for i in range(0, len(queries), 75):               # collection endpoint caps at 75
         batch = queries[i:i + 75]
         try:
-            r = requests.post(f'{SCRYFALL}/cards/collection', headers=_HEADERS,
-                              json={'identifiers': [{'name': n} for n in batch]}, timeout=10)
+            r = _scryfall_request('POST', '/cards/collection',
+                                  json={'identifiers': [{'name': n} for n in batch]})
             if not r.ok:
                 return {}, [], False
             j = r.json()
@@ -144,7 +171,6 @@ def _scryfall_cards(names):
             for face in (c.get('card_faces') or []):   # DFC / split: index each face name
                 if face.get('name'):
                     by_name[face['name'].lower()] = entry
-        time.sleep(0.1)                                # be polite to Scryfall
     # A name resolved if its full form or its front face was indexed.
     not_found = [n for n in names
                  if n.lower() not in by_name and _front_face(n).lower() not in by_name]
@@ -153,8 +179,7 @@ def _scryfall_cards(names):
 
 def _scryfall_suggest(name: str) -> str:
     try:
-        r = requests.get(f'{SCRYFALL}/cards/named', headers=_HEADERS,
-                         params={'fuzzy': name}, timeout=10)
+        r = _scryfall_request('GET', '/cards/named', params={'fuzzy': name})
         if r.ok:
             return r.json().get('name', '')
     except requests.RequestException:
