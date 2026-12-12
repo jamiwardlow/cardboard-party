@@ -234,3 +234,11 @@ def test_create_returns_complete_field_set():
                 'registration_type', 'registration_cap', 'self_service_drop_enabled'}
     for f in required:
         assert f in cleaned, f'Missing field: {f}'
+
+
+def test_requires_decklists_forced_off_for_limited_formats():
+    from routes.event_fields import clean_event_fields
+    c, _ = clean_event_fields({'format': 'Sealed', 'requires_decklists': True}, partial=True)
+    assert c['requires_decklists'] is False
+    c, _ = clean_event_fields({'format': 'Modern', 'requires_decklists': True}, partial=True)
+    assert c['requires_decklists'] is True

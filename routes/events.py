@@ -33,7 +33,7 @@ import time
 import uuid
 
 logger = logging.getLogger(__name__)
-from event_state import (MAX_TABLE, now_iso, slugify, assign_draft_seat,
+from event_state import (MAX_TABLE, NO_DECKLIST_FORMATS, now_iso, slugify, assign_draft_seat,
                          self_registration_blocked,
                          is_bracket_round, swiss_complete, event_complete,
                          auto_check_in, make_player_entry, pairings_held_back, entry_code_ok)
@@ -318,7 +318,8 @@ def new_event_page():
             if mode is None:
                 mode = 'advanced' if src.get('advanced') else 'simple'
     return render_template('new_event.html', user=get_current_user(), mode=mode,
-                           source=source, today=datetime.date.today().isoformat())
+                           source=source, today=datetime.date.today().isoformat(),
+                           no_decklist_formats=sorted(NO_DECKLIST_FORMATS))
 
 @events_bp.route('/events/<event_id>/edit')
 @login_required
@@ -329,7 +330,8 @@ def edit_event_page(event_id):
     _require_manage(e)
     active_count = len([p for p in e.get('players', []) if not p.get('dropped')])
     return render_template('edit_event.html', user=get_current_user(), event=e,
-                           active_count=active_count)
+                           active_count=active_count,
+                           no_decklist_formats=sorted(NO_DECKLIST_FORMATS))
 
 @events_bp.route('/events/<event_id>/decklists')
 def decklists_page(event_id):

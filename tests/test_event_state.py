@@ -22,3 +22,9 @@ def test_unresolved_bracket_round_is_not_complete_by_default():
 
 def test_finished_status_overrides_an_unresolved_bracket_round():
     assert event_complete(_bracket_event(status='finished')) is True
+
+
+def test_decklists_allowed():
+    from event_state import decklists_allowed
+    assert not any(decklists_allowed(f) for f in ('Draft', 'sealed', ' LIMITED '))
+    assert all(decklists_allowed(f) for f in ('Modern', 'commander', 'Custom', '', None))

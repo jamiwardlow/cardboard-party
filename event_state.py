@@ -13,6 +13,15 @@ from swiss import DRAW_RESULTS, default_num_rounds
 MAX_TABLE = 999
 
 
+# Formats with no constructed decklist (Limited pool is built at the event).
+# Custom and any new format are eligible by default.
+NO_DECKLIST_FORMATS = {'limited', 'draft', 'sealed'}
+
+
+def decklists_allowed(fmt) -> bool:
+    return str(fmt or '').strip().lower() not in NO_DECKLIST_FORMATS
+
+
 def now_iso() -> str:
     """Current UTC time as an ISO string (used to stamp round-timer starts)."""
     return datetime.datetime.now(datetime.timezone.utc).isoformat()

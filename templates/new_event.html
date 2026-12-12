@@ -364,7 +364,8 @@ const GAME_FORMATS = {
   'Magic: The Gathering': ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage',
     'Commander', 'Pauper', 'Draft', 'Sealed', 'Premodern', 'Canlander', 'Custom'],
 };
-const DECKLIST_FORMATS = ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Pauper', 'Premodern', 'Canlander', 'Commander'];
+const NO_DECKLIST_FORMATS = {{ no_decklist_formats | tojson }};
+const decklistsAllowed = f => !NO_DECKLIST_FORMATS.includes((f || '').toLowerCase());
 const IS_ADVANCED = {{ (mode == 'advanced') | tojson }};
 const IS_DUPLICATE = {{ (source is not none) | tojson }};
 
@@ -414,7 +415,7 @@ function populateFormats() {
 function onFormatSelectChange() {
   const format = document.getElementById('e-format-select').value;
   document.getElementById('e-format-custom').classList.toggle('hidden', format !== 'Custom');
-  document.getElementById('e-decklist-opts').classList.toggle('hidden', !DECKLIST_FORMATS.includes(format));
+  document.getElementById('e-decklist-opts').classList.toggle('hidden', !decklistsAllowed(format));
   document.getElementById('e-print-legality-opts').classList.toggle('hidden', format !== 'Premodern');
   _syncStructureToFormat(format);
 }
@@ -550,7 +551,7 @@ async function submitCreateEvent() {
     best_of: parseInt(document.querySelector('[name=best_of]:checked').value) || 3,
   };
   {% if mode == 'advanced' %}
-  body.requires_decklists       = DECKLIST_FORMATS.includes(format);
+  body.requires_decklists       = decklistsAllowed(format);
   body.decklists_required       = document.getElementById('e-decklists-required').checked;
   body.closed_decklists         = document.getElementById('e-closed-decklists').checked;
   body.decklist_visibility_note = document.getElementById('e-decklist-visibility-note').value;

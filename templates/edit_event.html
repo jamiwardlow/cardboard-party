@@ -141,8 +141,7 @@
     <textarea id="ee-contact" rows="2" placeholder="Optional — how to reach the organiser with questions">{{ event.contact | default('') | e }}</textarea>
   </label>
   {%- set event_fmt_lower = (event.format or '')|lower -%}
-  {%- set dl_fmts = ['standard','pioneer','modern','legacy','vintage','pauper','premodern','canlander','commander'] -%}
-  {%- set dl_visible = adv and event_fmt_lower in dl_fmts -%}
+  {%- set dl_visible = adv and event_fmt_lower and event_fmt_lower not in no_decklist_formats -%}
   {%- set pre_visible = adv and event_fmt_lower == 'premodern' -%}
   <div id="ee-decklist-opts"{% if not dl_visible %} class="hidden"{% endif %}>
     <div class="field-group group-divider" style="margin-bottom:0.5rem">
@@ -327,7 +326,8 @@
 <script>
 const EVENT_ID = {{ event.id | tojson }};
 const EE_FORMATS = ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Commander', 'Pauper', 'Draft', 'Sealed', 'Premodern', 'Canlander', 'Custom'];
-const DECKLIST_FORMATS = ['Standard', 'Pioneer', 'Modern', 'Legacy', 'Vintage', 'Pauper', 'Premodern', 'Canlander', 'Commander'];
+const NO_DECKLIST_FORMATS = {{ no_decklist_formats | tojson }};
+const decklistsAllowed = f => !NO_DECKLIST_FORMATS.includes((f || '').toLowerCase());
 let eeAdvanced = {{ event.advanced | tojson }};
 const ACTIVE_COUNT = {{ active_count }};
 
@@ -411,7 +411,7 @@ function onFormatSelectChange() {
 
 function onFormatChange() {
   const fmt = getEeFormat().toLowerCase();
-  const show = eeAdvanced && DECKLIST_FORMATS.some(f => f.toLowerCase() === fmt);
+  const show = eeAdvanced && decklistsAllowed(fmt);
   document.getElementById('ee-decklist-opts').classList.toggle('hidden', !show);
   document.getElementById('ee-print-legality-opts').classList.toggle('hidden', fmt !== 'premodern');
   if (eeAdvanced) _syncStructureToFormat(fmt);
@@ -495,7 +495,7 @@ async function saveEventDetails() {
     structure:        document.getElementById('ee-structure').value,
     planned_cut_size: document.getElementById('ee-structure').value === 'swiss_top_cut'
                         ? (parseInt(document.getElementById('ee-topcut').value) || 0) : 0,
-    requires_decklists: DECKLIST_FORMATS.some(f => f.toLowerCase() === getEeFormat().toLowerCase()),
+    requires_decklists: decklistsAllowed(getEeFormat()),
     decklists_required:       document.getElementById('ee-decklists-required').checked,
     closed_decklists:         document.getElementById('ee-closed-decklists').checked,
     decklist_visibility_note: document.getElementById('ee-decklist-visibility-note').value,

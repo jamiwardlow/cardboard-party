@@ -11,7 +11,7 @@ Returns (cleaned, errors) where errors maps field name → error message string.
 import datetime
 from urllib.parse import urlparse
 from decklist import VALIDATION_FORMATS
-from event_state import MAX_TABLE
+from event_state import MAX_TABLE, decklists_allowed
 
 TOURNAMENT_TAGS = ['Weekly Play', 'Prerelease', 'Regional Championship Qualifier',
                    'Spotlight Series']
@@ -266,5 +266,8 @@ def clean_event_fields(raw: dict, partial: bool = False) -> tuple[dict, dict]:
         for field in ('status', 'registration'):
             if field in raw:
                 c[field] = raw[field]
+
+    if 'format' in c and not decklists_allowed(c['format']):
+        c['requires_decklists'] = False
 
     return c, errors
