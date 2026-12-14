@@ -279,6 +279,7 @@ and falls back to Secret Manager in production. All fetched values are `@lru_cac
 | `DISCORD_CLIENT_SECRET` | Discord OAuth login |
 | `MOXFIELD_USER_AGENT` | Moxfield deck import (`decklist.py`) |
 | `MAPS_API_KEY` | Google Maps autocomplete on event location field |
+| `RESEND_API_KEY` | Outbound email via Resend; sends from `noreply@mail.cardboardparty.gg` (DNS at GoDaddy). No code uses it yet |
 
 - `GOOGLE_CLIENT_ID` stays in `app.yaml` env_variables — it's public (sent to browsers).
 - Discord prod uses command name `cparty`; staging uses `cpstaging` (set via
