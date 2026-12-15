@@ -143,9 +143,11 @@ OTA updates use `runtimeVersion: fingerprint` and apply on next launch, never fo
 only**: installed builds live for months, so never remove or rename a field the app reads.
 
 **Open decisions (record the answer here when made):**
-- *Auth.* The API is session-cookie based (`session['user']`, manual Google/Discord OAuth in `routes/auth.py`).
-  A native client needs either `ASWebAuthenticationSession` plus a token endpoint, or a cookie-compatible flow.
-  Nothing in `routes/` supports tokens today.
+- *Auth.* Decided (#17), not yet built: the app uses opaque per-device bearer tokens (hashed in `auth_tokens`,
+  90-day sliding expiry, Keychain via `expo-secure-store`); the web keeps cookies; `login_required` accepts either.
+  Google/Discord sign-in runs through `ASWebAuthenticationSession` and a one-time code to `cardboardparty://auth`.
+  Sign in with Apple is a third provider on web and app (`apple:<sub>` accounts, auto-link only on a verified
+  non-relay email).
 - *Design.* `DESIGN.md` tokens are CSS; decide how the 8-bit cartridge theme maps to native and document it there.
 - *CI.* Decided (#21): a `mobile` job path-filtered to `mobile/**` (`npm ci`, `tsc --noEmit`, `expo-doctor`, Jest); no EAS builds in CI.
 
