@@ -784,7 +784,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
   .two-col { grid-template-columns: 1fr; }
   .user-name { display: none; }
   .page-header { gap: 0.75rem; }
-  .page-header h1 { font-size: 1.15rem; }
+  .page-header h1 { font-size: 1.6rem; }
   .card-grid { grid-template-columns: 1fr; }
   /* On mobile, let the fixed full-screen backdrop be the scroll container (with
      scroll-chaining contained) so the page behind can't hijack the gesture, and
