@@ -277,7 +277,9 @@ document.addEventListener('keydown', (e) => {
 // A burst of flat, hard-edged squares in the cartridge palette — earned at real
 // milestones (you're registered, your name is in the pairings), never ambient.
 // Respects reduced-motion; a static "sparkle" ring stands in instead.
-const CONFETTI_COLORS = ['var(--accent)', 'var(--pink)', 'var(--green)'];
+const CONFETTI_COLORS = ['var(--accent)', 'var(--yellow)', 'var(--violet)', 'var(--text)'];
+// Mixed sparkle shapes (clip-path tokens in style.css), not squares.
+const CONFETTI_SHAPES = ['var(--star4)', 'var(--star5)', 'var(--burst)', 'var(--diamond)'];
 function burstConfetti(originEl, message) {
   if (!originEl) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -294,7 +296,7 @@ function burstConfetti(originEl, message) {
     piece.className = 'confetti-piece';
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
     const dist = 80 + Math.random() * vw * 0.42;
-    const size = 7 + Math.random() * 6;
+    const size = 10 + Math.random() * 10;
     const fall = Math.max(200, vh - (r.top + r.height / 2)) + Math.random() * 150;
     piece.style.left = `${cx}px`;
     piece.style.top = `${cy}px`;
@@ -306,6 +308,7 @@ function burstConfetti(originEl, message) {
     piece.style.setProperty('--rot', `${(Math.random() - 0.5) * 900}deg`);
     piece.style.setProperty('--sway', `${(Math.random() - 0.5) * 2 * (30 + Math.random() * 40)}px`);
     piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    piece.style.clipPath = CONFETTI_SHAPES[Math.floor(Math.random() * CONFETTI_SHAPES.length)];
     piece.style.animationDuration = reduced ? '0.01s' : `${2.2 + Math.random() * 1}s`;
     layer.appendChild(piece);
   }

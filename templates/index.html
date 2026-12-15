@@ -2,6 +2,18 @@
 {% block title %}Events — Cardboard Party{% endblock %}
 
 {% block content %}
+{% if not user %}
+<section class="hero">
+  <div>
+    <span class="ribbon">Game night, organised</span>
+    <h1>Cardboard Party</h1>
+    <p>Swiss pairings, standings, top cuts and tables for your card-game nights,
+       run from Discord with <strong>/cparty</strong> or right here.</p>
+    <a class="btn btn-primary" href="/auth/login?next=/events/new">Host an event</a>
+  </div>
+  <img src="/static/hero.jpg" alt="" width="768" height="768">
+</section>
+{% endif %}
 <div class="page-header">
   <h1>Events</h1>
   <a class="btn btn-primary" href="/events/new">+ New event</a>
