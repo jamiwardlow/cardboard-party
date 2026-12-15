@@ -218,7 +218,8 @@ These keep their structure. The palette swap gives cards a `--bg2` fill with vio
 blackletter wordmark.
 
 ### Signature: the emblem
-A yellow heart shield (2px black stroke, violet 3px offset shadow) over two lime swords crossed hilts-up
+A yellow heart shield (2px black stroke inside a violet outline, black-edged) over two lime swords crossed
+blades-up, hilts-down
 behind it, on the black ground. Source: `static/favicon.svg`. The 180px `apple-touch-icon.png` and the
 multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to read at
 16px: no lettering on the shield, and no more than two swords.
