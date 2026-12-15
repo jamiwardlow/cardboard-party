@@ -1061,7 +1061,7 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
                 font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1;
                 padding: 0.35rem 2rem 0.45rem; clip-path: var(--ribbon); margin-bottom: 1rem; }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
-.hero img { width: 100%; height: auto; display: block; border: 2px solid var(--ink); }
+.hero img { width: 100%; height: auto; display: block; }
 @media (max-width: 640px) {
   .hero { grid-template-columns: 1fr; padding: 1.1rem; }
   .hero img { max-width: 220px; margin: 0 auto; order: -1; }

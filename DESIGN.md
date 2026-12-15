@@ -177,7 +177,7 @@ Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5
 
 **Landing hero** (signed-out `/` only): a panel with the lime ribbon ("Game night, organised"), the
 blackletter title, a one-line pitch that names `/cparty`, a primary "Host an event" button, and the
-emblem artwork (`static/hero.jpg`) on the right. Under 700px the art moves above the text, capped at
+emblem artwork (`static/hero.png`) on the right. Under 700px the art moves above the text, capped at
 220px.
 
 ## Elevation & Depth
@@ -221,8 +221,8 @@ blackletter wordmark.
 ### Signature: the emblem
 A yellow heart shield (2px black stroke, violet 3px offset shadow) over two lime swords crossed hilts-up
 behind it, on the black ground. Source: `static/favicon.svg`. The 180px `apple-touch-icon.png` and the
-multi-size `favicon.ico` are rendered from it. The hero illustration (`static/hero.jpg`) is a richer
-halftone version of the same emblem with a ring of sparkles. Keep the emblem simple enough to read at
+multi-size `favicon.ico` are rendered from it. The hero illustration (`static/hero.png`) is a heraldic
+halftone shield carrying the heart, a white sparkle on the heart, no swords, on the card colour (`--bg2`). Keep the emblem simple enough to read at
 16px: no lettering on the shield, and no more than two swords.
 
 ### Signature: sparkles
