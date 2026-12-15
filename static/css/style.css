@@ -296,20 +296,21 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
    proud of the page. Hover lifts it further; press flattens it to the page —
    the same physical read as clicking a console controller button. */
 .btn          { display: inline-flex; align-items: center; justify-content: center;
-                gap: 0.4rem; padding: 0.5rem 1rem; min-height: 2.75rem; font-family: var(--font-body);
+                gap: 0.4rem; padding: 0.5rem 1rem; min-height: 2.75rem;
+                font-family: var(--font-label); font-weight: 800; font-stretch: 118%;
+                text-transform: uppercase; letter-spacing: 0.02em; font-size: 0.82rem;
                 border: 2px solid var(--ink); border-radius: var(--radius);
-                background: var(--bg2); color: var(--text); font-size: 0.9rem;
-                font-weight: 600; cursor: pointer; text-decoration: none; line-height: 1;
+                background: var(--bg2); color: var(--text); cursor: pointer; text-decoration: none; line-height: 1;
                 box-shadow: var(--shadow-sm);
                 transition: background 0.1s, border-color 0.1s, transform 0.08s, box-shadow 0.08s;
                 white-space: nowrap; }
 .btn:hover         { background: var(--bg3); border-color: var(--accent);
                      transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
 .btn:active        { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
-.btn-primary       { background: var(--accent-h); color: var(--on-fill); border-color: var(--ink);
-                     font-family: var(--font-label); font-weight: 800; font-stretch: 118%;
-                     text-transform: uppercase; letter-spacing: 0.02em; font-size: 0.82rem; }
+.btn-primary       { background: var(--accent-h); color: var(--on-fill); border-color: var(--ink); }
 .btn-primary:hover { background: var(--accent-hover); border-color: var(--ink); }
+.btn-yellow        { background: var(--yellow-h); color: var(--on-fill); }
+.btn-yellow:hover  { background: var(--accent-hover); border-color: var(--ink); }
 .btn-sm            { padding: 0.5rem 0.95rem; min-height: 2.5rem; font-size: 0.82rem; box-shadow: 1px 1px 0 var(--violet); }
 .btn-sm:hover      { box-shadow: 2px 2px 0 var(--violet); }
 .btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none;
@@ -1047,9 +1048,9 @@ h2, .mode-card strong, .event-comms summary, .round-header strong, .standings th
 .site-logo::before { content: ""; width: 1.35em; height: 1.35em; flex-shrink: 0;
                      background: url('/static/favicon.svg') center / contain no-repeat; }
 
-/* Printed sparkle field behind everything: sparse mixed stars in the three
+/* Printed sparkle field behind everything: sparse mixed stars and hearts, each tilted like scattered confetti, in the three
    inks, low enough in contrast that panels (solid --bg2) cover it. */
-body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.45'%3E%3Cpath fill='%23E3F7A8' d='M30 18Q30 30 42 30Q30 30 30 42Q30 30 18 30Q30 30 30 18Z'/%3E%3Cpath fill='%23A64DFF' d='M200 40l3 9h9l-7 6 3 9-8-5-8 5 3-9-7-6h9z'/%3E%3Cpath fill='%23F2E52E' d='M120 140Q120 150 130 150Q120 150 120 160Q120 150 110 150Q120 150 120 140Z'/%3E%3Cpath fill='%23F4F9E4' d='M232 200l3 3-3 3-3-3z'/%3E%3Cpath fill='%23A64DFF' d='M60 210Q60 217 67 217Q60 217 60 224Q60 217 53 217Q60 217 60 210Z'/%3E%3Cpath fill='%23F4F9E4' d='M170 98l2 2-2 2-2-2z'/%3E%3C/g%3E%3C/svg%3E"); }
+body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.45'%3E%3Cpath fill='%23E3F7A8' transform='translate(30 30) rotate(-14) scale(1)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23A64DFF' transform='translate(203 49) rotate(18) scale(1)' d='M0-9L3-3H9L4 1L6 8L0 4L-6 8L-4 1L-9-3H-3Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(120 150) rotate(22) scale(0.8)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(232 203) rotate(-20) scale(1)' d='M0-4L4 0L0 4L-4 0Z'/%3E%3Cpath fill='%23A64DFF' transform='translate(60 217) rotate(12) scale(0.6)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(170 100) rotate(28) scale(0.8)' d='M0-4L4 0L0 4L-4 0Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(90 60) rotate(-18) scale(1)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23A64DFF' transform='translate(225 125) rotate(16) scale(1.1)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23E3F7A8' transform='translate(35 125) rotate(-24) scale(0.9)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(150 225) rotate(20) scale(0.8)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(185 170) rotate(-12) scale(0.7)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3C/g%3E%3C/svg%3E"); }
 
 /* Landing hero: the pitch for signed-out visitors. */
 .hero { margin-bottom: 2rem; background: var(--bg2);
