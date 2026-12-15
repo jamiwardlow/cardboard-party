@@ -30,7 +30,7 @@
     <nav class="nav-inner">
       <a class="site-logo" href="/">Cardboard Party</a>
       {% if has_public_decklists %}<a class="nav-decklists" href="/decklists">Decklists</a>{% endif %}
-      <a class="nav-decklists" href="/discord-bot">Discord bot</a>
+      <a class="nav-decklists" href="/discord-bot">Discord</a>
       <div class="nav-links" id="nav-admin-link" style="display:none">
         <a href="/admin">Organisers</a>
         <a href="/admin/users">Users</a>
@@ -56,10 +56,8 @@
   </main>
 
   <footer class="site-footer">
-    <a href="/about">About Cardboard Party</a>
-    <span class="footer-sep">·</span>
     {% if has_public_decklists %}<a href="/decklists">Decklists</a><span class="footer-sep">·</span>{% endif %}
-    <a href="/discord-bot">Discord bot</a>
+    <a href="/discord-bot">Discord</a>
     <span class="footer-sep">·</span>
     <a href="/terms">Terms</a>
     <span class="footer-sep">·</span>

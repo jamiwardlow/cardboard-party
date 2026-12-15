@@ -7,7 +7,7 @@ Permission model:
   Anyone can view events and standings.
 """
 
-from flask import Blueprint, request, jsonify, render_template, abort, session
+from flask import Blueprint, request, jsonify, render_template, abort, session, redirect
 from db import (merge_profiles, create_event, get_event, save_event, list_events, delete_event,
                 set_player_dropped, set_player_field,
                 get_admins, is_admin, add_admin, remove_admin,
@@ -260,15 +260,14 @@ def api_public_player_decklist(event_id, player_id):
         return jsonify({'error': 'No decklist'}), 404
     return jsonify({'player_name': p.get('name', ''), 'deck_name': dl.get('name', ''), 'text': text})
 
-# Community Discord server for the "join us" card on /about. Same server across
+# Community Discord server for the "join us" card on /discord-bot. Same server across
 # environments, so it's a constant with an env override rather than per-env config.
 DISCORD_COMMUNITY_GUILD_ID = os.environ.get('DISCORD_COMMUNITY_GUILD_ID',
                                             '1512133524000608276')
 
 @events_bp.route('/about')
 def about():
-    return render_template('about.html', user=get_current_user(),
-                           discord=discord_api.get_widget_info(DISCORD_COMMUNITY_GUILD_ID))
+    return redirect('/discord-bot', 301)  # About page retired; keep old links working
 
 @events_bp.route('/terms')
 def terms():
@@ -293,7 +292,8 @@ def discord_bot():
     account_url = (f'https://discord.com/oauth2/authorize?client_id={app_id}'
                    '&integration_type=1&scope=applications.commands') if app_id else ''
     return render_template('discord_bot.html', user=get_current_user(),
-                           cmd=COMMAND_NAME, invite_url=invite_url, account_url=account_url)
+                           cmd=COMMAND_NAME, invite_url=invite_url, account_url=account_url,
+                           discord=discord_api.get_widget_info(DISCORD_COMMUNITY_GUILD_ID))
 
 @events_bp.route('/events/<event_id>')
 def event_detail(event_id):

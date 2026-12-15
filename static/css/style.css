@@ -1051,9 +1051,8 @@ h2, .mode-card strong, .event-comms summary, .round-header strong, .standings th
    inks, low enough in contrast that panels (solid --bg2) cover it. */
 body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.45'%3E%3Cpath fill='%23E3F7A8' d='M30 18Q30 30 42 30Q30 30 30 42Q30 30 18 30Q30 30 30 18Z'/%3E%3Cpath fill='%23A64DFF' d='M200 40l3 9h9l-7 6 3 9-8-5-8 5 3-9-7-6h9z'/%3E%3Cpath fill='%23F2E52E' d='M120 140Q120 150 130 150Q120 150 120 160Q120 150 110 150Q120 150 120 140Z'/%3E%3Cpath fill='%23F4F9E4' d='M232 200l3 3-3 3-3-3z'/%3E%3Cpath fill='%23A64DFF' d='M60 210Q60 217 67 217Q60 217 60 224Q60 217 53 217Q60 217 60 210Z'/%3E%3Cpath fill='%23F4F9E4' d='M170 98l2 2-2 2-2-2z'/%3E%3C/g%3E%3C/svg%3E"); }
 
-/* Landing hero: the shield-and-swords print beside the pitch. */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 1.5rem;
-        align-items: center; margin-bottom: 2rem; background: var(--bg2);
+/* Landing hero: the pitch for signed-out visitors. */
+.hero { margin-bottom: 2rem; background: var(--bg2);
         border: 2px solid var(--ink); box-shadow: var(--shadow-lg); padding: 1.5rem; }
 .hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.6rem);
            line-height: 0.95; color: var(--text); margin-bottom: 0.9rem; }
@@ -1061,11 +1060,8 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
                 font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1;
                 padding: 0.35rem 2rem 0.45rem; clip-path: var(--ribbon); margin-bottom: 1rem; }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
-.hero img { width: 100%; height: auto; display: block; }
-@media (max-width: 640px) {
-  .hero { grid-template-columns: 1fr; padding: 1.1rem; }
-  .hero img { max-width: 220px; margin: 0 auto; order: -1; }
-}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 640px) { .hero { padding: 1.1rem; } }
 
 /* Dense lists sit on solid ground so the sparkle field never runs under a name. */
 .standings, .player-list, .pairings { background: var(--bg); }
