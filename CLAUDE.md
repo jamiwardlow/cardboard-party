@@ -155,6 +155,8 @@ only**: installed builds live for months, so never remove or rename a field the 
 
 For UI work, `DESIGN.md` (visual system: 8-bit cartridge theme, tokens) and `PRODUCT.md`
 (product context) are the source of truth — read them before changing styles.
+**IP posture** (`PRODUCT.md`, #24): Scryfall-derived features stay free forever, no card images,
+no "Magic"/"MTG" in app name/subtitle/icon/keywords, Fan Content disclaimer on `/legal` and in-app.
 
 All HTML is rendered server-side via Jinja templates and driven client-side by `fetch()`
 calls to a JSON API.
