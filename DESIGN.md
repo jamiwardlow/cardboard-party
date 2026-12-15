@@ -1,6 +1,6 @@
 ---
 name: Cardboard Party
-description: A screen-printed gig poster for game night: blackletter titles, three flat inks on a black sheet, a heart-and-swords emblem, and a sky of sparkles.
+description: A screen-printed gig poster for game night: blackletter titles, three flat inks on a black sheet, a heart-shield emblem, and a sky of sparkles.
 colors:
   bg: "#0D0B10"
   bg2: "#17141C"
@@ -77,7 +77,7 @@ are in wide, heavy caps. Every panel has a hard 2px black outline and a violet s
 off, like a second ink layer printed out of register. There are no gradients, no blur and no rounded
 panels.
 
-Two things make the world: the **emblem** (a heart shield with crossed swords behind it) and the
+Two things make the world: the **emblem** (a shield with a heart and sparkles on it, with crossed swords behind it on the hero only) and the
 **sparkle field** (four-point sparkles mixed with five-point stars and small diamonds). The emblem says
 "we're on your side" and "it's a fight" at once, which is what a friendly tournament is.
 
@@ -219,11 +219,12 @@ These keep their structure. The palette swap gives cards a `--bg2` fill with vio
 blackletter wordmark.
 
 ### Signature: the emblem
-A yellow heart shield (2px black stroke, violet 3px offset shadow) over two lime swords crossed hilts-up
-behind it, on the black ground. Source: `static/favicon.svg`. The 180px `apple-touch-icon.png` and the
-multi-size `favicon.ico` are rendered from it. The hero illustration (`static/hero.jpg`) is a richer
-halftone version of the same emblem with a ring of sparkles. Keep the emblem simple enough to read at
-16px: no lettering on the shield, and no more than two swords.
+A lime heater shield (black stroke, violet offset shadow) carrying a yellow heart with one large and one
+small white sparkle, on the black ground. Source: `static/favicon.svg`; run `gen_favicon.py` to re-render
+the 180px `apple-touch-icon.png` and the multi-size `favicon.ico`. **Small sizes (favicon, app icon,
+logo) are shield only**: crossed swords don't survive at 16-32px. The hero (`static/hero.svg`) is the same
+shield over two crossed lime swords, hilts up, ringed by sparkles. No lettering on the shield, and no
+more than two swords.
 
 ### Signature: sparkles
 - **Ambient field.** The body background is a 260px SVG tile (opacity 0.45) of mixed four-point

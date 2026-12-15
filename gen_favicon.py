@@ -1,54 +1,34 @@
 """
-Generate the favicon raster assets (favicon.ico, apple-touch-icon.png) from the
-brand palette, so they match static/favicon.svg. Run after changing the design:
+Render the raster icons (favicon.ico, apple-touch-icon.png) from
+static/favicon.svg, the hand-maintained source. Run after changing it:
 
     venv/bin/python gen_favicon.py
 
-The SVG is hand-maintained; this script keeps the raster fallbacks in sync.
+Needs Playwright's Chromium (see requirements-test.txt) to rasterize the SVG.
 """
 
-from PIL import Image, ImageDraw
+import io
 
-PURPLE = (167, 139, 250)   # --accent
-PINK   = (244, 114, 182)   # --pink
-GREEN  = (74, 222, 128)    # --green
-WHITE  = (255, 255, 255)
+from PIL import Image
+from playwright.sync_api import sync_playwright
 
-
-def _lerp(a, b, t):
-    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+SVG = 'static/favicon.svg'
 
 
-def _gradient(n):
-    img = Image.new('RGB', (n, n))
-    px = img.load()
-    for y in range(n):
-        for x in range(n):
-            t = (x + y) / (2 * (n - 1)) if n > 1 else 0
-            px[x, y] = _lerp(PURPLE, PINK, t)
-    return img
-
-
-def icon(n, rounded=True):
-    base = _gradient(n).convert('RGBA')
-    if rounded:
-        mask = Image.new('L', (n, n), 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, n - 1, n - 1],
-                                               radius=round(0.22 * n), fill=255)
-        base.putalpha(mask)
-    d = ImageDraw.Draw(base)
-    x0, y0, x1, y1 = 0.31 * n, 0.19 * n, 0.69 * n, 0.81 * n   # the white "card"
-    d.rounded_rectangle([x0, y0, x1, y1], radius=round(0.08 * n), fill=WHITE)
-    # Green "art window" framed in the top half, like a Magic card.
-    m = 0.05 * n
-    d.rounded_rectangle([x0 + m, y0 + m, x1 - m, y0 + 0.42 * (y1 - y0)],
-                        radius=round(0.03 * n), fill=GREEN)
-    return base
+def render(page, n):
+    page.set_viewport_size({'width': n, 'height': n})
+    svg = open(SVG).read().replace('<svg ', f'<svg width="{n}" height="{n}" ', 1)
+    page.set_content(f'<body style="margin:0;line-height:0">{svg}</body>')
+    return Image.open(io.BytesIO(page.screenshot())).convert('RGB')
 
 
 def main():
-    icon(64).save('static/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
-    icon(180, rounded=False).convert('RGB').save('static/apple-touch-icon.png')
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_page()
+        render(page, 64).save('static/favicon.ico', sizes=[(16, 16), (24, 24), (32, 32), (48, 48)])
+        render(page, 180).save('static/apple-touch-icon.png')
+        b.close()
     print('Wrote static/favicon.ico and static/apple-touch-icon.png')
 
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <title>Cardboard Party emblem</title>
+  <rect x="-60" y="-60" width="120" height="120" fill="#0D0B10"/>
+  <defs>
+    <!-- Sword points down from the pommel at y=-30 to the tip at y=46. -->
+    <g id="sword" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 46 5 36V-8H-5V36Z" fill="#E3F7A8"/>
+      <path d="M0 -4V38" stroke="#000" stroke-width="1" fill="none" opacity=".35"/>
+      <rect x="-16" y="-14" width="32" height="6" rx="1.5" fill="#E3F7A8"/>
+      <rect x="-3.5" y="-26" width="7" height="12" fill="#E3F7A8"/>
+      <circle cy="-30" r="5" fill="#E3F7A8"/>
+      <circle cy="-30" r="1.8" fill="#000" stroke="none"/>
+    </g>
+    <path id="shield" d="M-24-24H24V-2C24 14 14 25 0 32-14 25-24 14-24-2Z"/>
+    <path id="spark" d="M0-1Q.12-.12 1 0 .12.12 0 1-.12.12-1 0-.12-.12 0-1Z"/>
+    <path id="star" d="M0-1 .24-.33.95-.31.38.12.59.81 0 .4-.59.81-.38.12-.95-.31-.24-.33Z"/>
+  </defs>
+
+  <g fill="#F2E52E"><use href="#spark" transform="translate(0 -46) scale(8)"/><use href="#spark" transform="translate(-47 -18) scale(6)"/><use href="#spark" transform="translate(44 30) scale(7)"/></g>
+  <g fill="#A64DFF"><use href="#spark" transform="translate(48 -14) scale(8)"/><use href="#star" transform="translate(-44 40) scale(5)"/><use href="#star" transform="translate(40 -44) scale(4)"/></g>
+  <g fill="#fff"><use href="#spark" transform="translate(-49 12) scale(5)"/><use href="#spark" transform="translate(52 12) scale(4)"/><use href="#spark" transform="translate(-30 -48) scale(4)"/><use href="#spark" transform="translate(28 48) scale(4.5)"/></g>
+  <g fill="#E3F7A8"><use href="#star" transform="translate(-52 -38) scale(3.5)"/><use href="#star" transform="translate(54 -34) scale(3)"/></g>
+
+  <use href="#sword" transform="translate(0 4) rotate(-42) scale(1.2) translate(0 -9)"/>
+  <use href="#sword" transform="translate(0 4) rotate(42) scale(1.2) translate(0 -9)"/>
+
+  <g transform="translate(0 4) scale(.85)">
+  <use href="#shield" fill="#A64DFF" transform="translate(3 3)"/>
+  <use href="#shield" fill="#E3F7A8" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M0 22C-11 15-16 8-15 2c1-6 8-8 15-2 7-6 14-4 15 2 1 6-4 13-15 20Z"
+        fill="#F2E52E" stroke="#000" stroke-width="1.8" stroke-linejoin="round" transform="translate(0 -9)"/>
+  <g fill="#fff" stroke="#000" stroke-width=".16" stroke-linejoin="round">
+    <use href="#spark" transform="translate(-8 -14) scale(7)"/>
+    <use href="#spark" transform="translate(7.5 -5) scale(3.6)"/>
+  </g>
+  </g>
+</svg>
