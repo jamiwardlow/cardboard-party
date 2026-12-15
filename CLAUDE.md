@@ -110,7 +110,7 @@ server. CI **excludes** them (`--ignore=tests/e2e`); run locally with
 
 **Environments:** prod and staging run the *same code*, differing only by
 environment config — `AVATARS_BUCKET` (GCS bucket, `storage.py`), `CANONICAL_HOST`
-(set only in prod's `app.yaml`), and the per-project OAuth client + Secret Manager
+(set only in prod's `app.yaml`), `APP_STORE_ID` (Smart App Banner on event pages; prod only, once the app is live), and the per-project OAuth client + Secret Manager
 secrets. Never hardcode environment-specific values; read them from the environment.
 See **DEPLOYING.md** for the full setup and the `--no-promote` safe-deploy flow.
 

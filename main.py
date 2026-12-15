@@ -65,6 +65,18 @@ def _rate_limited(e):
 # this is a safe no-op until CANONICAL_HOST is added to app.yaml.
 CANONICAL_HOST = os.environ.get('CANONICAL_HOST', '').strip()
 
+# Universal links (#28): iOS fetches this from cardboardparty.gg to let the app
+# open /events/* links. Same in every env; the app only associates the prod host.
+APPLE_TEAM_ID = 'D5TLK455G6'
+AASA_PATH = '/.well-known/apple-app-site-association'
+
+@app.route(AASA_PATH)
+def _apple_app_site_association():
+    return jsonify({'applinks': {'details': [{
+        'appIDs': [f'{APPLE_TEAM_ID}.gg.cardboardparty.app'],
+        'components': [{'/': '/events/*'}],
+    }]}})
+
 @app.route('/_ah/warmup')
 def _warmup():
     """App Engine sends this to a new instance before routing live traffic to it
@@ -79,6 +91,8 @@ def _redirect_to_canonical_host():
     if not CANONICAL_HOST or request.method not in ('GET', 'HEAD'):
         return None
     if request.path.startswith('/_ah/'):   # App Engine internal (warmup, etc.)
+        return None
+    if request.path == AASA_PATH:          # Apple fetches it per host; no redirects allowed
         return None
     if request.host == CANONICAL_HOST:
         return None
