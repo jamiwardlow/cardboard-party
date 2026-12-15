@@ -136,12 +136,18 @@ and Expo, `simctl` and Claude's iOS Simulator tool all use them. A plugged-in iP
 **Environments:** same principle as the backend: the app reads its API base URL from build config
 (`EXPO_PUBLIC_API_URL` per EAS profile), never hardcoded. Dev and `preview` → staging API; `production` → prod.
 
+**Release pipeline (decided in #21):** bundle ID `gg.cardboardparty.app`, home-screen name `CParty`, one bundle
+ID for all profiles (`development`/`preview` via internal distribution, `production` via TestFlight). Universal links
+are `cardboardparty.gg/events/*` only; Flask serves the universal-links file. Sentry is for crashes only, no analytics.
+OTA updates use `runtimeVersion: fingerprint` and apply on next launch, never forced. **`/api` changes are additive
+only**: installed builds live for months, so never remove or rename a field the app reads.
+
 **Open decisions (record the answer here when made):**
 - *Auth.* The API is session-cookie based (`session['user']`, manual Google/Discord OAuth in `routes/auth.py`).
   A native client needs either `ASWebAuthenticationSession` plus a token endpoint, or a cookie-compatible flow.
   Nothing in `routes/` supports tokens today.
 - *Design.* `DESIGN.md` tokens are CSS; decide how the 8-bit cartridge theme maps to native and document it there.
-- *CI.* `.github/workflows/ci.yml` runs Python only; add a `mobile/` typecheck/test job when the app exists.
+- *CI.* Decided (#21): a `mobile` job path-filtered to `mobile/**` (`npm ci`, `tsc --noEmit`, `expo-doctor`, Jest); no EAS builds in CI.
 
 ## Architecture
 
