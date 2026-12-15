@@ -1,36 +1,35 @@
 ---
 name: Cardboard Party
-description: An 8-bit console cartridge world for running Swiss tournaments — earned pixel confetti, never ambient decoration.
+description: A screen-printed gig poster for game night: blackletter titles, three flat inks on a black sheet, a heart-and-swords emblem, and a sky of sparkles.
 colors:
-  bg: "#150F24"
-  bg2: "#1E1730"
-  bg3: "#2A2044"
-  ink: "#0B0714"
-  border: "#372F52"
-  text: "#F5F1FF"
-  muted: "#B3A8D9"
-  accent: "#B98CFF"
-  accent-h: "#7C3AED"
-  pink: "#FF6BB5"
-  pink-h: "#C71F6B"
-  green: "#34D399"
-  green-h: "#16A97B"
-  danger: "#FF6B6B"
-  danger-h: "#C42B2B"
+  bg: "#0D0B10"
+  bg2: "#17141C"
+  bg3: "#221E29"
+  ink: "#000000"
+  border: "#2C2734"
+  text: "#F4F9E4"
+  muted: "#B8B2C6"
+  lime: "#E3F7A8"
+  yellow: "#F2E52E"
+  violet: "#A64DFF"
+  on-fill: "#0D0B10"
+  danger: "#FF8A5C"
 typography:
   display:
-    fontFamily: "Silkscreen, Space Grotesk, system-ui, sans-serif"
-    fontWeight: 700
-    letterSpacing: "0.01em"
-  pixel:
-    fontFamily: "'Press Start 2P', 'Space Mono', ui-monospace, monospace"
-    fontWeight: 400
+    fontFamily: "'Grenze Gotisch', Georgia, serif"
+    fontWeight: 800
+  label:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontWeight: 800
+    fontStretch: "118%"
+    textTransform: uppercase
+    letterSpacing: "0.06em"
   body:
-    fontFamily: "Space Grotesk, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontWeight: 400
     lineHeight: 1.6
   mono:
-    fontFamily: "'Space Mono', ui-monospace, monospace"
+    fontFamily: "ui-monospace, monospace"
 rounded:
   structural: "0px"
   chip: "3px"
@@ -38,12 +37,10 @@ spacing:
   page-pad: "1.5rem"
 components:
   button-primary:
-    backgroundColor: "{colors.accent-h}"
-    textColor: "#ffffff"
+    backgroundColor: "{colors.lime}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
     padding: "0.5rem 1rem"
-  button-primary-hover:
-    backgroundColor: "#6d28d9"
   button-default:
     backgroundColor: "{colors.bg2}"
     textColor: "{colors.text}"
@@ -55,140 +52,261 @@ components:
     rounded: "{rounded.structural}"
     padding: "1.1rem 1.25rem"
   chip-status-open:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.lime}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.chip}"
-    padding: "0.15rem 0.65rem"
-  chip-status-closed:
-    backgroundColor: "transparent"
-    textColor: "{colors.muted}"
+  chip-status-done:
+    backgroundColor: "{colors.violet}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.chip}"
-    padding: "0.15rem 0.65rem"
 ---
 
 # Design System: Cardboard Party
 
+> **Status: proposal (issue 19).** This replaces "Cartridge Confetti" (8-bit cartridge) on branch
+> `design/gig-poster`. The Chrome-vs-Content rule, square structure and hard offset shadows carry over
+> unchanged. Only the material changes: pixels become screen print.
+
 ## Overview
 
-**Creative North Star: "Cartridge Confetti"**
+**Creative North Star: "Gig Poster"**
 
-Cardboard Party is an 8-bit console cartridge, not a SaaS dashboard: flat, saturated cartridge purple/pink/green on a near-black shell, hard 2px ink outlines, zero-blur offset shadows, and rectangular chrome (rounding is reserved for a small chip radius on tags, never on structural panels). It refuses the soft-gradient hero and rounded-pill chrome that every other bracket tool ships. A player should recognize a game they've played, trust the save-file's worth of state behind it, and feel the tournament is a party — not paperwork.
+Cardboard Party looks like the screen-printed poster for game night, taped up at the local game store.
+It is a black sheet printed in three flat inks: lime, yellow and violet. Titles are in blackletter. Labels
+are in wide, heavy caps. Every panel has a hard 2px black outline and a violet shadow that sits slightly
+off, like a second ink layer printed out of register. There are no gradients, no blur and no rounded
+panels.
 
-The world's one moment of ambient delight, pixel confetti, is earned rather than decorative: it fires only at three real milestones (self-registration confirmed, a freshly-posted round containing your own match, a newly-decided champion), gated so it never replays for state that already existed before the current page visit, and it steps down to a smaller reduced-motion burst under `prefers-reduced-motion`.
+Two things make the world: the **emblem** (a heart shield with crossed swords behind it) and the
+**sparkle field** (four-point sparkles mixed with five-point stars and small diamonds). The emblem says
+"we're on your side" and "it's a fight" at once, which is what a friendly tournament is.
 
-This is a code-led build: there is no approved comp image in the record, only text-only decision cards during direction selection, followed directly by implementation and a finish review (disposition: ship, after one fix round covering shadow-color contrast, a unicode-glyph icon cleanup, pairing "vs" pixel-font unification, and the status-chip filled treatment). The whole app inherits from one shared stylesheet; only the event list (`index.html`) and the event page (`event.html`) received bespoke visual review — the rest of the template set is styled by inheritance from the same tokens and components but was not independently screenshotted.
+**Off-limits:** card frames, mana-like symbols, Beleren or any trading-card-game house face,
+"planeswalker" and other game-publisher vocabulary. The emblem is a generic heraldic heart and swords,
+not a game symbol. The poster that inspired the direction is not copied: none of its figures, layout or
+lettering appear here.
 
-**Key Characteristics:**
-- Flat cartridge-purple world, zero gradients, zero blur
-- Two-tier radius: true rectangles for structure, a whisper of rounding only on tags
-- Depth carried by a saturated pink offset shadow, not a dark drop shadow
-- Two-tier type: pixel/display faces for our own fixed chrome only, clean sans for anything a user typed
-- Confetti as an earned, gated signature — never ambient
+**Key characteristics:**
+- A flat black sheet, three inks, zero gradients, zero blur.
+- Blackletter for titles, expanded caps for labels, a plain sans for everything a person typed.
+- Depth is a violet offset shadow, never a dark drop shadow.
+- Square structure; a 3px radius on chips only.
+- Sparkles as the ambient texture, kept out from under text. Star confetti is still earned.
 
 ## Colors
 
-A flat, saturated cartridge palette on a near-black purple shell — no gradients, no soft blends; role separation between a lighter "ink" tone (text/links) and a deeper "fill" tone (solid backgrounds) per hue so white text on a filled surface reliably clears contrast.
+Three inks on a near-black ground. Every ink is light, so **text on any ink fill is always dark
+(`--on-fill`), never white.**
 
-### Primary
-- **Cartridge Purple** (`#B98CFF` / deep fill `#7C3AED`): the accent hue — links, focus rings, primary buttons, the logo, "your match" highlighting in pairings, active-state chips.
+| Token | Hex | Role |
+|---|---|---|
+| `--bg` | #0D0B10 | Page ground; dense lists (standings, players, pairings) sit on it solid |
+| `--bg2` | #17141C | Panels, cards, header, default buttons |
+| `--bg3` | #221E29 | Raised / hover surface, table headers |
+| `--ink` | #000000 | 2px outline on every structural element |
+| `--border` | #2C2734 | 1px hairline inside lists and tables |
+| `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock) |
+| `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
+| `--accent` (lime) | #E3F7A8 | Primary ink: links, primary buttons, focus, open/success, section labels |
+| `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
+| `--violet` | #A64DFF | Shadow ink and "done/completed" fills. **Never text.** |
+| `--on-fill` | #0D0B10 | Text and icons on any ink fill |
+| `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
 
-### Secondary
-- **Cartridge Pink** (`#FF6BB5` / deep fill `#C71F6B`): the shadow/depth hue (see Elevation) and the waitlist status chip; also the drop-tag and p2-wins highlight in the result modal.
+The old `--pink*` tokens are renamed `--yellow*`. `--green*` aliases lime, so success and primary share
+one ink.
 
-### Tertiary
-- **Cartridge Green** (`#34D399` / deep fill `#16A97B`): the "go/confirmed" hue — registration-open chip, checked-in tag, payment link, round-complete tag, decklist-valid messaging.
+### Contrast (WCAG 2.x, computed)
 
-### Neutral
-- **Cartridge Shell** (`#150F24` page background, `#1E1730` panel background, `#2A2044` raised/hover surface): the three-step dark ramp everything sits on.
-- **Ink** (`#0B0714`): the hard outline color on every bordered element (buttons, cards, modals, inputs) — never a lighter border in this role.
-- **Hairline** (`#372F52`): the quieter 1px divider used inside dense lists and tables, distinct from the 2px ink structural border.
-- **Party Text** (`#F5F1FF`): primary text on the dark shell.
-- **Muted** (`#B3A8D9`): secondary text, meta lines, placeholders, disabled labels.
+| Pair | Ratio | Verdict |
+|---|---|---|
+| text on bg / bg2 | 18.2 / 16.9 | AAA |
+| muted on bg / bg2 / bg3 | 9.5 / 8.9 / 8.0 | AAA |
+| lime on bg / bg2 | 16.9 / 15.7 | AAA |
+| yellow on bg / bg2 | 14.9 / 13.9 | AAA |
+| danger on bg / bg2 | 8.4 / 7.8 | AAA |
+| on-fill on lime / yellow | 16.9 / 14.9 | AAA |
+| on-fill on violet | 4.8 | AA |
+| on-fill on danger | 8.4 | AAA |
+| violet on bg / bg2 | 4.8 / 4.4 | AA on bg only; **so violet is never used as text** |
+| ~~white on violet~~ | 4.1 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
+
+### Light theme: not needed
+
+Every pair above clears AA, and the poster idea depends on a dark sheet. The app has always been
+dark-only (`color-scheme: dark`), and nobody has asked for light. Revisit only if a printed or
+projected surface needs it. The print stylesheet already handles paper.
 
 ### Named Rules
-**The Hue-Not-Luminance Rule.** Depth cues never rely on a dark drop shadow against this near-black world — a black-on-black shadow is invisible here, so weight and proximity are always signaled with a saturated hue (pink) instead of a darker tone.
+**The Dark-on-Ink Rule.** Fills carry `--on-fill` text. If a new ink would need white text, it is too
+dark to be an ink here.
+
+**The Hue-Not-Luminance Rule (kept).** A black shadow vanishes on a black sheet, so depth is shown with
+violet, never a darker tone.
 
 ## Typography
 
-**Display Font:** Silkscreen (with Space Grotesk, system-ui fallback)
-**Label/Mono Font:** Press Start 2P (with Space Mono, ui-monospace fallback)
-**Body Font:** Space Grotesk (with system-ui, sans-serif fallback)
-
-**Character:** A pixel-console face pair reserved strictly for the app's own fixed chrome, paired with a clean geometric sans that carries everything a person actually typed — the contrast between "the machine talking" and "the player talking" is the point.
+**Display:** Grenze Gotisch 800 (a blackletter). **Labels:** Archivo 800, `font-stretch: 118%`,
+uppercase, tracked out. **Body:** Archivo 400–700. **Mono:** the system monospace. Archivo is one variable
+family (`wdth 62..125`), so labels and body share a single download. Both families are loaded from
+Google Fonts in `base.html`.
 
 ### Hierarchy
-- **Display** (Silkscreen, 700, ~1.2–1.4rem): the nav logo (with a pink text-shadow echoing the shadow system) and page `<h1>` headings that are app-authored, not user-typed (e.g. "Events").
-- **Pixel/Label** (Press Start 2P, 400, ~0.6–1.2rem): section headings ("Standings", "Players", "Rounds"), modal dialog titles, round labels and round-status text, the pairing "vs" separator, the standings rank column, score-entry numerals, waitlist position numbers, stat-card values, countdown timer text.
-- **Body** (Space Grotesk, 400–700, 0.82–1.05rem, line-height 1.6): all user-authored content — event names, player display names, descriptions, form fields, profile bios — plus general UI copy (buttons, meta text, banners).
-- **Mono** (Space Mono / ui-monospace, 0.8–0.9rem): decklist text blocks, inline `<code>`, table-assignment badges, copy-paste helper fields.
+- **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 2px violet text-shadow); the hero
+  title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); the "Champion" word on the
+  champion ribbon; the confetti toast.
+- **Label** (Archivo Expanded caps, 0.72–0.9rem): section headings (STANDINGS, ROUNDS, PLAYERS), round
+  labels, status chips, table headers, primary-button text, the "vs" separator, score numerals, rank and
+  stat values.
+- **Body** (Archivo): everything a user typed (event names, player names, descriptions, form fields),
+  plus ordinary UI copy (default buttons, meta, banners).
 
 ### Named Rules
-**The Chrome-vs-Content Rule.** The pixel display faces (Silkscreen, Press Start 2P) are reserved exclusively for fixed, app-authored strings the team controls. Anything a user typed — event names, player names, descriptions, form content — stays in the body face (Space Grotesk), even when it sits directly beside pixel-font chrome (e.g. an event's own `<h1>` is bold body type, not display type). This is the load-bearing rule of the whole system: never let pixel type leak onto user content, and never render app chrome in the body face.
+**The Chrome-vs-Content Rule (kept, load-bearing).** Blackletter and expanded caps are only for fixed
+strings the app writes. Anything a user typed stays in the body face, even right beside chrome: an
+event's own `<h1>` is bold Archivo, not blackletter. The champion ribbon shows the rule at small scale:
+"**Champion**" is blackletter, and the player's name next to it is body type. Blackletter is
+especially fragile on long, unpredictable strings, so this rule matters more now than it did with pixel
+fonts.
 
 ## Layout
 
-A centered single-column reading width (`max-width: 1100px`) for the sticky header, main content, and footer, with `--page-pad` (1.5rem, stepping to 1rem then 0.75rem on narrower breakpoints) as the horizontal gutter. The event page uses a masonry-like flow (`#event-flow`) that stacks content blocks in one column on narrow viewports and deals them into two balanced columns on wide ones, ordered by event stage. Card grids (`.card-grid`) are `auto-fill, minmax(240px, 1fr)`, collapsing to a single column under 700px. Breakpoints in use: 700px (nav/card-grid collapse), 480px (table/tap-target adjustments), 380px (button sizing).
+Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5rem, then 1rem, then
+0.75rem), the event page's masonry `#event-flow`, `card-grid` at `minmax(240px, 1fr)`, and breakpoints at
+700, 480 and 380px.
+
+**Landing hero** (signed-out `/` only): a panel with the lime ribbon ("Game night, organised"), the
+blackletter title, a one-line pitch that names `/cparty`, a primary "Host an event" button, and the
+emblem artwork (`static/hero.jpg`) on the right. Under 700px the art moves above the text, capped at
+220px.
 
 ## Elevation & Depth
 
-Hard, zero-blur offset shadows — a cartridge sitting slightly proud of the shelf, never a soft glow. Depth is carried by hue contrast (a saturated pink shadow), not by a luminance gap: a near-black shadow proved invisible against this near-black page during the finish review, so the "proud of the shelf" cue had to be recolored rather than darkened. Hover lifts an element (translate up-left + a bigger shadow); pressing/active collapses the shadow to 0 and translates the element down-right, reading as physically pushed in.
+Hard, zero-blur violet offsets, a misregistered second ink layer. Hovering lifts an element (moves it
+up-left and grows the shadow). Pressing pushes it in (moves it down-right and removes the shadow).
 
-### Shadow Vocabulary
-- **sm** (`2px 2px 0 var(--pink-h)`): default resting depth for buttons, round cards, banners, stat cards.
-- **md** (`4px 4px 0 var(--pink-h)`): default resting depth for the shelf cards (`.card`), hover state for buttons/stat cards, modal-adjacent popovers (calendar menu, autocomplete list, place-suggest).
-- **lg** (`6px 6px 0 var(--pink-h)`): the modal's own resting depth, and the card hover state (which jumps straight to the largest shadow to read as "lifted off the shelf").
+- **sm** `2px 2px 0 var(--violet)`: buttons, round cards, banners, stat cards.
+- **md** `3px 3px 0 var(--violet)`: shelf cards, popovers, button hover.
+- **lg** `5px 5px 0 var(--violet)`: modals, the hero, card hover.
 
-### Named Rules
-**The Hue-Shadow Rule.** Every structural shadow in the system is colored `var(--pink-h)`, never `var(--ink)` or black — ink is reserved for outlines, pink is reserved for depth.
+**The Hue-Shadow Rule (kept).** Every structural shadow is violet. Black is for outlines; violet is for
+depth.
 
 ## Shapes
 
-Two-tier radius system. `--radius: 0` governs all structural chrome — cards, buttons, panels, modals, inputs, the event brand image — so it reads as a true rectangular cartridge shell. `--radius-chip: 3px` is reserved for small status tags and chip-like elements only (status bands, tag chips, badges, the checkin/drop tags, scrollbar thumb) — just enough rounding that a chip reads as a "sticker," never enough to soften a structural panel. Borders are uniformly 2px solid `var(--ink)` on structural elements (buttons, cards, inputs, modals) and 1px solid `var(--border)` on internal dividers (table rows, list separators). Avatars and the profile cropper are the one deliberate exception to the rectangular rule — circular, matching their real-world source material (a Google/Discord profile photo).
+- `--radius: 0` for all structure; `--radius-chip: 3px` for status and tag chips only. Avatars stay round.
+- Borders: 2px `--ink` on structure, 1px `--border` inside lists.
+- Clip-path tokens (in `style.css`) are the poster's cut shapes:
+  - `--ribbon`: a notched banner for the hero kicker and the champion banner.
+  - `--star4`, `--star5`, `--burst`, `--diamond`: the sparkle family, used by confetti.
 
 ## Components
 
 ### Buttons
-- **Shape:** rectangular (`--radius: 0`), 2px ink border, `--shadow-sm` at rest.
-- **Primary:** filled `--accent-h` (#7C3AED) background, white text, 700 weight; hover darkens to `#6d28d9`.
-- **Default:** `--bg2` background, `--text` color, 600 weight.
-- **Danger:** transparent background, `--danger` text/border; hover fills with a translucent danger tint.
-- **Hover / Focus / Active:** hover translates the button up-left 1px and steps the shadow from sm to md; active/press translates it down-right 2px and collapses the shadow to 0, reading as pressed into the cartridge slot. `:focus-visible` gets a 2px accent outline everywhere in the system, not just on buttons.
-- **Size variant:** `.btn-sm` uses a thinner 1px/2px shadow pair scaled to its smaller footprint.
+- **Primary:** lime fill, `--on-fill` text in label caps, 2px ink border, sm shadow.
+- **Default:** `--bg2`, `--text`, body face 600.
+- **Danger:** `--bg2` fill (solid, so sparkles never show through), `--danger` text; hover adds a danger tint.
+- **Press / hover / focus:** as in Elevation. `:focus-visible` is a 2px lime outline everywhere.
 
 ### Chips
-- **Style:** status bands (`.reg-open`, `.reg-active`, `.reg-done`, `.reg-waitlist`) are filled solid "cartridge label sticker" chips — a saturated fill color with a 2px ink border and high-contrast text, uppercase, letter-spaced. `.reg-closed` alone is the deliberate exception: an unfilled outline in muted/border color, representing an "empty, unprinted slot" rather than an inactive filled state.
-- **Tag chips** (`.tag-chip`, `.badge`) are quieter: muted text on `--bg3`, 1px `--border`, `--radius-chip`.
+Filled "printed label" chips in label caps: open = lime, in progress / waitlist = yellow,
+done/completed = violet, all with `--on-fill` text. `.reg-closed` stays the one outline-only "empty"
+chip.
 
-### Cards / Containers
-- **Corner Style:** rectangular (`--radius: 0`).
-- **Background:** `--bg2`, with a 2px ink border.
-- **Shadow Strategy:** `--shadow-md` at rest, jumping to a hand-tuned `6px 6px 0 var(--pink-h)` on hover with a 2px up-left translate — the "pulling a cartridge off the shelf" motion.
-- **Internal Padding:** `1.1rem 1.25rem`.
+### Cards, inputs, navigation
+These keep their structure. The palette swap gives cards a `--bg2` fill with violet md shadows, inputs a
+`--bg` fill with a lime focus, and a `--bg2` sticky header. The logo is the emblem icon followed by the
+blackletter wordmark.
 
-### Inputs / Fields
-- **Style:** `--bg` background, 2px ink border, `--radius: 0`, `--font-body`.
-- **Focus:** border shifts to `--accent` plus a 2px accent outline (no glow/shadow effect).
-- **Error / Disabled:** invalid fields swap the border/outline color to `--danger`; disabled buttons drop to 0.4 opacity and lose their shadow/hover response.
+### Signature: the emblem
+A yellow heart shield (2px black stroke, violet 3px offset shadow) over two lime swords crossed hilts-up
+behind it, on the black ground. Source: `static/favicon.svg`. The 180px `apple-touch-icon.png` and the
+multi-size `favicon.ico` are rendered from it. The hero illustration (`static/hero.jpg`) is a richer
+halftone version of the same emblem with a ring of sparkles. Keep the emblem simple enough to read at
+16px: no lettering on the shield, and no more than two swords.
 
-### Navigation
-- Sticky header (`--bg2`, 2px ink bottom border). Logo is Silkscreen 700 with a pink text-shadow echoing the shadow system. Nav links are muted, brightening to accent on hover. Mobile (≤700px) wraps the nav to a second line rather than overflowing, and hides the user's name text (avatar-only).
+### Signature: sparkles
+- **Ambient field.** The body background is a 260px SVG tile (opacity 0.45) of mixed four-point
+  sparkles, five-point stars and diamonds in lime, violet, yellow and white. It is static: no motion,
+  no twinkle. It lives only in gutters. Panels, cards and dense lists (`.standings`, `.player-list`,
+  `.pairings`) have solid grounds, so a sparkle never sits under a name or a number.
+- **Earned confetti (kept).** `burstConfetti()` fires only at the three milestones: self-registration,
+  a new round with your own match in it, and a new champion. Each piece is randomly a four-point, a
+  five-point, a burst or a diamond, in the three inks plus off-white. `prefers-reduced-motion` gets the
+  smaller static burst.
 
-### Signature Component: Pixel Confetti
-A burst of flat, hard-edged squares (no blur, no gradient — same material as the rest of the world) in the three party hues, fired from `burstConfetti(originEl)` in `app.js`. It triggers at exactly three points in the app, each gated to a real milestone rather than page load: a successful self-registration, a freshly-posted round that contains the signed-in player's own match (never for rounds that already existed before the current visit), and a newly-decided tournament champion. `prefers-reduced-motion` shrinks the piece count and collapses the animation duration rather than removing the moment outright.
+### Discord embed accent
+`discord_api.py` keeps its constant names with new values: `BRAND_PURPLE` 0xA64DFF (violet), `BRAND_PINK`
+0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0xE3F7A8 (lime, for open and success).
+
+### Transactional email (for when Resend is wired up)
+Email clients drop web fonts and clip-paths, so:
+- Use a table layout on `#0D0B10`, with a `#17141C` panel and a 2px black border.
+- Draw the violet "shadow" as a solid 4px right and bottom border.
+- Show the emblem as a hosted PNG.
+- Put the title in blackletter as a hosted image, with Georgia as the live-text fallback.
+- Set body text in Arial, `#F4F9E4`.
+- Make the button a lime cell with `#0D0B10` label-caps text.
+- Leave sparkles out of email.
+
+## Native mapping (Expo, `mobile/`)
+
+The same tokens, in `mobile/src/theme.ts` once the app is scaffolded:
+
+```ts
+// mobile/src/theme.ts: mirrors DESIGN.md "Gig Poster". Keep in step with static/css/style.css :root.
+export const colors = {
+  bg: '#0D0B10', bg2: '#17141C', bg3: '#221E29', ink: '#000000', border: '#2C2734',
+  text: '#F4F9E4', muted: '#B8B2C6',
+  lime: '#E3F7A8', yellow: '#F2E52E', violet: '#A64DFF',
+  onFill: '#0D0B10', danger: '#FF8A5C',
+} as const;
+
+// Loaded with expo-font (useFonts) from @expo-google-fonts/grenze-gotisch and @expo-google-fonts/archivo.
+// Native fonts have no font-stretch axis: load the Archivo Expanded static cut
+// (Archivo_800ExtraBold is the closest bundled weight; swap in "Archivo Expanded" ExtraBold when available).
+export const fonts = {
+  display: 'GrenzeGotisch_800ExtraBold',
+  label: 'Archivo_800ExtraBold',      // + textTransform: 'uppercase', letterSpacing: 1.2
+  body: 'Archivo_400Regular',
+  bodyBold: 'Archivo_700Bold',
+} as const;
+
+export const radius = { structural: 0, chip: 3 } as const;
+
+// RN shadows blur and are iOS-only; a hard offset needs a second view.
+// <PosterBox> renders a violet View at {top: d, left: d} behind the content View (borderWidth 2, ink).
+export const offset = { sm: 2, md: 3, lg: 5 } as const;
+
+export const type = {
+  title: { fontFamily: fonts.display, fontSize: 32, color: colors.text },
+  section: { fontFamily: fonts.label, fontSize: 13, letterSpacing: 1.2,
+             textTransform: 'uppercase' as const, color: colors.lime },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text },
+};
+```
+
+- **Ribbon:** a `react-native-svg` `<Polygon>` using the same points as `--ribbon` (0,0 100,0 96,50 100,100
+  0,100 4,50, scaled to the view), with the text laid over it.
+- **Sparkles:** the same SVG tile as an `<SvgXml>` background on the empty-state and hero screens only, not
+  behind lists. Star confetti uses Reanimated and must respect `AccessibilityInfo.isReduceMotionEnabled`.
+- **App icon:** export the emblem at 1024² on `#0D0B10` with no transparency (iOS rejects alpha). The
+  home-screen name stays `CParty`.
+- The Chrome-vs-Content rule applies the same way: `fonts.display` and `fonts.label` are never used on a
+  user string.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** keep `--radius: 0` on every structural surface (cards, buttons, modals, inputs, panels); reserve `--radius-chip` (3px) for small status/tag chips only.
-- **Do** color structural shadows with `var(--pink-h)`, never `var(--ink)` or black — a dark shadow disappears against this palette's near-black base.
-- **Do** render app-authored fixed chrome (nav, section headings, dialog titles, round labels, the "vs" separator, standings rank, score numerals, status chips) in the pixel display faces (Silkscreen / Press Start 2P).
-- **Do** render anything a user typed (names, descriptions, form content) in the body face (Space Grotesk), even directly adjacent to pixel-font chrome.
-- **Do** gate any new celebratory effect (confetti or otherwise) to a genuine, one-time milestone the user just reached — never fire it on page load or for pre-existing state.
-- **Do** respect `prefers-reduced-motion` for any new motion (scale it down, don't silently drop the moment).
+### Do
+- Put dark `--on-fill` text on every ink fill.
+- Keep structure square, with 2px black outlines and violet hard shadows.
+- Use blackletter and label caps only on app-written strings.
+- Give any block holding names or numbers a solid ground.
+- Gate any celebration to a real, one-time milestone, and scale it down for reduced motion.
 
-### Don't:
-- **Don't** use a soft blurred drop-shadow or glow anywhere — every shadow in this system is a hard, zero-blur offset.
-- **Don't** round a structural panel, button, card, or modal corner; rounding above 3px signals "not a cartridge" in this world.
-- **Don't** put user-generated text in Silkscreen or Press Start 2P — it was built for short, fixed, all-caps-friendly labels and degrades badly on long or unpredictable strings.
-- **Don't** treat `.reg-closed`'s outline-only treatment as the norm for status chips — it's a deliberate one-off "empty slot" exception; every other status chip in the system is filled solid.
-- **Don't** add ambient/ornamental animation (auto-playing sparkle, idle looping motion) — this world's only motion signature is the three earned confetti triggers plus ordinary hover/press feedback.
+### Don't
+- Don't put white text on violet (4.1:1), and don't use violet as a text colour.
+- Don't use blur, glow, gradients or rounded panels.
+- Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
+- Don't animate the ambient sparkle field.
+- Don't put user-typed text in Grenze Gotisch or the expanded caps.
