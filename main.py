@@ -125,10 +125,12 @@ def _no_store_dynamic(resp):
     return resp
 
 # Cache-busting token for static assets (CSS/JS). App Engine serves /static with
-# a 10-minute default cache, so without this a CSS change can take 10 min to show
-# even on a hard refresh. GAE_VERSION changes on every deploy; locally it's unset,
-# so fall back to the process start time so a restart picks up edits.
-_ASSET_VERSION = os.environ.get('GAE_VERSION') or str(int(time.time()))
+# a 30-day cache (staging.yaml/app.yaml), and Google's edge honours it. Key on
+# GAE_DEPLOYMENT_ID, which is new on every deploy: GAE_VERSION is not, since a
+# named version (--version=gig-poster) keeps its name across redeploys and the
+# edge kept serving day-old CSS. Locally both are unset, so fall back to the
+# process start time so a restart picks up edits.
+_ASSET_VERSION = os.environ.get('GAE_DEPLOYMENT_ID') or str(int(time.time()))
 
 # HTTP-referrer-restricted Google Maps key. Fetched from Secret Manager (secret name:
 # MAPS_API_KEY) so it stays out of source control. Empty when unset → Maps features
