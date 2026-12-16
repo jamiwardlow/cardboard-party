@@ -1060,6 +1060,7 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .hero .ribbon { display: inline-block; background: var(--accent-h); color: var(--on-fill);
                 font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1;
                 padding: 0.35rem 2rem 0.45rem; clip-path: var(--ribbon); margin-bottom: 1rem; }
+.hero .ribbon em { font-style: normal; color: var(--violet); }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (max-width: 640px) { .hero { padding: 1.1rem; } }

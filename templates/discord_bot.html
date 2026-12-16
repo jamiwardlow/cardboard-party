@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Discord bot — Cardboard Party{% endblock %}
+{% block title %}Join us on Discord — Cardboard Party{% endblock %}
 
 {% block content %}
 <div class="page-header">
-  <h1>Discord bot</h1>
+  <h1>Join us on Discord</h1>
 </div>
 
-<h2>Join us on Discord</h2>
+<p class="about-text" style="margin-bottom:0.85rem">Join our server for support, feedback, new feature testing, and fun times.</p>
 <a class="discord-card"
    href="{{ discord.invite if discord and discord.invite else 'https://discord.com/invite/famucVGD' }}"
    target="_blank" rel="noopener">
