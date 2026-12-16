@@ -8,6 +8,14 @@ os.environ.setdefault('GOOGLE_CLIENT_ID', 'test-client-id')
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _no_firestore_nav_check(monkeypatch):
+    # The inject_globals context processor calls has_public_decklists() on every
+    # render, which scans Firestore. CI has no credentials, so stub it out.
+    import main
+    monkeypatch.setattr(main, 'has_public_decklists', lambda: False)
+
+
 @pytest.fixture()
 def app():
     from main import app as flask_app
