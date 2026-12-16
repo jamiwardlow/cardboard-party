@@ -5,12 +5,12 @@
     <g id="sword" stroke="#000" stroke-width="1.5">
       <path d="M32 65 35.5 59V20h-7V59Z" fill="#E3F7A8"/>
       <rect x="24" y="16" width="16" height="5" fill="#E3F7A8"/>
-      <rect x="29.5" y="8" width="5" height="8" fill="#E3F7A8"/>
-      <circle cx="32" cy="6" r="3.5" fill="#E3F7A8"/>
+      <rect x="29.5" y="11" width="5" height="5" fill="#E3F7A8"/>
+      <circle cx="32" cy="9" r="3.5" fill="#E3F7A8"/>
     </g>
     <path id="heart" d="M32 52C20 44 15 37 16 30c1-7 9-10 16-3 7-7 15-4 16 3 1 7-4 14-16 22Z"/>
   </defs>
-  <g transform="translate(0 -4)">
+  <g transform="translate(0 -2.5)">
     <use href="#sword" transform="translate(0 -2.5) rotate(138 32 35.5)"/>
     <use href="#sword" transform="translate(0 -2.5) rotate(-138 32 35.5)"/>
     <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
