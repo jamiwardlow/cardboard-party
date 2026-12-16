@@ -405,7 +405,7 @@ function renderStatus() {
   const last = state.rounds[state.rounds.length - 1] || null;
   if (isBracketRound(last) && last.length === 1 && last[0].winner_id) {
     champ.querySelector('#champion-msg').innerHTML =
-      `<span class="champ-label">Champion</span> ${escapeHtml(seededName(last[0].winner_id))}`;
+      `<span class="champ-label">Champion</span> <span class="champ-label">${escapeHtml(seededName(last[0].winner_id))}</span>`;
     champ.classList.remove('hidden');
     // Earned once — never re-celebrate a champion already decided before this visit.
     if (!champCelebrated) { champCelebrated = true; burstConfetti(champ); }
