@@ -3,13 +3,18 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'CParty',
   slug: 'cardboard-party',
+  owner: 'jamiwardlow',
   version: '1.0.0', // bumped by hand; build number is remote-managed by EAS
   scheme: 'cardboardparty',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   runtimeVersion: { policy: 'fingerprint' },
-  updates: { checkAutomatically: 'ON_LOAD', fallbackToCacheTimeout: 0 }, // download on launch, apply next launch
+  updates: {
+    url: 'https://u.expo.dev/f96f4c54-da02-4640-83bc-bb1d14048534',
+    checkAutomatically: 'ON_LOAD', // download on launch, apply next launch
+    fallbackToCacheTimeout: 0,
+  },
   ios: {
     bundleIdentifier: 'gg.cardboardparty.app',
     supportsTablet: false,
@@ -21,6 +26,7 @@ const config: ExpoConfig = {
     ['@sentry/react-native/expo', { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
   ],
   experiments: { typedRoutes: true },
+  extra: { eas: { projectId: 'f96f4c54-da02-4640-83bc-bb1d14048534' } },
 };
 
 export default config;
