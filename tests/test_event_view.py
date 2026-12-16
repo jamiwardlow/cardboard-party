@@ -12,11 +12,11 @@ def test_owner_name_set_from_profile():
     assert view['owner_discord'] == 'alice#123'
 
 
-def test_owner_name_falls_back_to_owner_id_when_no_profile():
+def test_owner_name_empty_not_raw_id_when_no_profile():
     event = minimal_event(owner_id='owner_gid')
     with patch('event_view.get_user_profile', return_value={}):
         view = build_event_view(event, current_user=None)
-    assert view['owner_name'] == 'owner_gid'
+    assert view['owner_name'] == ''  # UI shows 'Unknown'; never leak the account id
 
 
 def test_is_event_staff_true_for_owner():

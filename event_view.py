@@ -82,7 +82,7 @@ def build_event_view(event: dict, current_user: dict | None = None) -> dict:
     e['is_event_staff'] = bool(uid) and (uid == e.get('owner_id')
                                           or uid in e.get('co_organizer_ids', []))
     owner_profile = get_user_profile(e.get('owner_id', ''))
-    e['owner_name'] = owner_profile.get('name', '') or e.get('owner_id', '')
+    e['owner_name'] = owner_profile.get('name', '')  # never the raw id (or DELETED_OWNER)
     e['owner_discord'] = owner_profile.get('discord', '')
     co_org_names = []
     for cid in e.get('co_organizer_ids', []):

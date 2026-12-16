@@ -1984,21 +1984,65 @@ def api_get_profile():
 # Player entries are never deleted — matches reference them by their per-event id —
 # so merges/deletes only re-point or clear the entry's account link (google_id).
 
+DELETED_OWNER = 'deleted-account'  # owner_id of an orphaned event: only admins can manage
+# it. Not '__deleted__': Firestore reserves __*__ document ids, and owner_id gets looked up.
+
+
 def _delete_profile(profile_id: str) -> dict:
-    """Delete the profile doc and unlink its event entries (google_id → None),
-    keeping each as a named non-account player so results are preserved."""
+    """Delete an account (#30). In an event that has started, the account's entry is
+    unlinked, not deleted: it stays as a named non-account player (google_id → None,
+    Discord identity cleared) so standings and pairings are preserved. Before round 1
+    the entry is simply removed, freeing the seat. The account also leaves co-organiser
+    lists and waitlists; an event it owns passes to its first real co-organiser, else
+    is orphaned to admins (DELETED_OWNER). Avatar object, admin entry and profile go."""
     unlinked = 0
     for e in list_events():
-        changed = False
-        for p in e.get('players', []):
-            if p.get('google_id') == profile_id:
+        updates = {}
+        players = e.get('players', [])
+        mine = [p for p in players if p.get('google_id') == profile_id]
+        if mine and not e.get('rounds'):
+            updates['players'] = [p for p in players if p.get('google_id') != profile_id]
+        elif mine:
+            for p in mine:
                 p['google_id'] = None
-                changed = True
-                unlinked += 1
-        if changed:
-            save_event(e['id'], {'players': e['players']})
+                p['discord'] = ''
+                p.pop('discord_id', None)
+            updates['players'] = players
+            unlinked += len(mine)
+        waitlist = e.get('waitlist') or []
+        kept = [w for w in waitlist if w.get('google_id') != profile_id]
+        if len(kept) != len(waitlist):
+            updates['waitlist'] = kept
+        co = e.get('co_organizer_ids') or []
+        heir = None
+        if e.get('owner_id') == profile_id:
+            heir = next((c for c in co if c != profile_id and not c.startswith('pending:')), None)
+            updates['owner_id'] = heir or DELETED_OWNER
+        if profile_id in co or heir:
+            updates['co_organizer_ids'] = [c for c in co if c not in (profile_id, heir)]
+        if updates:
+            save_event(e['id'], updates)
+    delete_object(get_user_profile(profile_id).get('avatar_object', ''))
+    if is_admin(profile_id):
+        remove_admin(profile_id)
     delete_user_profile(profile_id)
     return {'unlinked': unlinked}
+
+
+@events_bp.route('/api/account', methods=['DELETE'])
+@login_required
+def api_delete_account():
+    """Self-service account deletion (App Review 5.1.1(v)). The client must send
+    {"confirm": "DELETE"} so a stray request can't wipe an account."""
+    if (request.get_json(silent=True) or {}).get('confirm') != 'DELETE':
+        return jsonify({'error': 'Type DELETE to confirm.'}), 400
+    user = get_current_user()
+    real_admins = [a for a in get_admins() if not a['id'].startswith('pending:')]
+    if is_admin(user['id']) and len(real_admins) == 1:
+        return jsonify({'error': "You're the only admin. Add another admin first."}), 400
+    result = _delete_profile(user['id'])
+    session.clear()
+    return jsonify({'ok': True, **result})
 
 @events_bp.route('/api/profiles/search', methods=['GET'])
 @login_required
@@ -2037,7 +2081,7 @@ def api_merge_profile(profile_id):
 @events_bp.route('/api/profiles/<profile_id>', methods=['DELETE'])
 @login_required
 def api_delete_profile(profile_id):
-    """Admin: delete a profile, unlinking (keeping) its event entries."""
+    """Admin: delete a profile, with the same cleanup as self-service deletion."""
     user = get_current_user()
     if not is_admin(user['id']):
         abort(403)
@@ -2049,6 +2093,12 @@ def api_delete_profile(profile_id):
 @login_required
 def api_update_profile():
     user = get_current_user()
+    if not get_user_profile(user['id']):
+        # Account deleted (on another device): don't let merge=True resurrect it.
+        # ponytail: only this write is guarded; a check in login_required would
+        # cover every route at one Firestore read per request.
+        session.clear()
+        return jsonify({'error': 'Account not found. Please sign in again.'}), 401
     data = request.json or {}
     updates = {}
     # Display name comes strictly from Google (refreshed on login) and the Discord

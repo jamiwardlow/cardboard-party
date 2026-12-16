@@ -103,6 +103,18 @@
     </div>
     <div id="avatar-msg" style="font-size:0.85rem"></div>
   </div>
+
+  <div id="delete-account-section">
+    <hr style="border:none;border-top:1px solid var(--border);margin:0.25rem 0">
+    <strong style="font-size:0.88rem">Delete account</strong>
+    <span class="field-help" style="display:block;margin:0.25rem 0 0.6rem">
+      Removes your profile, picture and linked sign-ins. Your past results stay in
+      their events under your name, unlinked from any account. Events you own pass
+      to a co-organizer. This can't be undone.
+    </span>
+    <button class="btn btn-sm btn-danger" type="button" onclick="deleteAccount()">Delete my account</button>
+    <div id="delete-account-msg" style="font-size:0.85rem;margin-top:0.4rem"></div>
+  </div>
 </div>
 
 <div class="stat-grid">
@@ -243,6 +255,17 @@ async function adminDeleteProfile() {
   const d = await res.json().catch(() => ({}));
   if (res.ok) window.location = '/admin/users';
   else document.getElementById('admin-tools-msg').textContent = d.error || 'Delete failed.';
+}
+
+async function deleteAccount() {
+  if (prompt('This permanently deletes your Cardboard Party account. Type DELETE to confirm.') !== 'DELETE') return;
+  const res = await fetch('/api/account', {
+    method: 'DELETE', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ confirm: 'DELETE' }),
+  });
+  const d = await res.json().catch(() => ({}));
+  if (res.ok) window.location = '/';
+  else document.getElementById('delete-account-msg').textContent = d.error || 'Delete failed.';
 }
 
 function openEditProfile() {
