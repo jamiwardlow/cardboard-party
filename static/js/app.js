@@ -279,7 +279,7 @@ document.addEventListener('keydown', (e) => {
 // Respects reduced-motion; a static "sparkle" ring stands in instead.
 const CONFETTI_COLORS = ['var(--accent)', 'var(--yellow)', 'var(--violet)', 'var(--text)'];
 // Mixed sparkle shapes (clip-path tokens in style.css), not squares.
-const CONFETTI_SHAPES = ['var(--star4)', 'var(--star5)', 'var(--burst)', 'var(--diamond)'];
+const CONFETTI_SHAPES = ['var(--star4)', 'var(--star5)', 'var(--burst)', 'var(--diamond)', 'var(--heart)'];
 function burstConfetti(originEl, message) {
   if (!originEl) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

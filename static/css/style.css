@@ -1069,6 +1069,7 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
   --star5: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
   --burst: polygon(50% 0, 59% 29%, 85% 15%, 71% 41%, 100% 50%, 71% 59%, 85% 85%, 59% 71%, 50% 100%, 41% 71%, 15% 85%, 29% 59%, 0 50%, 29% 41%, 15% 15%, 41% 29%);
   --diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  --heart: polygon(50% 100%, 10% 60%, 0 35%, 5% 15%, 20% 5%, 35% 5%, 50% 20%, 65% 5%, 80% 5%, 95% 15%, 100% 35%, 90% 60%);
 }
 
 /* Expanded caps: the label face for app-authored chrome and numerals. Later in
@@ -1093,8 +1094,13 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
            line-height: 0.95; color: var(--text); margin-bottom: 0.9rem; }
 .hero .ribbon { display: inline-block; background: var(--accent-h); color: var(--on-fill);
                 font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1;
-                padding: 0.35rem 2rem 0.45rem; clip-path: var(--ribbon); margin-bottom: 1rem; }
-.hero .ribbon em { font-style: normal; color: var(--violet); }
+                padding: 0.35rem 2rem 0.45rem; clip-path: var(--ribbon); margin-bottom: 1rem; position: relative; }
+.hero .ribbon em { font-style: normal; }
+/* Two static violet sparkles for emphasis, kept clear of the notched ends. */
+.hero .ribbon::before, .hero .ribbon::after { content: ""; position: absolute; width: 0.45em; height: 0.45em;
+                                             background: var(--violet); clip-path: var(--star4); }
+.hero .ribbon::before { left: 0.8rem; top: 0.15rem; }
+.hero .ribbon::after { right: 0.8rem; bottom: 0.15rem; }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (max-width: 640px) { .hero { padding: 1.1rem; } }
