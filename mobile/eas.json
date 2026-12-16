@@ -8,9 +8,12 @@
       "environment": "development",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://cardboard-party-staging.wl.r.appspot.com",
-        "EXPO_PUBLIC_SENTRY_DSN": "",
         "EXPO_PUBLIC_APP_ENV": "development"
       }
+    },
+    "development-simulator": {
+      "extends": "development",
+      "ios": { "simulator": true }
     },
     "preview": {
       "distribution": "internal",

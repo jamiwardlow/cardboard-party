@@ -11,4 +11,4 @@ export function initSentry() {
     tracesSampleRate: 0,
   });
 }
-export const wrap = Sentry.wrap;
+export const { wrap, captureException } = Sentry;
