@@ -6,6 +6,8 @@
   <h1>{{ heading or "We couldn’t finish signing you in" }}</h1>
 </div>
 
+<div class="text-panel narrow">
+
 <div class="login-choices">
   {% if message %}
   <p class="about-text" style="margin-bottom:1rem">{{ message }}</p>
@@ -21,5 +23,6 @@
   </p>
   {% endif %}
   <a class="btn btn-primary" href="/auth/login{% if next %}?next={{ next | urlencode }}{% endif %}">Try signing in again</a>
+</div>
 </div>
 {% endblock %}

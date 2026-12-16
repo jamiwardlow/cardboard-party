@@ -9,6 +9,8 @@
   </div>
 </div>
 
+<div class="text-panel">
+
 {% if page_locked %}
 <p class="empty" style="margin-top:2rem">Decklists will be made public once the organizer releases them.</p>
 <p style="margin-top:0.5rem"><a href="/events/{{ event.id }}">← Back to {{ event.name }}</a></p>
@@ -83,6 +85,7 @@
 {% endif %}
 
 {% endif %}{# not page_locked #}
+</div>
 {% endblock %}
 
 {% block scripts %}

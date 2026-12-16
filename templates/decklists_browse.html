@@ -9,6 +9,8 @@
   </div>
 </div>
 
+<div class="text-panel">
+
 <div class="dl-browse-bar">
   <input id="dlb-search" type="search" placeholder="Search player or deck name…" oninput="filter()">
   <select id="dlb-format" onchange="filter()"><option value="">All formats</option></select>
@@ -24,6 +26,7 @@
     <div id="dlb-modal-body" class="decklist-view" style="max-height:60vh;overflow-y:auto"></div>
     <div class="modal-actions"><button class="btn" onclick="closeDlModal()">Close</button></div>
   </div>
+</div>
 </div>
 {% endblock %}
 

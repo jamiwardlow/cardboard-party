@@ -6,6 +6,8 @@
   <h1>Sign in</h1>
 </div>
 
+<div class="text-panel narrow">
+
 <div class="login-choices">
   <p class="about-text" style="margin-bottom:1rem">
     Sign in (or create an account) to organize events, register, and track your
@@ -15,5 +17,6 @@
   <a class="btn btn-primary" href="/auth/login/discord?next={{ next | urlencode }}">Continue with Discord</a>
   {% endif %}
   <a class="btn" href="/auth/login/google?next={{ next | urlencode }}">Continue with Google</a>
+</div>
 </div>
 {% endblock %}

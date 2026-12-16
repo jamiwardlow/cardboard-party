@@ -138,8 +138,18 @@ a { color: var(--accent); }
 ul.about-text { padding-left: 1.25rem; }
 
 /* Legal pages (Terms, Privacy). */
-.legal { max-width: 720px; line-height: 1.7; color: var(--text); }
-.legal h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 1.9rem 0 0.5rem; }
+.legal { max-width: 780px; line-height: 1.7; color: var(--text); }
+.legal h2 { font-family: var(--font-body); font-size: 1.25rem; font-weight: 700; margin: 1.9rem 0 0.5rem;
+            text-transform: none; letter-spacing: normal; font-stretch: 100%; color: var(--text); }
+
+/* Text-heavy pages sit on a solid panel so prose isn't read over the star
+   pattern — the same flat cartridge panel as .card, minus the hover lift. */
+.text-panel { background: var(--bg2); border: 2px solid var(--ink);
+              border-radius: var(--radius); box-shadow: var(--shadow-md);
+              padding: 1.25rem 1.5rem 1.5rem; }
+.text-panel.narrow { max-width: 780px; }
+.text-panel > :first-child { margin-top: 0; }
+@media (max-width: 600px) { .text-panel { padding: 1rem 1rem 1.25rem; } }
 .legal p { margin: 0.6rem 0; }
 .legal ul { padding-left: 1.25rem; margin: 0.5rem 0; }
 .legal li { margin: 0.3rem 0; }
