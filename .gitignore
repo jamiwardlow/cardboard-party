@@ -30,3 +30,6 @@ env/
 .impeccable/review/
 .impeccable/questions/
 .impeccable/hook.cache.json
+
+# Agent worktrees (full repo copies) — keep them out of searches
+.claude/worktrees/

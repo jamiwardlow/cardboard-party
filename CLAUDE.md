@@ -190,6 +190,14 @@ calls to a JSON API.
   `remove_player`, `set_fixed_table`, `set_seat`, `shuffle_seats`) take an already-loaded event
   and do not persist — the caller saves. All return `(result, None)` or `(None, error_str)`.
   Transport-specific side effects (DMs, announcements, logging) stay with the caller.
+- **`round_actions.py`** — transport-free round starting (pair / cut / repair): completion
+  check, player selection, tables, timer, pairings delivery. Saves the event itself; returns
+  `(result, None)` or `(None, error_str)`. Web and Discord handlers only do auth + response.
+- **`result_actions.py`** — transport-free result recording: bounds, bye/intentional-draw
+  rules, score validation, persistence and the Discord result card. Returns
+  `(match, None)` or `(None, error_str)`; callers write their own log line.
+- **One-off scripts, not app code:** `backfill_discord_profiles.py`, `fix_discord_handles.py`
+  (idempotent Firestore migrations), `gen_favicon.py` (favicon rasters from the palette).
 - **`event_state.py`** — pure predicates/utilities over the event dict (slugify,
   fullness checks, result validation, player-entry building, auto check-in). Lives here,
   not in `routes/events.py`, so `discord_actions.py` can import it without a circular import.
