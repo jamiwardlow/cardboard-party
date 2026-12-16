@@ -116,7 +116,7 @@ See **DEPLOYING.md** for the full setup and the `--no-promote` safe-deploy flow.
 
 ## iOS app (`mobile/`)
 
-**Status: planned, not yet scaffolded.** An Expo / React Native app in `mobile/` of this repo,
+**Status: scaffolded (#29); no real screens yet.** An Expo / React Native app in `mobile/` of this repo,
 talking to the same Flask JSON API. Read the `expo:*` skills (start with `expo:expo-overview`)
 before writing it. Don't run `expo prebuild` into a root `ios/` folder; keep everything under `mobile/`.
 
