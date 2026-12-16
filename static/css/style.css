@@ -250,7 +250,9 @@ ul.about-text { padding-left: 1.25rem; }
 .event-when .event-datetime { white-space: nowrap; }
 .event-when .loc-link { color: var(--accent); text-decoration-color: rgba(227,247,168,0.5); }
 .event-description { color: var(--text); font-size: 0.92rem; line-height: 1.6;
-                     white-space: pre-wrap; max-width: 640px; margin-top: 0.6rem; }
+                     white-space: pre-wrap; max-width: 640px; margin-top: 0.6rem;
+                     background: var(--bg2); border: 2px solid var(--ink);
+                     border-radius: var(--radius); padding: 0.75rem 1rem; }
 .event-cost   { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem;
                 display: flex; gap: 0.85rem; align-items: center; flex-wrap: wrap; }
 .event-cost strong { color: var(--text); }
