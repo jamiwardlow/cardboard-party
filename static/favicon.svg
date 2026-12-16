@@ -17,6 +17,5 @@
     <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
     <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="none" stroke="#A64DFF" stroke-width="6" stroke-linejoin="round"/>
     <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="#F2E52E" stroke="#000" stroke-width="2"/>
-    <path d="M0-12Q1.8-1.8 12 0Q1.8 1.8 0 12Q-1.8 1.8-12 0Q-1.8-1.8 0-12Z" transform="translate(24.5 32) scale(.42)" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
   </g>
 </svg>
