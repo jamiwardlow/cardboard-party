@@ -63,6 +63,40 @@ standings, managing their profile, or uploading a decklist.
 - Free / non-commercial framing must be preserved — no paid tiers, ads, or
   monetization-driven UI pressure (upsells, gated features, etc.).
 
+## IP Posture
+
+Decided in #24, from the research in #15 (not legal advice). Applies to web and the iOS app.
+
+- **Free is a legal requirement, not just a brand choice.** WotC's Fan Content
+  Policy and Scryfall's API terms both require free access. No paid tier, IAP or
+  subscription may ever gate Scryfall-derived features (decklist validation,
+  legality, card names) without WotC's written permission.
+- **Card data as text only. No card images**, mana symbols or set symbols in
+  v1. If images are ever added: Scryfall's images unmodified, never cropped,
+  artist and copyright line visible, and revisit this section first.
+- **"Magic: The Gathering" only as a plain-text fact** in screens and the App
+  Store description body. Never "Magic", "MTG", "Wizards" or "Scryfall" in the
+  app name, subtitle, icon or keywords. No WotC or Scryfall logos; no
+  "official" or "sanctioned".
+- Third-party sites (MTGTop8, MTGGoldfish) are named as plain text, no logos,
+  nothing implying partnership.
+- Proxy counting stays: it enforces an organizer's policy and produces no cards.
+- **Disclaimer**, verbatim, on an in-app About/Legal screen, at the end of the
+  App Store description, and on a `/legal` web page linked from the site footer
+  (with links to the Fan Content Policy and Scryfall's terms):
+
+  > Cardboard Party is unofficial Fan Content permitted under the Fan Content
+  > Policy. Not approved/endorsed by Wizards. Portions of the materials used are
+  > property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data is
+  > provided by Scryfall. Cardboard Party is not produced by or endorsed by
+  > Scryfall.
+
+- App Review notes cite Scryfall's terms and the Fan Content Policy (Guideline
+  5.2.2); keep a dated screenshot of Scryfall's terms.
+- Residual risk accepted: the policy doesn't mention apps and WotC can revoke
+  at will. We did not ask WotC. Get a lawyer before any monetization, card
+  images or logos.
+
 ## Evidence on Hand
 
 - `about.html` credits creation to Jami "with generous input from the East

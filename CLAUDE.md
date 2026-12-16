@@ -110,13 +110,13 @@ server. CI **excludes** them (`--ignore=tests/e2e`); run locally with
 
 **Environments:** prod and staging run the *same code*, differing only by
 environment config — `AVATARS_BUCKET` (GCS bucket, `storage.py`), `CANONICAL_HOST`
-(set only in prod's `app.yaml`), and the per-project OAuth client + Secret Manager
+(set only in prod's `app.yaml`), `APP_STORE_ID` (Smart App Banner on event pages; prod only, once the app is live), and the per-project OAuth client + Secret Manager
 secrets. Never hardcode environment-specific values; read them from the environment.
 See **DEPLOYING.md** for the full setup and the `--no-promote` safe-deploy flow.
 
 ## iOS app (`mobile/`)
 
-**Status: planned, not yet scaffolded.** An Expo / React Native app in `mobile/` of this repo,
+**Status: scaffolded (#29); no real screens yet.** An Expo / React Native app in `mobile/` of this repo,
 talking to the same Flask JSON API. Read the `expo:*` skills (start with `expo:expo-overview`)
 before writing it. Don't run `expo prebuild` into a root `ios/` folder; keep everything under `mobile/`.
 
@@ -136,17 +136,27 @@ and Expo, `simctl` and Claude's iOS Simulator tool all use them. A plugged-in iP
 **Environments:** same principle as the backend: the app reads its API base URL from build config
 (`EXPO_PUBLIC_API_URL` per EAS profile), never hardcoded. Dev and `preview` → staging API; `production` → prod.
 
+**Release pipeline (decided in #21):** bundle ID `gg.cardboardparty.app`, home-screen name `CParty`, one bundle
+ID for all profiles (`development`/`preview` via internal distribution, `production` via TestFlight). Universal links
+are `cardboardparty.gg/events/*` only; Flask serves the universal-links file. Sentry is for crashes only, no analytics.
+OTA updates use `runtimeVersion: fingerprint` and apply on next launch, never forced. **`/api` changes are additive
+only**: installed builds live for months, so never remove or rename a field the app reads.
+
 **Open decisions (record the answer here when made):**
-- *Auth.* The API is session-cookie based (`session['user']`, manual Google/Discord OAuth in `routes/auth.py`).
-  A native client needs either `ASWebAuthenticationSession` plus a token endpoint, or a cookie-compatible flow.
-  Nothing in `routes/` supports tokens today.
+- *Auth.* Decided (#17), not yet built: the app uses opaque per-device bearer tokens (hashed in `auth_tokens`,
+  90-day sliding expiry, Keychain via `expo-secure-store`); the web keeps cookies; `login_required` accepts either.
+  Google/Discord sign-in runs through `ASWebAuthenticationSession` and a one-time code to `cardboardparty://auth`.
+  Sign in with Apple is a third provider on web and app (`apple:<sub>` accounts, auto-link only on a verified
+  non-relay email).
 - *Design.* `DESIGN.md` tokens are CSS; decide how the 8-bit cartridge theme maps to native and document it there.
-- *CI.* `.github/workflows/ci.yml` runs Python only; add a `mobile/` typecheck/test job when the app exists.
+- *CI.* Decided (#21): a `mobile` job path-filtered to `mobile/**` (`npm ci`, `tsc --noEmit`, `expo-doctor`, Jest); no EAS builds in CI.
 
 ## Architecture
 
 For UI work, `DESIGN.md` (visual system: 8-bit cartridge theme, tokens) and `PRODUCT.md`
 (product context) are the source of truth — read them before changing styles.
+**IP posture** (`PRODUCT.md`, #24): Scryfall-derived features stay free forever, no card images,
+no "Magic"/"MTG" in app name/subtitle/icon/keywords, Fan Content disclaimer on `/legal` and in-app.
 
 All HTML is rendered server-side via Jinja templates and driven client-side by `fetch()`
 calls to a JSON API.

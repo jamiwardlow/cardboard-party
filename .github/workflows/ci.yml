@@ -21,3 +21,37 @@ jobs:
           pip install -r requirements-test.txt
       - name: Run unit tests
         run: python -m pytest tests/ --ignore=tests/e2e -q
+
+  mobile:
+    # Path-filtered below: runs only when mobile/ (or this workflow) changed. No EAS builds in CI.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Skip unless mobile/ changed
+        id: changed
+        working-directory: .
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] || \
+             git diff --name-only "$base" "${{ github.sha }}" -- mobile .github/workflows/ci.yml | grep -q .; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.run
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - if: steps.changed.outputs.run
+        run: npm ci
+      - if: steps.changed.outputs.run
+        run: npx tsc --noEmit
+      - if: steps.changed.outputs.run
+        run: npx expo-doctor
+      - if: steps.changed.outputs.run
+        run: npm test
