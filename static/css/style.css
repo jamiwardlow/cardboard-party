@@ -1091,15 +1091,19 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
         border: 2px solid var(--ink); box-shadow: var(--shadow-lg); padding: 1.5rem; }
 .hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.6rem);
            line-height: 0.95; color: var(--text); margin-bottom: 0.9rem; }
-.hero .ribbon { display: inline-block; background: var(--accent-h); color: var(--on-fill);
+.hero .ribbon { display: inline-block; color: var(--on-fill);
                 font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1;
-                padding: 0.35rem 2rem 0.45rem; clip-path: var(--ribbon); margin-bottom: 1rem; position: relative; }
-.hero .ribbon em { font-style: normal; }
-/* Two static violet sparkles for emphasis, kept clear of the notched ends. */
-.hero .ribbon::before, .hero .ribbon::after { content: ""; position: absolute; width: 0.45em; height: 0.45em;
-                                             background: var(--violet); clip-path: var(--star4); }
-.hero .ribbon::before { left: 0.8rem; top: 0.15rem; }
-.hero .ribbon::after { right: 0.8rem; bottom: 0.15rem; }
+                padding: 0.35rem 2rem 0.45rem; margin-bottom: 1rem; position: relative; isolation: isolate; }
+/* The notched fill lives on ::before (not the ribbon) so nothing clips the sparkles. */
+.hero .ribbon::before { content: ""; position: absolute; inset: 0; z-index: -1;
+                        background: var(--accent-h); clip-path: var(--ribbon); }
+.hero .ribbon em { font-style: normal; position: relative; display: inline-block; margin-left: 0.35em; }
+/* Two violet sparkles emphasise "everyone": big one behind the final e, small one before the word.
+   Same curved four-point shape as the background field. */
+.hero .ribbon em::before, .hero .ribbon em::after { content: ""; position: absolute; background: center / contain no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath fill='%23A64DFF' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3C/svg%3E"); }
+.hero .ribbon em::before { width: 0.95em; height: 0.95em; right: -0.55em; top: -0.12em; z-index: -1; }
+.hero .ribbon em::after { width: 0.55em; height: 0.55em; left: -0.5em; bottom: 0.2em; }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (max-width: 640px) { .hero { padding: 1.1rem; } }
