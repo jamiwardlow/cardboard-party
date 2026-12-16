@@ -14,8 +14,8 @@
   <g transform="translate(32 32) scale(1.22) translate(-31.9 -33.4)">
     <use href="#sword" transform="translate(0 -2.5) rotate(138 32 35.5)"/>
     <use href="#sword" transform="translate(0 -2.5) rotate(-138 32 35.5)"/>
-    <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
-    <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="none" stroke="#A64DFF" stroke-width="6" stroke-linejoin="round"/>
-    <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="#F2E52E" stroke="#000" stroke-width="2"/>
+    <use href="#heart" transform="translate(4.8 2.2) scale(.85)" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
+    <use href="#heart" transform="translate(4.8 2.2) scale(.85)" fill="none" stroke="#A64DFF" stroke-width="6" stroke-linejoin="round"/>
+    <use href="#heart" transform="translate(4.8 2.2) scale(.85)" fill="#F2E52E" stroke="#000" stroke-width="2"/>
   </g>
 </svg>
