@@ -1,55 +1,65 @@
 """
-Generate the favicon raster assets (favicon.ico, apple-touch-icon.png) from the
-brand palette, so they match static/favicon.svg. Run after changing the design:
+Render every raster copy of the emblem from static/favicon.svg, the one
+hand-maintained source. Run after changing the SVG:
 
     venv/bin/python gen_favicon.py
 
-The SVG is hand-maintained; this script keeps the raster fallbacks in sync.
+Needs Playwright's Chromium (requirements-test.txt, then `playwright install`).
+
+Web:    static/favicon.ico, static/apple-touch-icon.png, static/bot-logo-512.png
+        (the bot logo is uploaded to Discord by hand).
+Mobile: mobile/assets/icon.png (iOS, opaque), favicon.png, splash-icon.png and
+        the Android adaptive-icon layers.
 """
 
-from PIL import Image, ImageDraw
+import io
+from pathlib import Path
 
-PURPLE = (167, 139, 250)   # --accent
-PINK   = (244, 114, 182)   # --pink
-GREEN  = (74, 222, 128)    # --green
-WHITE  = (255, 255, 255)
+from PIL import Image
+from playwright.sync_api import sync_playwright
 
-
-def _lerp(a, b, t):
-    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
-
-
-def _gradient(n):
-    img = Image.new('RGB', (n, n))
-    px = img.load()
-    for y in range(n):
-        for x in range(n):
-            t = (x + y) / (2 * (n - 1)) if n > 1 else 0
-            px[x, y] = _lerp(PURPLE, PINK, t)
-    return img
-
-
-def icon(n, rounded=True):
-    base = _gradient(n).convert('RGBA')
-    if rounded:
-        mask = Image.new('L', (n, n), 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, n - 1, n - 1],
-                                               radius=round(0.22 * n), fill=255)
-        base.putalpha(mask)
-    d = ImageDraw.Draw(base)
-    x0, y0, x1, y1 = 0.31 * n, 0.19 * n, 0.69 * n, 0.81 * n   # the white "card"
-    d.rounded_rectangle([x0, y0, x1, y1], radius=round(0.08 * n), fill=WHITE)
-    # Green "art window" framed in the top half, like a Magic card.
-    m = 0.05 * n
-    d.rounded_rectangle([x0 + m, y0 + m, x1 - m, y0 + 0.42 * (y1 - y0)],
-                        radius=round(0.03 * n), fill=GREEN)
-    return base
+SVG = Path('static/favicon.svg').read_text()
+BG_RECT = '<rect width="64" height="64" fill="#0D0B10"/>'
+assert BG_RECT in SVG, 'favicon.svg background rect changed; update BG_RECT'
+EMBLEM_ONLY = SVG.replace(BG_RECT, '')   # transparent: the emblem without its tile
+INK = (0x0D, 0x0B, 0x10)
+# Android adaptive icons crop to the centre 66/108 of the canvas.
+ANDROID_SAFE = 0.6
 
 
 def main():
-    icon(64).save('static/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
-    icon(180, rounded=False).convert('RGB').save('static/apple-touch-icon.png')
-    print('Wrote static/favicon.ico and static/apple-touch-icon.png')
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+
+        def render(n, svg=SVG, scale=1.0):
+            page = browser.new_page(viewport={'width': n, 'height': n})
+            s = n * scale
+            page.set_content(
+                '<style>*{margin:0}body{display:grid;place-items:center;height:100vh}'
+                f'svg{{width:{s}px;height:{s}px;display:block}}</style>{svg}')
+            png = page.screenshot(omit_background=True)
+            page.close()
+            return Image.open(io.BytesIO(png)).convert('RGBA')
+
+        tile = {n: render(n).convert('RGB') for n in (1024, 512, 180, 48, 32, 16)}
+        tile[512].save('static/bot-logo-512.png')
+        tile[180].save('static/apple-touch-icon.png')
+        tile[48].save('static/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)],
+                      append_images=[tile[32], tile[16]])
+
+        a = Path('mobile/assets')
+        tile[1024].save(a / 'icon.png')                  # iOS rejects alpha
+        render(48).save(a / 'favicon.png')
+        render(1024, EMBLEM_ONLY).save(a / 'splash-icon.png')
+        render(512, EMBLEM_ONLY, ANDROID_SAFE).save(a / 'android-icon-foreground.png')
+        Image.new('RGBA', (512, 512), INK + (255,)).save(a / 'android-icon-background.png')
+        mono = render(432, EMBLEM_ONLY, ANDROID_SAFE)
+        white = Image.new('RGBA', mono.size, (255, 255, 255, 255))
+        white.putalpha(mono.getchannel('A'))
+        white.save(a / 'android-icon-monochrome.png')
+
+        browser.close()
+    print('Wrote web icons in static/ and app icons in mobile/assets/')
 
 
 if __name__ == '__main__':
