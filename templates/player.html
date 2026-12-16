@@ -2,6 +2,7 @@
 {% block title %}{{ profile.name }} — Cardboard Party{% endblock %}
 
 {% block content %}
+<div class="text-panel" style="margin-bottom:1.5rem">
 <div class="profile-header">
   <div style="display:flex;align-items:center;gap:1rem">
     <img id="profile-avatar" class="profile-avatar" src="{{ profile.picture }}" alt=""
@@ -29,6 +30,7 @@
 
 <div id="profile-about-display" class="profile-about"
      {% if not profile.about %}style="display:none"{% endif %}>{{ profile.about }}</div>
+</div>
 
 <!-- Admin tools: merge/delete this profile (global admins, viewing someone else). -->
 <div id="admin-profile-tools" class="hidden"
@@ -145,6 +147,7 @@
   {% endif %}
 </div>
 
+<div class="text-panel">
 <h2>Event history</h2>
 {% if event_history %}
 <div class="table-wrap">
@@ -174,6 +177,7 @@
 {% else %}
 <p class="empty">No event history yet.</p>
 {% endif %}
+</div>
 
 <!-- Avatar cropper -->
 <div id="cropper-modal" class="modal-backdrop hidden">

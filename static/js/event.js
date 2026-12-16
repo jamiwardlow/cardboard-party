@@ -208,9 +208,9 @@ function render() {
 // two columns (each block into the currently-shorter one, closing gaps), and when
 // narrow they stack in the same order.
 const SECTION_ORDERS = {
-  notstarted: ['brand', 'description', 'details', 'players', 'waitlist', 'rounds', 'standings', 'activity'],
-  inprogress: ['rounds', 'standings', 'players', 'waitlist', 'description', 'details', 'activity', 'brand'],
-  completed:  ['brand', 'standings', 'rounds', 'players', 'activity', 'description', 'details', 'waitlist'],
+  notstarted: ['description', 'details', 'players', 'waitlist', 'rounds', 'standings', 'activity'],
+  inprogress: ['rounds', 'standings', 'players', 'waitlist', 'description', 'details', 'activity'],
+  completed:  ['standings', 'rounds', 'players', 'activity', 'description', 'details', 'waitlist'],
 };
 
 // The current player's final placing as an ordinal ('1st', '2nd', …), from their

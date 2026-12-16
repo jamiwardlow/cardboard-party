@@ -28,7 +28,8 @@
    sections (Rounds/Players/Standings) sit right under the header and the
    descriptive details drop to the bottom — see .event-live in the CSS. #}
 <div class="event-layout{% if event.rounds %} event-live{% endif %}" id="event-layout">
-<div class="event-head">
+<div class="event-head text-panel">
+  <div class="event-head-main">
   <div class="title-row">
     <h1>{{ event.name }}</h1>
     {% if event.test_mode %}<span class="test-badge">TEST</span>{% endif %}
@@ -46,6 +47,13 @@
     <p class="event-when"><span class="event-datetime">{{ event.date }}{% if event.start_time %} · {{ event.start_time | time12 }}{% endif %}</span>{% if event.location %}<span class="event-loc"><a class="loc-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query={{ event.location|urlencode }}{% if event.place_id %}&amp;query_place_id={{ event.place_id|urlencode }}{% endif %}">{{ event.location }}</a></span>{% endif %}</p>
     <p class="subtitle" style="margin-top:0.25rem">{{ event.event_type or 'One-day' }} · {{ event.format }}{% if event.structure == 'swiss_top_cut' %} · Swiss + Top {{ event.planned_cut_size or 8 }}{% elif event.structure == 'swiss' %} · Swiss{% elif event.structure == 'custom' %} · Custom structure{% endif %}{% if event.game %} · {{ event.game }}{% endif %}</p>
   </div>
+  </div>
+  {% if event.brand_image_url or event.brand_text %}
+  <aside class="event-brand">
+    {% if event.brand_image_url %}<a class="event-brand-link" href="{{ event.brand_image_url }}" target="_blank" rel="noopener" title="View full size"><img class="event-brand-img" src="{{ event.brand_image_url }}" alt=""></a>{% endif %}
+    {% if event.brand_text %}<p class="event-brand-text">{{ event.brand_text }}</p>{% endif %}
+  </aside>
+  {% endif %}
 </div>
 
 <!-- Registration banner (signed-in non-players) -->
@@ -104,7 +112,6 @@
 {% set has_drop = event.drop_policy_text or event.refund_policy_text or event.refund_window_end or event.unenroll_end or event.self_service_drop_enabled == False %}
 {% set has_comms = event.schedule or event.rules or event.prizes or event.contact or event.prize_deadline_days or has_print or has_drop or (event.closed_decklists and event.requires_decklists) %}
 {% set has_extra = event.tags or event.requires_decklists or event.description or event.entry_cost or event.payment_url %}
-{% set has_brand = event.brand_image_url or event.brand_text %}
 <div class="event-info">
   <span id="reg-status" style="margin-top:0.5rem"></span>
   <div id="owner-actions" class="hidden action-row" style="margin-top:0.9rem">
@@ -122,12 +129,6 @@
    stage (see SECTION_ORDERS) and drops each present block into the shorter column
    to close gaps. Every block carries a data-section name so the JS can find it. #}
 <div class="event-flow" id="event-flow">
-  {% if has_brand %}
-  <aside class="event-brand flow-block" data-section="brand">
-    {% if event.brand_image_url %}<a class="event-brand-link" href="{{ event.brand_image_url }}" target="_blank" rel="noopener" title="View full size"><img class="event-brand-img" src="{{ event.brand_image_url }}" alt="" onload="layoutEventFlow()"></a>{% endif %}
-    {% if event.brand_text %}<p class="event-brand-text">{{ event.brand_text }}</p>{% endif %}
-  </aside>
-  {% endif %}
   {% if has_extra %}
   <div class="event-extra flow-block" data-section="description">
     {% if event.tags %}<div class="event-tags">{% for t in event.tags %}<span class="tag-chip">{{ t }}</span>{% endfor %}</div>{% endif %}

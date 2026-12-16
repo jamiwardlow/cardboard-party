@@ -107,8 +107,8 @@ a { color: var(--accent); }
 /* ── Main layout ──────────────────────────────────────────────────────────── */
 .page-main    { max-width: 1100px; margin: 0 auto;
                 padding: 1.5rem var(--page-pad) 3rem; }
-.site-footer  { max-width: 1100px; margin: 0 auto; padding: 1.5rem var(--page-pad) 2.5rem;
-                border-top: 2px solid var(--ink); text-align: center; }
+.site-footer  { background: var(--bg2); border-top: 2px solid var(--ink);
+                padding: 1.5rem var(--page-pad) 2.5rem; text-align: center; }
 .site-footer a { color: var(--muted); font-size: 0.85rem; text-decoration: none; }
 .site-footer a:hover { color: var(--accent); }
 .about-text   { max-width: 640px; font-size: 1rem; line-height: 1.7; color: var(--text); }
@@ -185,29 +185,31 @@ ul.about-text { padding-left: 1.25rem; }
 .brand-preview   { max-width: 100%; max-height: 180px; border: 2px solid var(--ink);
                    border-radius: var(--radius); object-fit: contain; }
 
-.page-header  { display: flex; justify-content: space-between; align-items: flex-start;
-                gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.page-header  { display: flex; justify-content: space-between; align-items: center;
+                gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding: 0.9rem 1.25rem;
+                background: var(--bg2); border: 2px solid var(--ink); box-shadow: var(--shadow-sm); }
 .page-header h1 { font-family: var(--font-display); font-size: 2.1rem; font-weight: 800;
                   line-height: 1.1; letter-spacing: 0; }
 .title-row    { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 
 /* Event-page layout: a flex column (title/banners/status, then the section flow). */
 .event-layout    { display: flex; flex-direction: column; }
-.event-facts     { margin-bottom: 1rem; }   /* quick facts sit atop the Description block */
 
-/* Event-page header: full-width title row, then details (left) + brand (upper-right).
+/* Event-page header: one solid panel (.text-panel) holding the title row and facts
+   on the left, and the brand as a rail on the right (below the facts on mobile).
    The event's own name is free text a player typed — it stays in the body face,
    just bold and large, never the pixel display face reserved for our own chrome. */
-.event-head      { margin-bottom: 1rem; }
+.event-head      { margin-bottom: 1rem; display: flex; justify-content: space-between;
+                   align-items: flex-start; gap: 2rem; }
+.event-head-main { flex: 1; min-width: 0; }
+.event-head .event-brand { width: 200px; }
+.event-head .event-brand-img { max-height: 260px; }
 .event-head h1   { font-family: var(--font-body); font-size: 1.7rem; font-weight: 700;
                    line-height: 1.25; letter-spacing: -0.005em; }
-.event-body      { display: flex; justify-content: space-between; align-items: flex-start;
-                   gap: 2.5rem; margin-bottom: 1.5rem; }
-.event-body-main { flex: 1; min-width: 0; }  /* info + details flow here; brand is the rail */
 .event-info      { min-width: 0; }
 @media (max-width: 600px) {
-  .event-body  { flex-direction: column; }
-  .event-brand { width: 100%; max-width: 340px; order: -1; }  /* poster up top on mobile */
+  .event-head  { flex-direction: column; gap: 1rem; }
+  .event-head .event-brand { width: auto; max-width: 220px; }
 }
 
 /* Masonry flow from the Description down. layoutEventFlow() (JS) orders the section
@@ -219,9 +221,19 @@ ul.about-text { padding-left: 1.25rem; }
 .flow-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.4rem; }
 .flow-block { margin: 0; }                          /* the flex gap owns spacing */
 .flow-block > :first-child { margin-top: 0; }       /* no double top gap in a column */
-#event-flow .event-brand { width: 100%; max-width: 100%; }   /* fill its column */
-#event-flow .event-brand-img { max-height: 340px; }
 #event-flow .event-description { max-width: none; }
+/* Solid surfaces: no text on the sparkle field. Each section's header bar sits
+   directly on its body panel; the Description block is one panel of its own. */
+#event-flow .section-toggle, #event-flow .section-head { margin-bottom: 0; }
+#event-flow .section-head { padding: 0.6rem 1rem; background: var(--bg3);
+                            border: 2px solid var(--ink); }
+#event-flow .rounds-heading { padding-left: 0; }
+#event-flow .section-body, #rounds-container {
+  background: var(--bg2); border: 2px solid var(--ink); border-top: 0; padding: 0.9rem 1rem 1rem; }
+#rounds-container > :last-child { margin-bottom: 0; }
+.event-extra { background: var(--bg2); border: 2px solid var(--ink); padding: 0.9rem 1rem 1rem; }
+.event-extra .event-description { background: none; border: 0; padding: 0; }
+.event-extra > :first-child { margin-top: 0; }
 
 /* "Add to calendar" disclosure menu (native <details>). */
 .cal-menu { position: relative; display: inline-block; }
@@ -241,6 +253,7 @@ ul.about-text { padding-left: 1.25rem; }
 .subtitle     { color: var(--muted); font-size: 0.88rem; margin-top: 0.25rem; }
 /* Prominent date/time/location shown just below the event title. */
 .event-facts  { margin-top: 0.5rem; }
+.event-facts > :last-child { margin-bottom: 0; }
 .event-when   { color: var(--text); font-size: 1.05rem; font-weight: 600;
                 line-height: 1.35; margin-top: 0.35rem; margin-bottom: 0.15rem;
                 /* date/time and location are whole units — when they don't fit,
@@ -281,7 +294,12 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 
 /* All-events search + sort controls (location). */
 .events-controls { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;
-                   margin-bottom: 1rem; }
+                   margin-bottom: 1rem; padding: 0.75rem 1rem;
+                   background: var(--bg2); border: 2px solid var(--ink); }
+/* Signed in, "All events" is a bar heading the filter strip, like a section toggle. */
+#my-sections > .events-list-heading { margin: 1.5rem 0 0; padding: 0.6rem 1rem;
+                   background: var(--bg3); border: 2px solid var(--ink); }
+#my-sections:not(.hidden) + .events-controls { border-top: 0; }
 .events-controls input[type="search"] { flex: 1 1 14rem; min-width: 0; padding: 0.45rem 0.7rem;
    border: 2px solid var(--ink); border-radius: var(--radius); background: var(--bg2);
    color: var(--text); font-size: 0.9rem; }
@@ -758,7 +776,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 
 /* ── Player profile ───────────────────────────────────────────────────────── */
 .profile-header { display: flex; align-items: center; gap: 1.25rem;
-                  margin-bottom: 1.5rem; flex-wrap: wrap; }
+                  flex-wrap: wrap; }
 .profile-avatar { width: 64px; height: 64px; border-radius: 50%;
                   object-fit: cover; border: 3px solid var(--accent); flex-shrink: 0; }
 .profile-avatar-fallback { display: flex; align-items: center; justify-content: center;
@@ -773,7 +791,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .profile-pronunciation { font-size: 0.88rem; color: var(--muted); font-style: italic; }
 .profile-discord { font-size: 0.88rem; color: var(--muted); }
 .profile-about  { color: var(--text); font-size: 0.92rem; line-height: 1.6;
-                  white-space: pre-wrap; max-width: 600px; margin: -0.75rem 0 1.5rem; }
+                  white-space: pre-wrap; max-width: 600px; margin: 0.75rem 0 0; }
 .stat-grid      { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
                   gap: 1rem; margin-bottom: 1.5rem; }
 .stat-card      { background: var(--bg2); border: 2px solid var(--ink);
@@ -990,7 +1008,11 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
               transition: outline 0.1s; }
 
 /* ── Misc ─────────────────────────────────────────────────────────────────── */
-.loading, .empty { color: var(--muted); font-size: 0.9rem; padding: 1rem 0; }
+.loading, .empty { color: var(--muted); font-size: 0.9rem; padding: 1rem 1.25rem;
+                   background: var(--bg2); border: 2px solid var(--ink); grid-column: 1 / -1; }
+/* Already inside a panel (event sections, list rows, table cells): no second box. */
+#event-flow .loading, #event-flow .empty, .text-panel .empty, li.empty, td.empty
+                 { background: none; border: 0; padding: 1rem 0; }
 .hidden { display: none !important; }
 .text-muted { color: var(--muted); }
 

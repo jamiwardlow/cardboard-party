@@ -3,11 +3,13 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>New event</h1>
+  <div>
+    <h1>New event</h1>
+    {% if mode is none %}<p class="subtitle"><a href="/">← Back to events</a></p>{% endif %}
+  </div>
 </div>
 
 {% if mode is none %}
-<p style="margin-bottom:0.75rem"><a href="/">← Back to events</a></p>
 <div class="mode-cards">
   <a class="mode-card" href="/events/new{% if source %}?mode=simple&amp;duplicate={{ source.id | e }}{% else %}?mode=simple{% endif %}">
     <strong>Simple</strong>
