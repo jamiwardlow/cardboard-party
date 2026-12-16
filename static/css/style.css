@@ -139,7 +139,8 @@ ul.about-text { padding-left: 1.25rem; }
 
 /* Legal pages (Terms, Privacy). */
 .legal { max-width: 780px; line-height: 1.7; color: var(--text); }
-.legal h2 { font-family: var(--font-body); font-size: 1.25rem; font-weight: 700; margin: 1.9rem 0 0.5rem; }
+.legal h2 { font-family: var(--font-body); font-weight: 700; margin: 1.9rem 0 0.5rem; }
+.legal h2, .discord-page h2 { font-size: 1rem; }
 
 /* Text-heavy pages sit on a solid panel so prose isn't read over the star
    pattern — the same flat cartridge panel as .card, minus the hover lift. */
