@@ -63,9 +63,9 @@ components:
 
 # Design System: Cardboard Party
 
-> **Status: proposal (issue 19).** This replaces "Cartridge Confetti" (8-bit cartridge) on branch
-> `design/gig-poster`. The Chrome-vs-Content rule, square structure and hard offset shadows carry over
-> unchanged. Only the material changes: pixels become screen print.
+> **Status: Adopted (issue 19).** "Gig Poster" replaces "Cartridge Confetti" (8-bit cartridge). The
+> Chrome-vs-Content rule, square structure and hard offset shadows carry over unchanged. Only the
+> material changes: pixels become screen print.
 
 ## Overview
 
@@ -78,7 +78,7 @@ off, like a second ink layer printed out of register. There are no gradients, no
 panels.
 
 Two things make the world: the **emblem** (a heart shield with crossed swords behind it) and the
-**sparkle field** (four-point sparkles mixed with five-point stars and small diamonds). The emblem says
+**sparkle field** (four-point sparkles mixed with five-point stars, small diamonds and hearts). The emblem says
 "we're on your side" and "it's a fight" at once, which is what a friendly tournament is.
 
 **Off-limits:** card frames, mana-like symbols, Beleren or any trading-card-game house face,
@@ -91,7 +91,7 @@ lettering appear here.
 - Blackletter for titles, expanded caps for labels, a plain sans for everything a person typed.
 - Depth is a violet offset shadow, never a dark drop shadow.
 - Square structure; a 3px radius on chips only.
-- Sparkles as the ambient texture, kept out from under text. Star confetti is still earned.
+- Sparkles as the ambient texture, showing only between panels. Confetti is still earned.
 
 ## Colors
 
@@ -144,6 +144,14 @@ dark to be an ink here.
 **The Hue-Not-Luminance Rule (kept).** A black shadow vanishes on a black sheet, so depth is shown with
 violet, never a darker tone.
 
+**The Solid-Surfaces-Only Rule.** Text never sits directly on the sparkle field. Every word (headings,
+meta, empty states, the footer) sits on an opaque surface: `--bg`, `--bg2`, `--bg3` or an ink fill.
+Translucent scrims don't count, and the field stays at 0.45 opacity rather than being dimmed to make
+text legible. In practice: the event page has one header panel (title, Share, Add to Calendar, meta,
+facts, and the brand image as a rail on desktop); "Organizer:" and empty states live inside their
+section panels; each `.page-header` and the home filter row is a strip panel; text pages wrap their body
+in `.text-panel`; the footer is a solid `--bg2` band. Opaque buttons between panels are fine.
+
 ## Typography
 
 **Display:** Grenze Gotisch 800 (a blackletter). **Labels:** Archivo 800, `font-stretch: 118%`,
@@ -175,9 +183,13 @@ Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5
 0.75rem), the event page's masonry `#event-flow`, `card-grid` at `minmax(240px, 1fr)`, and breakpoints at
 700, 480 and 380px.
 
-**Landing hero** (signed-out `/` only): a panel with the lime ribbon ("Game night, organised"), the
-blackletter title, a one-line pitch that names `/cparty`, a primary "Host an event" button, and a
-secondary "Join us on Discord" button to `/discord-bot`. No artwork.
+**Landing hero** (signed-out `/` only): a panel with the lime ribbon ("Tournament software for
+everyone"), the blackletter title, a one-line pitch that names `/cparty`, a primary "Create an event"
+button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork.
+
+**Ribbon emphasis.** The ribbon's text is all `--on-fill`. Emphasis comes from two small, static violet
+four-point sparkles (`--star4`, 0.45em) as `::before`/`::after`, one up-left and one down-right, kept
+inside the 2rem padding so the notched ends never clip them. No underline and no coloured word.
 
 ## Elevation & Depth
 
@@ -197,7 +209,8 @@ depth.
 - Borders: 2px `--ink` on structure, 1px `--border` inside lists.
 - Clip-path tokens (in `style.css`) are the poster's cut shapes:
   - `--ribbon`: a notched banner for the hero kicker and the champion banner.
-  - `--star4`, `--star5`, `--burst`, `--diamond`: the sparkle family, used by confetti.
+  - `--star4`, `--star5`, `--burst`, `--diamond`, `--heart`: the sparkle family, used by confetti
+    (and `--star4` by the ribbon sparkles).
 
 ## Components
 
@@ -226,12 +239,13 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
 
 ### Signature: sparkles
 - **Ambient field.** The body background is a 260px SVG tile (opacity 0.45) of mixed four-point
-  sparkles, five-point stars and diamonds in lime, violet, yellow and white. It is static: no motion,
-  no twinkle. It lives only in gutters. Panels, cards and dense lists (`.standings`, `.player-list`,
-  `.pairings`) have solid grounds, so a sparkle never sits under a name or a number.
+  sparkles, five-point stars, diamonds and hearts in lime, violet, yellow and white, each tilted like
+  scattered confetti. It is static: no motion, no twinkle. It shows only between panels: under the
+  Solid-Surfaces-Only Rule every piece of text sits on an opaque surface, so a sparkle never sits under
+  a word, a name or a number.
 - **Earned confetti (kept).** `burstConfetti()` fires only at the three milestones: self-registration,
   a new round with your own match in it, and a new champion. Each piece is randomly a four-point, a
-  five-point, a burst or a diamond, in the three inks plus off-white. `prefers-reduced-motion` gets the
+  five-point, a burst, a diamond or a heart (equal odds), in the three inks plus off-white. `prefers-reduced-motion` gets the
   smaller static burst.
 
 ### Discord embed accent
@@ -250,7 +264,8 @@ Email clients drop web fonts and clip-paths, so:
 
 ## Native mapping (Expo, `mobile/`)
 
-The same tokens, in `mobile/src/theme.ts` once the app is scaffolded:
+**Decided.** This is how Gig Poster maps to native. Do not create `mobile/src/theme.ts` yet: add it, as
+below, with the first real screen that needs it.
 
 ```ts
 // mobile/src/theme.ts: mirrors DESIGN.md "Gig Poster". Keep in step with static/css/style.css :root.
@@ -300,7 +315,7 @@ export const type = {
 - Put dark `--on-fill` text on every ink fill.
 - Keep structure square, with 2px black outlines and violet hard shadows.
 - Use blackletter and label caps only on app-written strings.
-- Give any block holding names or numbers a solid ground.
+- Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).
 - Gate any celebration to a real, one-time milestone, and scale it down for reduced motion.
 
 ### Don't

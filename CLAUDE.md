@@ -148,12 +148,12 @@ only**: installed builds live for months, so never remove or rename a field the 
   Google/Discord sign-in runs through `ASWebAuthenticationSession` and a one-time code to `cardboardparty://auth`.
   Sign in with Apple is a third provider on web and app (`apple:<sub>` accounts, auto-link only on a verified
   non-relay email).
-- *Design.* `DESIGN.md` tokens are CSS; decide how the 8-bit cartridge theme maps to native and document it there.
+- *Design.* Resolved (#19): the Gig Poster theme and its native mapping are in `DESIGN.md` ("Native mapping").
 - *CI.* Decided (#21): a `mobile` job path-filtered to `mobile/**` (`npm ci`, `tsc --noEmit`, `expo-doctor`, Jest); no EAS builds in CI.
 
 ## Architecture
 
-For UI work, `DESIGN.md` (visual system: 8-bit cartridge theme, tokens) and `PRODUCT.md`
+For UI work, `DESIGN.md` (visual system: Gig Poster theme, tokens) and `PRODUCT.md`
 (product context) are the source of truth — read them before changing styles.
 **IP posture** (`PRODUCT.md`, #24): Scryfall-derived features stay free forever, no card images,
 no "Magic"/"MTG" in app name/subtitle/icon/keywords, Fan Content disclaimer on `/legal` and in-app.
