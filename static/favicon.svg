@@ -11,7 +11,7 @@
     </g>
     <path id="heart" d="M32 52C20 44 15 37 16 30c1-7 9-10 16-3 7-7 15-4 16 3 1 7-4 14-16 22Z"/>
   </defs>
-  <g transform="translate(0 -2.5)">
+  <g transform="translate(32 32) scale(1.22) translate(-31.9 -33.4)">
     <use href="#sword" transform="translate(0 -2.5) rotate(138 32 35.5)"/>
     <use href="#sword" transform="translate(0 -2.5) rotate(-138 32 35.5)"/>
     <use href="#heart" transform="translate(4.8 5.7) scale(.85)" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="round"/>
