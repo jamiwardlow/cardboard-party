@@ -273,8 +273,8 @@ document.addEventListener('keydown', (e) => {
   if (open.length) open[open.length - 1].classList.add('hidden');
 });
 
-// ── Pixel confetti (signature moment) ───────────────────────────────────────
-// A burst of flat, hard-edged squares in the cartridge palette — earned at real
+// ── Confetti (signature moment) ─────────────────────────────────────────────
+// A burst of flat, hard-edged sparkles and hearts in the poster inks — earned at real
 // milestones (you're registered, your name is in the pairings), never ambient.
 // Respects reduced-motion; a static "sparkle" ring stands in instead.
 const CONFETTI_COLORS = ['var(--accent)', 'var(--yellow)', 'var(--violet)', 'var(--text)'];

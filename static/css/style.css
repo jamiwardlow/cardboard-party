@@ -55,11 +55,10 @@
 
   /* Chrome vs Content: --font-display (blackletter) and --font-label
      (expanded caps) are for app-authored chrome only; anything a user typed
-     renders in --font-body. --font-pixel is kept as the name for numeric
-     chrome (scores, timers, ranks) and now points at the label face. */
+     renders in --font-body. Numeric chrome (scores, timers, ranks) uses the
+     label face too. */
   --font-display: 'Grenze Gotisch', Georgia, serif;
   --font-label:   'Archivo', system-ui, sans-serif;
-  --font-pixel:   var(--font-label);
   --font-body:    'Archivo', system-ui, sans-serif;
   --font-mono:    ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -143,7 +142,7 @@ ul.about-text { padding-left: 1.25rem; }
 .legal h2, .discord-page h2 { font-size: 1rem; font-weight: 700; }
 
 /* Text-heavy pages sit on a solid panel so prose isn't read over the star
-   pattern — the same flat cartridge panel as .card, minus the hover lift. */
+   pattern — the same flat poster panel as .card, minus the hover lift. */
 .text-panel { background: var(--bg2); border: 2px solid var(--ink);
               border-radius: var(--radius); box-shadow: var(--shadow-md);
               padding: 1.25rem 1.5rem 1.5rem; }
@@ -198,7 +197,7 @@ ul.about-text { padding-left: 1.25rem; }
 /* Event-page header: one solid panel (.text-panel) holding the title row and facts
    on the left, and the brand as a rail on the right (below the facts on mobile).
    The event's own name is free text a player typed — it stays in the body face,
-   just bold and large, never the pixel display face reserved for our own chrome. */
+   just bold and large, never the display face reserved for our own chrome. */
 .event-head      { margin-bottom: 1rem; display: flex; justify-content: space-between;
                    align-items: flex-start; gap: 2rem; }
 .event-head-main { flex: 1; min-width: 0; }
@@ -322,7 +321,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .place-suggest-item:hover, .place-suggest-item.active { background: var(--accent-soft); }
 
 /* ── Buttons ──────────────────────────────────────────────────────────────── */
-/* A cartridge button: flat fill, hard ink outline, a block shadow standing it
+/* A poster button: flat fill, hard ink outline, a block shadow standing it
    proud of the page. Hover lifts it further; press flattens it to the page —
    the same physical read as clicking a console controller button. */
 .btn          { display: inline-flex; align-items: center; justify-content: center;
@@ -356,9 +355,9 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .card-grid  { display: grid;
               grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
               gap: 1.1rem; }
-/* A card reads as a cartridge box on the shelf: flat panel, hard outline, a
-   block shadow it sits proud on. Hovering lifts it toward you like pulling one
-   off the shelf; there is no gradient accent strip doing the work instead. */
+/* A card reads as a flyer pinned to the wall: flat panel, hard outline, a
+   block shadow it sits proud on. Hovering lifts it toward you like peeling one
+   off the wall; there is no gradient accent strip doing the work instead. */
 .card       { background: var(--bg2); border: 2px solid var(--ink);
               border-radius: var(--radius); padding: 1.1rem 1.25rem; overflow: hidden;
               text-decoration: none; color: var(--text); position: relative;
@@ -374,7 +373,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
                     -webkit-box-orient: vertical; overflow: hidden; }
 .card-status { margin-top: 0.5rem; }
 
-/* A status band reads like the cartridge's own label sticker — a filled block
+/* A status band reads like a sticker slapped on the poster — a filled block
    of color with ink text, not a soft outlined pill. The one exception is
    "closed": an unprinted, empty slot, so it stays a quiet outline instead. */
 .reg-open, .reg-closed, .reg-active, .reg-done, .reg-waitlist {
@@ -429,7 +428,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .waitlist-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0;
                 border-bottom: 1px solid var(--border); }
 .waitlist-row .wl-pos { flex: 0 0 1.6rem; text-align: right; color: var(--muted);
-                        font-family: var(--font-pixel); font-size: 0.7rem;
+                        font-family: var(--font-label); font-size: 0.7rem;
                         font-variant-numeric: tabular-nums; }
 .waitlist-row .wl-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .waitlist-row .wl-meta { font-size: 0.75rem; color: var(--muted); }
@@ -503,7 +502,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .round-timer-box { display: flex; align-items: center; gap: 0.75rem;
                padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
 .timer-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-.timer-text  { font-family: var(--font-pixel); font-size: 1.1rem; font-weight: 400; color: var(--text);
+.timer-text  { font-family: var(--font-label); font-size: 1.1rem; font-weight: 400; color: var(--text);
                margin-right: auto; font-variant-numeric: tabular-nums;
                /* Nudge up: the tall monospace glyphs carry descender space that
                   makes the countdown sit low next to "Round time". */
@@ -574,10 +573,10 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .pairings td            { padding: 0; border: none; min-width: 0; overflow-wrap: break-word; }
 .pairings td.table-cell { grid-column: 1 / -1; padding-bottom: 0.25rem; }
 .pairings td.p1   { grid-column: 1; font-weight: 500; }
-/* The "VS" is the pairing sheet's one iconic beat — set in the arcade face,
+/* The "VS" is the pairing sheet's one iconic beat — set in the label face,
    small enough that two characters never crowd the names beside them. */
 .pairings td.vs   { grid-column: 2; color: var(--muted); text-align: center;
-                    padding: 0 0.6rem; font-family: var(--font-pixel); font-size: 0.6rem; }
+                    padding: 0 0.6rem; font-family: var(--font-label); font-size: 0.6rem; }
 .pairings td.p2   { grid-column: 3; text-align: right; }
 .pairings td.result { grid-column: 1 / -1; justify-self: stretch;
                       white-space: normal; padding-top: 0.35rem; text-align: center; }
@@ -606,7 +605,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
                  letter-spacing: 0.05em; font-family: var(--font-label); }
 .standings tbody tr:hover td { background: var(--accent-soft); }
 .standings .rank-col { width: 2rem; color: var(--accent);
-                 font-family: var(--font-pixel); font-weight: 400; font-size: 0.7rem; }
+                 font-family: var(--font-label); font-weight: 400; font-size: 0.7rem; }
 /* Hide tiebreaker columns on small screens */
 @media (max-width: 480px) {
   .standings .hide-mobile { display: none; }
@@ -670,7 +669,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 
 /* ── Modal ────────────────────────────────────────────────────────────────── */
 /* A modal reads as a console status window popped up mid-page: flat scrim (no
-   glass blur — a real pixel display doesn't blur what's behind it), thick ink
+   glass blur — print doesn't blur what's behind it), thick ink
    frame, and a big block shadow so it visibly floats above the page beneath. */
 .modal-backdrop         { position: fixed; inset: 0; background: rgba(8, 6, 14, 0.82);
                           display: flex; align-items: center; justify-content: center;
@@ -708,7 +707,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .pairing-row select { flex: 1; min-width: 0; }
 /* The "vs" is the pairing sheet's one iconic beat everywhere it appears —
    organiser edit rows included, not just the read-only table and result modal. */
-.vs-label { color: var(--muted); font-family: var(--font-pixel); font-size: 0.6rem; flex-shrink: 0; }
+.vs-label { color: var(--muted); font-family: var(--font-label); font-size: 0.6rem; flex-shrink: 0; }
 .row-remove         { flex-shrink: 0; padding: 0.3rem 0.55rem; color: var(--muted); line-height: 1; }
 .row-remove:hover   { color: var(--danger); border-color: var(--danger); }
 .pairing-row-locked { opacity: 0.6; }
@@ -717,7 +716,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
 .result-modal-players { display: flex; align-items: center; gap: 0.75rem;
                         font-size: 1.1rem; font-weight: 500; }
 .result-modal-players .vs-label { color: var(--muted); font-size: 0.75rem; flex: 0 0 auto;
-                                  font-family: var(--font-pixel); }
+                                  font-family: var(--font-label); }
 .result-modal-players span      { flex: 1; min-width: 0; }
 .result-modal-players span:first-child { text-align: right; }
 
@@ -729,7 +728,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
                       box-shadow: var(--shadow-sm); }
 .result-btn:hover   { border-color: var(--accent); background: var(--accent-soft);
                       transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
-.result-btn .score  { font-family: var(--font-pixel); font-size: clamp(1rem, 4.6vw, 1.3rem);
+.result-btn .score  { font-family: var(--font-label); font-size: clamp(1rem, 4.6vw, 1.3rem);
                       font-weight: 400; color: var(--text); white-space: nowrap;
                       letter-spacing: -0.03em; }
 .result-btn .label  { font-size: 0.85rem; color: var(--muted); text-align: center;
@@ -799,7 +798,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
                   box-shadow: var(--shadow-sm);
                   transition: border-color 0.12s, transform 0.08s, box-shadow 0.08s; }
 .stat-card:hover { border-color: var(--accent); transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
-.stat-value     { font-family: var(--font-pixel); font-size: 1.2rem; font-weight: 400;
+.stat-value     { font-family: var(--font-label); font-size: 1.2rem; font-weight: 400;
                   color: var(--accent); }
 .stat-label     { font-size: 0.74rem; color: var(--muted); text-transform: uppercase;
                   letter-spacing: 0.06em; margin-top: 0.3rem; }
@@ -843,7 +842,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
                  gap: 0.5rem 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
   /* flex-basis:100% forces the logo onto its own line; everything else
      (Decklists, admin links, sign-in/user) wraps to the line below it. */
-  /* vw-scaled (not a fixed rem) because the pixel display font is wide per
+  /* vw-scaled (not a fixed rem) because the label font is wide per
      character — a size that fits "CARDBOARD PARTY" at 700px would overflow
      narrower phones, and a clamp() max just moves the overflow to wherever
      the max kicks in. Scaling continuously keeps a margin at every width,
@@ -1016,7 +1015,7 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 .hidden { display: none !important; }
 .text-muted { color: var(--muted); }
 
-/* ── Signature moment: pixel confetti ─────────────────────────────────────── */
+/* ── Signature moment: confetti ───────────────────────────────────────────── */
 /* Earned at real milestones only (registration confirmed, your name found in a
    freshly posted round) — never ambient decoration. Flat squares, no blur, no
    gradient: the same hard-edged material as the rest of the world. */
