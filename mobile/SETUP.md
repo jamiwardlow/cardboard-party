@@ -20,16 +20,14 @@ updates: { url: 'https://u.expo.dev/<uuid>', checkAutomatically: 'ON_LOAD', fall
 
 ## 2. Sentry
 
-1. In Sentry, create a React Native project. Note its **org slug**, **project slug** and **DSN**.
+1. Done: org `jami-wardlow`, project `cparty-mobile` (React Native). DSN:
+   `https://535538447de899f2b8d7c3f093f62b42@o4512612817960960.ingest.us.sentry.io/4512612860100608`
 2. Make an auth token (Settings → Auth Tokens, scopes `project:releases` and `org:read`), then store it as an EAS secret:
    ```bash
    npx eas-cli@latest env:create --name SENTRY_AUTH_TOKEN --value <token> --visibility secret --environment preview --environment production
    ```
-3. In `eas.json`, add the following to the `env` of both `preview` and `production` (none of these values are secret):
-   ```json
-   "EXPO_PUBLIC_SENTRY_DSN": "<dsn>", "SENTRY_ORG": "<org-slug>", "SENTRY_PROJECT": "<project-slug>"
-   ```
-   Leave the DSN out of `development`. An empty string fails `eas.json` validation.
+3. Done: `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG` and `SENTRY_PROJECT` are in the `env` of `preview` and `production`
+   in `eas.json`. `development` has no DSN on purpose (an empty string fails `eas.json` validation).
 
 ## 3. Dev client in the Simulator (local Xcode 27.0 can't build it)
 
@@ -54,7 +52,16 @@ With a DSN in your shell, point the dev client at a host that won't resolve and 
 EXPO_PUBLIC_SENTRY_DSN=<dsn> EXPO_PUBLIC_API_URL=https://invalid.example npx expo start --dev-client
 ```
 
-The screen says "Couldn't load event", and a `TypeError: Network request failed` shows up in Sentry within a minute.
+The screen says "Couldn't load event", and an error shows up in Sentry within a minute.
+
+**Verified (Dec 16)** with a Release simulator build: `Error: fetch failed: A server with the specified hostname could
+not be found.` arrived as `CPARTY-MOBILE-1`, environment `development`. Check with
+`sentry issue list jami-wardlow/cparty-mobile --period 1h`. The title differs from the old
+`TypeError: Network request failed` text; both mean the same failed request.
+
+Behind Zscaler the Simulator doesn't trust the corporate root, and uploads fail with TLS -9802. Install it once per
+simulator: `xcrun simctl keychain <udid> add-root-cert ~/.node-certs/zscaler-root-ca.pem` (simulator must be booted).
+After a test like this, reinstall your preview build, since the test build points at an invalid API.
 
 ## 5. Universal links (prod deploy needed first)
 
@@ -92,6 +99,6 @@ You should see `Payload/CParty.app/PrivacyInfo.xcprivacy`. If it is missing, add
    (the store name; `CParty` stays the home-screen name). Copy the numeric **Apple ID** of the app record.
 2. Under **Users and Access → Integrations → App Store Connect API**, create a key with the **App Manager** role.
    Then upload it to EAS with `npx eas-cli@latest credentials` → iOS → production → App Store Connect API Key.
-3. In `eas.json`, set `"submit": { "production": { "ios": { "ascAppId": "<apple-id>" } } }`.
+3. Done: `ascAppId` is set in `eas.json` under `submit.production.ios`.
 
 Don't run `eas submit` until you've decided to ship to TestFlight.

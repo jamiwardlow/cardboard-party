@@ -21,6 +21,9 @@
       "environment": "preview",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://cardboard-party-staging.wl.r.appspot.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://535538447de899f2b8d7c3f093f62b42@o4512612817960960.ingest.us.sentry.io/4512612860100608",
+        "SENTRY_ORG": "jami-wardlow",
+        "SENTRY_PROJECT": "cparty-mobile",
         "EXPO_PUBLIC_APP_ENV": "preview"
       }
     },
@@ -31,6 +34,9 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://cardboardparty.gg",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://535538447de899f2b8d7c3f093f62b42@o4512612817960960.ingest.us.sentry.io/4512612860100608",
+        "SENTRY_ORG": "jami-wardlow",
+        "SENTRY_PROJECT": "cparty-mobile",
         "EXPO_PUBLIC_APP_ENV": "production"
       }
     }
