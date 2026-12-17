@@ -36,6 +36,11 @@
     "postinstall": "patch-package"
   },
   "private": true,
+  "expo": {
+    "install": {
+      "exclude": ["expo", "expo-router", "expo-updates", "jest-expo"]
+    }
+  },
   "jest": {
     "preset": "jest-expo"
   }
