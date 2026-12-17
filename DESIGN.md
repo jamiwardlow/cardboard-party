@@ -63,8 +63,9 @@ components:
 # Design System: Cardboard Party
 
 > **Status: Adopted (issue 19).** "Gig Poster" replaces "Cartridge Confetti" (8-bit cartridge). The
-> Chrome-vs-Content rule, square structure and hard offset shadows carry over unchanged. Only the
-> material changes: pixels become screen print.
+> Chrome-vs-Content rule and square structure carry over unchanged. The material changes: pixels become
+> screen print, and the 8-bit offset shadow and hover lift give way to a flat keyline ring that echoes
+> the emblem's heart.
 
 ## Overview
 
@@ -72,9 +73,9 @@ components:
 
 Cardboard Party looks like the screen-printed poster for game night, taped up at the local game store.
 It is a black sheet printed in three flat inks: lime, yellow and violet. Titles are in blackletter. Labels
-are in wide, heavy caps. Every panel has a hard 2px black outline and a violet shadow that sits slightly
-off, like a second ink layer printed out of register. There are no gradients, no blur and no rounded
-panels.
+are in wide, heavy caps. Every panel has a hard 2px black outline with a thin violet ring printed just
+inside it, then a black band: the same fill → black → violet → black rings as the emblem's heart.
+Nothing floats or lifts; the sheet is flat. There are no gradients, no blur and no rounded panels.
 
 Two things make the world: the **emblem** (a heart shield with crossed swords behind it) and the
 **sparkle field** (four-point sparkles mixed with five-point stars, small diamonds and hearts). The emblem says
@@ -88,7 +89,7 @@ lettering appear here.
 **Key characteristics:**
 - A flat black sheet, three inks, zero gradients, zero blur.
 - Blackletter for titles, expanded caps for labels, a plain sans for everything a person typed.
-- Depth is a violet offset shadow, never a dark drop shadow.
+- Surfaces are flat: a violet keyline ring inside the black outline, never a shadow or a lift.
 - Square structure; a 3px radius on chips only.
 - Sparkles as the ambient texture, showing only between panels. Confetti is still earned.
 
@@ -108,7 +109,7 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
 | `--accent` (lime) | #E3F7A8 | Primary ink: links, primary buttons, focus, open/success, section labels |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
-| `--violet` | #A64DFF | Shadow ink and "done/completed" fills. **Never text**, except large text on lime. |
+| `--violet` | #A64DFF | Keyline ring ink and "done/completed" fills. **Never text**, except large text on lime. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
 | `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
 
@@ -141,8 +142,8 @@ projected surface needs it. The print stylesheet already handles paper.
 **The Dark-on-Ink Rule.** Fills carry `--on-fill` text. If a new ink would need white text, it is too
 dark to be an ink here.
 
-**The Hue-Not-Luminance Rule (kept).** A black shadow vanishes on a black sheet, so depth is shown with
-violet, never a darker tone.
+**The Hue-Not-Luminance Rule (kept).** A dark tone vanishes on a black sheet, so a panel's edge is
+marked with violet (the keyline ring), never a darker tone.
 
 **The Solid-Surfaces-Only Rule.** Text never sits directly on the sparkle field. Every word (headings,
 meta, empty states, the footer) sits on an opaque surface: `--bg`, `--bg2`, `--bg3` or an ink fill.
@@ -160,7 +161,7 @@ blackletter; Space Grotesk gives quieter contrast. **Body:** Archivo 400–700. 
 All three families are loaded from Google Fonts in `base.html`.
 
 ### Hierarchy
-- **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 2px violet text-shadow); the hero
+- **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 1.5px black outline, no violet); the hero
   title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); the "Champion" word on the
   champion ribbon; the confetti toast.
 - **Label** (Space Grotesk 700 caps, 0.72–0.9rem): section headings (STANDINGS, ROUNDS, PLAYERS), round
@@ -192,15 +193,24 @@ button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork
 
 ## Elevation & Depth
 
-Hard, zero-blur violet offsets, a misregistered second ink layer. Hovering lifts an element (moves it
-up-left and grows the shadow). Pressing pushes it in (moves it down-right and removes the shadow).
+There is no elevation. Every panel is flat, framed by its 2px `--ink` border with two inset rings
+inside it (zero blur, zero offset): violet, then black. Together they repeat the emblem heart's
+fill → black → violet → black. Nothing moves on hover or press.
 
-- **sm** `2px 2px 0 var(--violet)`: buttons, round cards, banners, stat cards.
-- **md** `3px 3px 0 var(--violet)`: shelf cards, popovers, button hover.
-- **lg** `5px 5px 0 var(--violet)`: modals, the hero, card hover.
+- **sm** `--keyline-sm` (2px violet / 3.5px ink): buttons, stat cards, round cards, banners, page
+  headers, chip-sized things.
+- **md** `--keyline-md` (3px violet / 5px ink): cards, panels, popovers, modals, the hero.
 
-**The Hue-Shadow Rule (kept).** Every structural shadow is violet. Black is for outlines; violet is for
-depth.
+States:
+- **Rest:** the violet ring.
+- **Hover:** the ring turns lime (`--keyline-*-hover`); default buttons and cards also fill to `--bg3`.
+  On lime-filled buttons the ring turns yellow instead (`--keyline-sm-yellow`).
+- **Press:** the band thickens in place (`--keyline-sm-active` 5px / 6.5px, `--keyline-md-active`
+  6px / 8px). No translate.
+- **Disabled:** the rest ring at reduced opacity. **Focus:** the 2px lime `:focus-visible` outline.
+
+**The Keyline Rule.** Violet is the ring ink; black is the outline. Every structural edge is a black
+border with a violet keyline inside it, never an offset shadow, a drop shadow or a lift.
 
 ## Shapes
 
@@ -214,10 +224,11 @@ depth.
 ## Components
 
 ### Buttons
-- **Primary:** lime fill, `--on-fill` text in label caps, 2px ink border, sm shadow.
+- **Primary:** lime fill, `--on-fill` text in label caps, 2px ink border, sm keyline.
 - **Default:** `--bg2`, `--text`, body face 600.
 - **Danger:** `--bg2` fill (solid, so sparkles never show through), `--danger` text; hover adds a danger tint.
-- **Press / hover / focus:** as in Elevation. `:focus-visible` is a 2px lime outline everywhere.
+- **Hover / press / focus:** as in Elevation & Depth: hover turns the ring lime (yellow on lime
+  fills), press thickens the band, nothing moves. `:focus-visible` is a 2px lime outline everywhere.
 
 ### Chips
 Filled "printed label" chips in label caps: open = lime, in progress / waitlist = yellow,
@@ -225,7 +236,8 @@ done/completed = violet, all with `--on-fill` text. `.reg-closed` stays the one 
 chip.
 
 ### Cards, inputs, navigation
-These keep their structure. The palette swap gives cards a `--bg2` fill with violet md shadows, inputs a
+These keep their structure. Cards get a `--bg2` fill with the md keyline (lime ring and `--bg3` fill
+on hover, thicker band on press, no lift), inputs a
 `--bg` fill with a lime focus, and a `--bg2` sticky header. The logo is the emblem icon followed by the
 blackletter wordmark.
 
@@ -254,7 +266,8 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
 ### Transactional email (for when Resend is wired up)
 Email clients drop web fonts and clip-paths, so:
 - Use a table layout on `#0D0B10`, with a `#17141C` panel and a 2px black border.
-- Draw the violet "shadow" as a solid 4px right and bottom border.
+- Draw the keyline as a nested cell: a 2px black border, then a 2px violet border, then a 2px black
+  border around the content.
 - Show the emblem as a hosted PNG.
 - Put the title in blackletter as a hosted image, with Georgia as the live-text fallback.
 - Set body text in Arial, `#F4F9E4`.
@@ -286,9 +299,15 @@ export const fonts = {
 
 export const radius = { structural: 0, chip: 3 } as const;
 
-// RN shadows blur and are iOS-only; a hard offset needs a second view.
-// <PosterBox> renders a violet View at {top: d, left: d} behind the content View (borderWidth 2, ink).
-export const offset = { sm: 2, md: 3, lg: 5 } as const;
+// The keyline is borders, not shadows (RN shadows blur and are iOS-only).
+// <PosterBox> nests three Views: outer borderWidth 2 ink, then borderWidth `violet` in violet (or lime
+// when pressed/hovered), then borderWidth `ink` in ink around the content. Nothing translates.
+export const keyline = {
+  sm: { violet: 2, ink: 1.5 },        // 2px violet / 3.5px ink total in CSS
+  md: { violet: 3, ink: 2 },          // 3px violet / 5px ink
+  smActive: { violet: 5, ink: 1.5 },
+  mdActive: { violet: 6, ink: 2 },
+} as const;
 
 export const type = {
   title: { fontFamily: fonts.display, fontSize: 32, color: colors.text },
@@ -311,7 +330,7 @@ export const type = {
 
 ### Do
 - Put dark `--on-fill` text on every ink fill.
-- Keep structure square, with 2px black outlines and violet hard shadows.
+- Keep structure square and flat, with 2px black outlines and a violet keyline inside.
 - Use blackletter and label caps only on app-written strings.
 - Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).
 - Gate any celebration to a real, one-time milestone, and scale it down for reduced motion.
@@ -320,7 +339,7 @@ export const type = {
 - Don't put white text on violet (4.1:1), and don't use violet as a text colour. **Exception:** violet
   on lime is allowed for large text only (≥24px, or ≥18.66px bold; 3.5:1 meets AA large), e.g. the hero
   ribbon's "everyone". Never for body text, labels or anything smaller.
-- Don't use blur, glow, gradients or rounded panels.
+- Don't use blur, glow, gradients, offset shadows, hover lifts or rounded panels.
 - Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
 - Don't animate the ambient sparkle field.
 - Don't put user-typed text in Grenze Gotisch or the expanded caps.

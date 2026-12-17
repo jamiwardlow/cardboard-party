@@ -6,8 +6,8 @@
   color-scheme: dark;
 
   /* Gig-poster ground: a flat near-black sheet the three inks are printed on.
-     No gradients; depth comes from hard 2px black outlines and violet offset
-     shadows, like a misregistered screen-print layer. */
+     No gradients, no shadows: surfaces are flat, framed by a hard 2px black
+     outline with a violet keyline ring inside it, echoing the logo's heart. */
   --bg:       #0D0B10;
   --bg2:      #17141C;
   --bg3:      #221E29;
@@ -20,7 +20,7 @@
      clears AA on it, so fills always carry dark text, never white.
      lime   = primary / interactive / success
      yellow = attention (waitlist, in progress)
-     violet = shadow hue and "done" fills */
+     violet = keyline ring ink and "done" fills */
   --accent:       #E3F7A8;
   --accent-h:     #E3F7A8;
   --accent-hover: #F4F9E4;
@@ -46,12 +46,17 @@
   --radius-chip: 3px;
   --page-pad: 1.5rem;
 
-  /* Hard, zero-blur offset shadows in violet: a second ink layer printed out
-     of register. Visible by hue on a near-black page where a dark shadow
-     would vanish. Press states collapse them. */
-  --shadow-sm: 2px 2px 0 var(--violet);
-  --shadow-md: 3px 3px 0 var(--violet);
-  --shadow-lg: 5px 5px 0 var(--violet);
+  /* Keyline: the logo heart's rings (fill → black → violet → black). Inside
+     each panel's 2px ink border sit two flat inset rings, violet then black.
+     Hover recolours the violet ring (lime; yellow on lime fills); press
+     thickens it. Nothing moves. */
+  --keyline-sm:        inset 0 0 0 2px var(--violet), inset 0 0 0 3.5px var(--ink);
+  --keyline-md:        inset 0 0 0 3px var(--violet), inset 0 0 0 5px var(--ink);
+  --keyline-sm-hover:  inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--ink);
+  --keyline-md-hover:  inset 0 0 0 3px var(--accent), inset 0 0 0 5px var(--ink);
+  --keyline-sm-yellow: inset 0 0 0 2px var(--yellow), inset 0 0 0 3.5px var(--ink);
+  --keyline-sm-active: inset 0 0 0 5px var(--violet), inset 0 0 0 6.5px var(--ink);
+  --keyline-md-active: inset 0 0 0 6px var(--violet), inset 0 0 0 8px var(--ink);
 
   /* Chrome vs Content: --font-display (blackletter) and --font-label
      (Space Grotesk caps) are for app-authored chrome only; anything a user typed
@@ -91,7 +96,9 @@ a { color: var(--accent); }
 .site-logo    { font-family: var(--font-display); font-weight: 800;
                 font-size: 1.65rem; display: inline-flex; align-items: center; gap: 0.45rem;
                 text-decoration: none; white-space: nowrap; letter-spacing: 0.01em;
-                color: var(--accent); text-shadow: 2px 2px 0 var(--violet); }
+                color: var(--accent);
+                text-shadow: 1.5px 0 #000, -1.5px 0 #000, 0 1.5px #000, 0 -1.5px #000,
+                             1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000; }
 .nav-links a  { color: var(--muted); text-decoration: none; font-size: 0.9rem;
                 margin-right: 1rem; transition: color 0.12s; }
 .nav-links a:hover { color: var(--accent); }
@@ -142,9 +149,9 @@ ul.about-text { padding-left: 1.25rem; }
 .legal h2 { font-size: 1rem; font-weight: 700; }
 
 /* Text-heavy pages sit on a solid panel so prose isn't read over the star
-   pattern — the same flat poster panel as .card, minus the hover lift. */
+   pattern — the same flat poster panel as .card, minus the hover state. */
 .text-panel { background: var(--bg2); border: 2px solid var(--ink);
-              border-radius: var(--radius); box-shadow: var(--shadow-md);
+              border-radius: var(--radius); box-shadow: var(--keyline-md);
               padding: 1.25rem 1.5rem 1.5rem; }
 .text-panel.narrow { max-width: 780px; }
 .text-panel > :first-child { margin-top: 0; }
@@ -179,7 +186,7 @@ ul.about-text { padding-left: 1.25rem; }
 
 .page-header  { display: flex; justify-content: space-between; align-items: center;
                 gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding: 0.9rem 1.25rem;
-                background: var(--bg2); border: 2px solid var(--ink); box-shadow: var(--shadow-sm); }
+                background: var(--bg2); border: 2px solid var(--ink); box-shadow: var(--keyline-sm); }
 .page-header h1 { font-family: var(--font-display); font-size: 2.1rem; font-weight: 800;
                   line-height: 1.1; letter-spacing: 0; }
 .title-row    { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
@@ -235,13 +242,14 @@ ul.about-text { padding-left: 1.25rem; }
                min-width: 190px; display: flex; flex-direction: column;
                background: var(--bg2); border: 2px solid var(--ink);
                border-radius: var(--radius); padding: 0.3rem;
-               box-shadow: var(--shadow-md); }
+               box-shadow: var(--keyline-md); }
 .cal-menu-pop a { padding: 0.45rem 0.6rem; border-radius: var(--radius-chip); color: var(--text);
                   text-decoration: none; font-size: 0.9rem; white-space: nowrap; }
 .cal-menu-pop a:hover { background: var(--bg3); color: var(--accent); }
 #btn-share          { background: var(--accent-h); color: var(--on-fill);
                       border-color: var(--ink); font-weight: 600; }
-#btn-share:hover    { background: var(--accent-hover); border-color: var(--ink); }
+#btn-share:hover    { background: var(--accent-hover); border-color: var(--ink);
+                      box-shadow: var(--keyline-sm-yellow); }
 .subtitle     { color: var(--muted); font-size: 0.88rem; margin-top: 0.25rem; }
 /* Prominent date/time/location shown just below the event title. */
 .event-facts  { margin-top: 0.5rem; }
@@ -307,36 +315,35 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* New Places API autocomplete dropdown (custom, themed) under a Location field. */
 .place-suggest { position: absolute; z-index: 1000; background: var(--bg2);
                  border: 2px solid var(--ink); border-radius: var(--radius);
-                 box-shadow: var(--shadow-md);
+                 box-shadow: var(--keyline-md);
                  overflow-y: auto; overflow-x: hidden; }
 .place-suggest-item { padding: 0.5rem 0.7rem; font-size: 0.88rem; cursor: pointer;
                       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .place-suggest-item:hover, .place-suggest-item.active { background: var(--accent-soft); }
 
 /* ── Buttons ──────────────────────────────────────────────────────────────── */
-/* A poster button: flat fill, hard ink outline, a block shadow standing it
-   proud of the page. Hover lifts it further; press flattens it to the page —
-   the same physical read as clicking a console controller button. */
+/* A poster button: flat fill, hard ink outline, a violet keyline inside it.
+   Hover recolours the ring lime; press thickens it. The button never moves. */
 .btn          { display: inline-flex; align-items: center; justify-content: center;
                 gap: 0.4rem; padding: 0.5rem 1rem; min-height: 2.75rem;
                 font-family: var(--font-label); font-weight: 700;
                 text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.82rem;
                 border: 2px solid var(--ink); border-radius: var(--radius);
                 background: var(--bg2); color: var(--text); cursor: pointer; text-decoration: none; line-height: 1;
-                box-shadow: var(--shadow-sm);
-                transition: background 0.1s, border-color 0.1s, transform 0.08s, box-shadow 0.08s;
+                box-shadow: var(--keyline-sm);
+                transition: background 0.1s, border-color 0.1s, box-shadow 0.08s;
                 white-space: nowrap; }
-.btn:hover         { background: var(--bg3); border-color: var(--accent);
-                     transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
-.btn:active        { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.btn:hover         { background: var(--bg3); box-shadow: var(--keyline-sm-hover); }
+.btn:active        { box-shadow: var(--keyline-sm-active); }
 .btn-primary       { background: var(--accent-h); color: var(--on-fill); border-color: var(--ink); }
-.btn-primary:hover { background: var(--accent-hover); border-color: var(--ink); }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--ink);
+                     box-shadow: var(--keyline-sm-yellow); }
 .btn-yellow        { background: var(--yellow-h); color: var(--on-fill); }
 .btn-yellow:hover  { background: var(--accent-hover); border-color: var(--ink); }
-.btn-sm            { padding: 0.5rem 0.95rem; min-height: 2.5rem; font-size: 0.82rem; box-shadow: 1px 1px 0 var(--violet); }
-.btn-sm:hover      { box-shadow: 2px 2px 0 var(--violet); }
+.btn-primary:active, .btn-yellow:active, #btn-share:active { box-shadow: var(--keyline-sm-active); }
+.btn-sm            { padding: 0.5rem 0.95rem; min-height: 2.5rem; font-size: 0.82rem; }
 .btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none;
-                     transform: none; box-shadow: var(--shadow-sm); }
+                     box-shadow: var(--keyline-sm); }
 .btn-danger        { color: var(--danger); border-color: var(--ink);
                      background: var(--bg2); }
 .btn-danger:hover  { background: var(--danger-bg); border-color: var(--danger); }
@@ -349,15 +356,15 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
               grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
               gap: 1.1rem; }
 /* A card reads as a flyer pinned to the wall: flat panel, hard outline, a
-   block shadow it sits proud on. Hovering lifts it toward you like peeling one
-   off the wall; there is no gradient accent strip doing the work instead. */
+   violet keyline inside it. Hover turns the ring lime and lightens the fill;
+   nothing lifts, and no gradient accent strip does the work instead. */
 .card       { background: var(--bg2); border: 2px solid var(--ink);
               border-radius: var(--radius); padding: 1.1rem 1.25rem; overflow: hidden;
               text-decoration: none; color: var(--text); position: relative;
-              box-shadow: var(--shadow-md);
-              transition: box-shadow 0.12s, border-color 0.12s, transform 0.12s; display: block; }
-.card:hover { box-shadow: 7px 7px 0 var(--violet);
-              border-color: var(--accent); transform: translate(-2px, -2px); }
+              box-shadow: var(--keyline-md);
+              transition: box-shadow 0.12s, background 0.12s; display: block; }
+.card:hover { box-shadow: var(--keyline-md-hover); background: var(--bg3); }
+.card:active { box-shadow: var(--keyline-md-active); }
 .card-title  { font-family: var(--font-body); font-weight: 700; font-size: 1.05rem;
                margin-bottom: 0.2rem; }
 .card-meta   { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
@@ -388,10 +395,10 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
               text-align: left; align-items: flex-start; padding: 0.9rem 1rem;
               background: var(--bg2); border: 2px solid var(--ink);
               border-radius: var(--radius); cursor: pointer; color: var(--text);
-              font: inherit; text-decoration: none; box-shadow: var(--shadow-sm);
-              transition: border-color 0.12s, background 0.12s, transform 0.08s, box-shadow 0.08s; }
-.mode-card:hover   { border-color: var(--accent); background: #2d2548;
-                     transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
+              font: inherit; text-decoration: none; box-shadow: var(--keyline-sm);
+              transition: background 0.12s, box-shadow 0.08s; }
+.mode-card:hover   { background: #2d2548; box-shadow: var(--keyline-sm-hover); }
+.mode-card:active  { box-shadow: var(--keyline-sm-active); }
 .mode-card strong  { font-family: var(--font-label); font-size: 0.85rem; font-weight: 400;
                      text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
 #create-title      { font-weight: 500; }
@@ -517,7 +524,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* ── Round cards ──────────────────────────────────────────────────────────── */
 .round-card   { background: var(--bg2); border: 2px solid var(--ink);
                 border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden;
-                box-shadow: var(--shadow-sm); }
+                box-shadow: var(--keyline-sm); }
 .round-header { display: flex; justify-content: space-between; align-items: center;
                 padding: 0.6rem 1rem; border-bottom: 2px solid var(--ink);
                 background: var(--bg3); }
@@ -640,7 +647,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .autocomplete       { position: relative; }
 .autocomplete-list  { list-style: none; position: absolute; top: calc(100% + 2px); left: 0; right: 0;
                       background: var(--bg2); border: 2px solid var(--ink);
-                      border-radius: var(--radius); box-shadow: var(--shadow-md);
+                      border-radius: var(--radius); box-shadow: var(--keyline-md);
                       max-height: 240px; overflow-y: auto; z-index: 30; padding: 0.25rem; }
 .autocomplete-list li { display: flex; justify-content: space-between; align-items: center;
                       gap: 0.5rem; padding: 0.4rem 0.55rem; cursor: pointer; font-size: 0.88rem;
@@ -663,7 +670,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* ── Modal ────────────────────────────────────────────────────────────────── */
 /* A modal reads as a console status window popped up mid-page: flat scrim (no
    glass blur — print doesn't blur what's behind it), thick ink
-   frame, and a big block shadow so it visibly floats above the page beneath. */
+   frame, and the medium keyline so it reads as its own panel above the page. */
 .modal-backdrop         { position: fixed; inset: 0; background: rgba(8, 6, 14, 0.82);
                           display: flex; align-items: center; justify-content: center;
                           z-index: 100; padding: 1rem; }
@@ -675,7 +682,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                   border-radius: var(--radius); padding: 1.5rem;
                   width: min(460px, 100%); display: flex; flex-direction: column;
                   gap: 1rem; max-height: 90vh; overflow-x: hidden; overflow-y: auto;
-                  box-shadow: var(--shadow-lg); }
+                  box-shadow: var(--keyline-md); }
 .modal h2       { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800;
                   line-height: 1.1; color: var(--text); margin: 0; }
 .modal .subtitle { font-size: 0.95rem; color: var(--muted); margin-top: -0.5rem; }
@@ -718,9 +725,9 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                       min-width: 0; padding: 1rem 0.35rem; border: 2px solid var(--ink);
                       border-radius: var(--radius); background: var(--bg);
                       cursor: pointer; transition: all 0.1s; gap: 0.3rem;
-                      box-shadow: var(--shadow-sm); }
-.result-btn:hover   { border-color: var(--accent); background: var(--accent-soft);
-                      transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
+                      box-shadow: var(--keyline-sm); }
+.result-btn:hover   { background: var(--accent-soft); box-shadow: var(--keyline-sm-hover); }
+.result-btn:active  { box-shadow: var(--keyline-sm-active); }
 .result-btn .score  { font-family: var(--font-label); font-size: clamp(1rem, 4.6vw, 1.3rem);
                       font-weight: 400; color: var(--text); white-space: nowrap;
                       letter-spacing: -0.03em; }
@@ -729,15 +736,15 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .result-btn.draw    { grid-column: 1 / -1; flex-direction: row;
                       justify-content: center; gap: 0.75rem; padding: 0.65rem; }
 .result-btn.draw .score { font-size: 1.05rem; }
-.result-btn.draw:hover  { border-color: var(--green); background: var(--green-soft); }
+.result-btn.draw:hover  { background: var(--green-soft);
+                          box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 3.5px var(--ink); }
 .result-confirm-msg { text-align: center; font-size: 1.1rem; margin: 1rem 0; padding: 0 0.5rem; }
 .confirm-modal-msg  { font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; margin: 0.25rem 0 0; }
 .prompt-modal-input { width: 100%; margin-top: 0.75rem; padding: 0.45rem 0.6rem;
               border: 2px solid var(--ink); border-radius: var(--radius); font-size: 0.95rem; }
 
 /* Highlight winner side — purple for p1, pink for p2 */
-.result-btn.p1-wins:hover { border-color: var(--accent); }
-.result-btn.p2-wins:hover { border-color: var(--yellow); }
+.result-btn.p2-wins:hover { box-shadow: var(--keyline-sm-yellow); }
 .result-btn.p1-wins .score { color: var(--accent); }
 .result-btn.p2-wins .score { color: var(--yellow); }
 
@@ -753,7 +760,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .banner        { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
                  background: var(--bg2); border: 2px solid var(--ink);
                  border-radius: var(--radius); padding: 0.75rem 1rem;
-                 margin-bottom: 1.25rem; font-size: 0.9rem; box-shadow: var(--shadow-sm); }
+                 margin-bottom: 1.25rem; font-size: 0.9rem; box-shadow: var(--keyline-sm); }
 .banner-player { border-color: var(--accent); background: var(--accent-soft); }
 .banner-closed { border-color: var(--ink); background: var(--bg3);
                  color: var(--muted); }
@@ -788,9 +795,9 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                   gap: 1rem; margin-bottom: 1.5rem; }
 .stat-card      { background: var(--bg2); border: 2px solid var(--ink);
                   border-radius: var(--radius); padding: 1rem; text-align: center;
-                  box-shadow: var(--shadow-sm);
-                  transition: border-color 0.12s, transform 0.08s, box-shadow 0.08s; }
-.stat-card:hover { border-color: var(--accent); transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
+                  box-shadow: var(--keyline-sm);
+                  transition: background 0.12s, box-shadow 0.08s; }
+.stat-card:hover { background: var(--bg3); box-shadow: var(--keyline-sm-hover); }
 .stat-value     { font-family: var(--font-label); font-size: 1.2rem; font-weight: 400;
                   color: var(--accent); }
 .stat-label     { font-size: 0.74rem; color: var(--muted); text-transform: uppercase;
@@ -908,7 +915,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .bot-tip summary { cursor: pointer; color: var(--accent); margin-top: 0.5rem; }
 .bot-tip details p { margin: 0.4rem 0 0; }
 /* Static picture of a PartyBot pairing DM, in Discord's own dark colours. */
-.bot-dm { background: #313338; border: 2px solid var(--ink); box-shadow: var(--shadow-lg);
+.bot-dm { background: #313338; border: 2px solid var(--ink); box-shadow: var(--keyline-md);
           padding: 1rem; font-family: system-ui, sans-serif; color: #dbdee1; }
 .bot-dm-who { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
 .bot-dm-who b { color: #fff; }
@@ -1074,7 +1081,7 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 .confetti-message { position: fixed; top: 22%; left: 50%; z-index: 210;
                      max-width: 90vw; text-align: center; padding: 0.9rem 1.4rem;
                      background: var(--accent-h); color: var(--on-fill);
-                     border: 2px solid var(--ink); box-shadow: var(--shadow-lg);
+                     border: 2px solid var(--ink); box-shadow: var(--keyline-md);
                      font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; line-height: 1.15;
                      pointer-events: none; animation: confetti-message-pop 2s ease-out forwards; }
 @keyframes confetti-message-pop {
@@ -1118,7 +1125,7 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 
 /* Landing hero: the pitch for signed-out visitors. */
 .hero { margin-bottom: 2rem; background: var(--bg2);
-        border: 2px solid var(--ink); box-shadow: var(--shadow-lg); padding: 1.5rem; }
+        border: 2px solid var(--ink); box-shadow: var(--keyline-md); padding: 1.5rem; }
 .hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.6rem);
            line-height: 0.95; color: var(--text); margin-bottom: 0.9rem; }
 .hero .ribbon { display: inline-block; color: var(--on-fill);
