@@ -1,101 +1,109 @@
 {% extends "base.html" %}
-{% block title %}Join us on Discord — Cardboard Party{% endblock %}
+{% block title %}PartyBot for Discord — Cardboard Party{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Join us on Discord</h1>
-</div>
+<div class="bot-page">
 
-<div class="text-panel narrow discord-page">
+<section class="bot-hero">
+  <div>
+    <h1>PartyBot runs your event in Discord</h1>
+    <p>Players register, get their pairings by DM and report results with one tap.
+       Everything lives under <code>/{{ cmd }}</code>.</p>
+  </div>
+  {# Decorative picture of a pairing DM: sample data, no real links. #}
+  <div class="bot-dm" aria-hidden="true">
+    <div class="bot-dm-who">
+      <span class="bot-dm-av"><svg width="22" viewBox="0 0 32 32"><path d="M16 27 5 16a6 6 0 0 1 11-6 6 6 0 0 1 11 6z" fill="#F2E52E" stroke="#000" stroke-width="2"/></svg></span>
+      <span><b>PartyBot</b><span class="bot-dm-tag">APP</span> <small>Today at 7:02 PM</small></span>
+    </div>
+    <div class="bot-dm-embed">
+      <b>Round 2 — Table 4</b>
+      You vs <strong>Sample Opponent</strong><br>
+      <small>Example Friday Night event · best of 3</small>
+    </div>
+    <div class="bot-dm-btns"><span>Report my result</span><span>View standings</span></div>
+  </div>
+</section>
 
-<p class="about-text" style="margin-bottom:0.85rem">Join our server for support, feedback, new feature testing, and fun times.</p>
-<a class="discord-card"
-   href="{{ discord.invite if discord and discord.invite else 'https://discord.com/invite/famucVGD' }}"
-   target="_blank" rel="noopener">
-  <span class="discord-card-icon" aria-hidden="true">
-    <svg viewBox="0 0 127.14 96.36"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg>
-  </span>
-  <span class="discord-card-body">
-    <span class="discord-card-name">{{ discord.name if discord and discord.name else 'CardboardParty.gg' }}</span>
-    {% if discord and discord.online is not none %}
-    <span class="discord-card-online"><span class="dot"></span>{{ discord.online }} online</span>
-    {% else %}
-    <span class="discord-card-online">Trading-card-game events &amp; chat</span>
-    {% endif %}
-  </span>
-  <span class="discord-card-cta">Join</span>
-</a>
+<section class="bot-grid">
+  {% if invite_url %}
+  <div class="text-panel bot-door">
+    <h2>Running an event</h2>
+    <h3>Add PartyBot to your server</h3>
+    <p>Post register cards, auto-post pairings to a channel, and give players an event role.</p>
+    <a class="btn btn-primary" href="{{ invite_url }}" target="_blank" rel="noopener">Add to server</a>
+  </div>
+  {% endif %}
+  {% if account_url %}
+  <div class="text-panel bot-door">
+    <h2>Playing</h2>
+    <h3>Add PartyBot to your account</h3>
+    <p>Use <code>/{{ cmd }}</code> anywhere, even in servers that don't have the bot.</p>
+    <a class="btn btn-primary" href="{{ account_url }}" target="_blank" rel="noopener">Add to account</a>
+  </div>
+  {% endif %}
+  <div class="text-panel bot-door">
+    <h2>Hanging out</h2>
+    <div class="bot-community">
+      <span class="discord-card-icon" aria-hidden="true">
+        <svg viewBox="0 0 127.14 96.36"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg>
+      </span>
+      <div class="discord-card-body">
+        <h3 class="discord-card-name">{{ discord.name if discord and discord.name else 'CardboardParty.gg' }}</h3>
+        {% if discord and discord.online is not none %}
+        <span class="discord-card-online"><span class="dot"></span>{{ discord.online }} online</span>
+        {% else %}
+        <span class="discord-card-online">Trading-card-game events &amp; chat</span>
+        {% endif %}
+      </div>
+    </div>
+    <p>Support, feedback, new-feature testing and fun times.</p>
+    <a class="btn btn-discord"
+       href="{{ discord.invite if discord and discord.invite else 'https://discord.com/invite/famucVGD' }}"
+       target="_blank" rel="noopener">Join the server</a>
+  </div>
+</section>
 
-<h2>PartyBot</h2>
+<section>
+  <h2>What happens on its own</h2>
+  <div class="bot-grid bot-flow">
+    <div><b>Every round</b><span>Each player gets a DM with their pairing and a Report button.</span></div>
+    <div><b>After a report</b><span>Their opponent gets a confirmation, so nobody reports twice.</span></div>
+    <div><b>In linked channels</b><span>Pairings post each round, and register cards update as events fill or close.</span></div>
+  </div>
+</section>
 
-{% if invite_url %}
-<p style="margin-bottom:0.85rem">
-  <a class="btn btn-primary" href="{{ invite_url }}" target="_blank" rel="noopener">Invite PartyBot to your server</a>
-</p>
-{% endif %}
-<p class="about-text" style="margin-bottom:1.5rem">
-  Run a Cardboard Party event from your Discord server — players can register, report
-  results, and follow standings via DM or a linked channel. All commands live
-  under <code>/{{ cmd }}</code>.
-</p>
+<section class="bot-grid">
+  <div class="text-panel">
+    <h2>Player commands</h2>
+    <ul class="bot-cmds">
+      <li><code>/{{ cmd }} register</code><span>Sign up for an event that's open for registration.</span></li>
+      <li><code>/{{ cmd }} report</code><span>Report your match: tap Win, Lose or Draw.</span></li>
+      <li><code>/{{ cmd }} standings</code><span>Show an event's current standings.</span></li>
+      <li><code>/{{ cmd }} drop</code><span>Leave an event, even if you registered with a button and never signed in.</span></li>
+      <li><code>/{{ cmd }} invite</code><span>DM someone an invitation to an event, with an optional note. They must share a server with PartyBot, and anyone can opt out.</span></li>
+      <li><code>/{{ cmd }} help</code><span>List these commands in Discord.</span></li>
+    </ul>
+  </div>
+  <div class="text-panel">
+    <h2>Organizer commands</h2>
+    <ul class="bot-cmds">
+      <li><code>/{{ cmd }} announce</code><span>Post an event card with a one-tap Register button, optionally with a message above it.</span></li>
+      <li><code>/{{ cmd }} link</code><span>Link this channel to an event so its pairings post here each round.</span></li>
+    </ul>
+    <div class="bot-tip">
+      <strong>Event roles:</strong> on a linked event, use <strong>Create Discord role</strong>
+      in the Players section to put every linked player in one role you can <code>@mention</code>.
+      PartyBot's role must sit above the event role.
+      <details>
+        <summary>Setup details</summary>
+        <p>PartyBot needs the <strong>Manage Roles</strong> permission, which the server invite
+           already includes. Players without a linked Discord account are skipped; add them to
+           the role by hand.</p>
+      </details>
+    </div>
+  </div>
+</section>
 
-{% if account_url %}
-<p style="margin-bottom:0.85rem">
-  <a class="btn btn-primary" href="{{ account_url }}" target="_blank" rel="noopener">Add PartyBot to your account</a>
-</p>
-<p class="about-text" style="margin-bottom:1.5rem">
-  Use <code>/{{ cmd }}</code> commands anywhere.
-</p>
-{% endif %}
-
-<h2>Commands</h2>
-<dl class="bot-commands">
-  <dt><code>/{{ cmd }} announce</code></dt>
-  <dd><span class="bot-role">Organizer</span> Post an event card in this channel
-      with a one-tap Register button — optionally with a message above it.</dd>
-
-  <dt><code>/{{ cmd }} invite&nbsp;user:@someone</code></dt>
-  <dd>DM someone an invitation to register for an event, optionally with a personal
-      note. They must share a server with PartyBot. Anyone can opt out of invites
-      any time.</dd>
-
-  <dt><code>/{{ cmd }} link</code></dt>
-  <dd><span class="bot-role">Organizer</span> Link this channel to an event so its
-      pairings post here automatically each round.</dd>
-
-  <dt><code>/{{ cmd }} report</code></dt>
-  <dd>Report the result of your match — tap Win, Lose, or Draw.</dd>
-
-  <dt><code>/{{ cmd }} standings</code></dt>
-  <dd>Show an event's current standings.</dd>
-
-  <dt><code>/{{ cmd }} register</code></dt>
-  <dd>Register yourself for an event — pick from the events open for registration.</dd>
-
-  <dt><code>/{{ cmd }} drop</code></dt>
-  <dd>Drop yourself from an event you registered for — works even if you registered
-      with a button and never signed in.</dd>
-
-  <dt><code>/{{ cmd }} help</code></dt>
-  <dd>Show this list of commands in Discord.</dd>
-</dl>
-
-<h2>Event roles</h2>
-<p class="about-text">
-  <span class="bot-role">Organizer</span> On an event linked to a Discord channel, use
-  <strong>Create Discord role</strong> (under the event's Players section on the web) to
-  add every participant who has linked their Discord to one role — so you can
-  <code>@mention</code> them all for announcements. PartyBot needs the
-  <strong>Manage Roles</strong> permission (included in the invite link above) with its
-  role placed above the event role in your server's settings. Players without a linked
-  Discord account are skipped, and you can add them to the role manually.
-</p>
-
-<h2>What happens automatically</h2>
-<ul class="about-text">
-  <li>Each round, PartyBot DMs every player their pairing with a “Report my result” button.</li>
-  <li>After you report, your opponent gets a DM confirming the result so no one reports it twice.</li>
-  <li>Linked channels get a pairings post each round, and registration cards update as events fill or close.</li>
-</ul>
 </div>
 {% endblock %}
