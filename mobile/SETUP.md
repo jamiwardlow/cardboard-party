@@ -93,6 +93,10 @@ unzip -l CParty.ipa | grep PrivacyInfo.xcprivacy
 You should see `Payload/CParty.app/PrivacyInfo.xcprivacy`. If it is missing, add `ios.privacyManifests` to
 `app.config.ts` (#26 row 59).
 
+**Verified (Dec 16)** on the first preview build: `Payload/CParty.app/PrivacyInfo.xcprivacy` (986 bytes) is present,
+alongside the per-library manifests. On expo.dev the `.ipa` is the build artifact; the `embedded-bundle-ios-<id>`
+download is only the JS bundle.
+
 ## 7. App Store Connect (no submission yet)
 
 1. In App Store Connect, go to **Apps → + → New App**: bundle ID `gg.cardboardparty.app`, name **Cardboard Party**
