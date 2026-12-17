@@ -25,6 +25,8 @@ EMBLEM_ONLY = SVG.replace(BG_RECT, '')   # transparent: the emblem without its t
 INK = (0x0D, 0x0B, 0x10)
 # Android adaptive icons crop to the centre 66/108 of the canvas.
 ANDROID_SAFE = 0.6
+# iOS home-screen icon: emblem at this fraction of the tile, for breathing room.
+IOS_SCALE = 0.8
 
 
 def main():
@@ -48,7 +50,9 @@ def main():
                       append_images=[tile[32], tile[16]])
 
         a = Path('mobile/assets')
-        tile[1024].save(a / 'icon.png')                  # iOS rejects alpha
+        ios = Image.new('RGBA', (1024, 1024), INK + (255,))
+        ios.alpha_composite(render(1024, EMBLEM_ONLY, IOS_SCALE))
+        ios.convert('RGB').save(a / 'icon.png')          # iOS rejects alpha
         render(48).save(a / 'favicon.png')
         render(1024, EMBLEM_ONLY).save(a / 'splash-icon.png')
         render(512, EMBLEM_ONLY, ANDROID_SAFE).save(a / 'android-icon-foreground.png')
