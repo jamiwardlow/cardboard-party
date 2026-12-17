@@ -26,7 +26,7 @@ INK = (0x0D, 0x0B, 0x10)
 # Android adaptive icons crop to the centre 66/108 of the canvas.
 ANDROID_SAFE = 0.6
 # iOS home-screen icon: emblem at this fraction of the tile, for breathing room.
-IOS_SCALE = 0.9
+IOS_SCALE = 0.95
 
 
 def main():
