@@ -54,11 +54,11 @@
   --shadow-lg: 5px 5px 0 var(--violet);
 
   /* Chrome vs Content: --font-display (blackletter) and --font-label
-     (expanded caps) are for app-authored chrome only; anything a user typed
+     (Space Grotesk caps) are for app-authored chrome only; anything a user typed
      renders in --font-body. Numeric chrome (scores, timers, ranks) uses the
      label face too. */
   --font-display: 'Grenze Gotisch', Georgia, serif;
-  --font-label:   'Archivo', system-ui, sans-serif;
+  --font-label:   'Space Grotesk', system-ui, sans-serif;
   --font-body:    'Archivo', system-ui, sans-serif;
   --font-mono:    ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -277,7 +277,7 @@ ul.about-text { padding-left: 1.25rem; }
 .two-col      { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
                 align-items: start; }
 
-h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
+h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
      margin: 1.5rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
      color: var(--accent); }
 
@@ -326,8 +326,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
    the same physical read as clicking a console controller button. */
 .btn          { display: inline-flex; align-items: center; justify-content: center;
                 gap: 0.4rem; padding: 0.5rem 1rem; min-height: 2.75rem;
-                font-family: var(--font-label); font-weight: 800; font-stretch: 118%;
-                text-transform: uppercase; letter-spacing: 0.02em; font-size: 0.82rem;
+                font-family: var(--font-label); font-weight: 700;
+                text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.82rem;
                 border: 2px solid var(--ink); border-radius: var(--radius);
                 background: var(--bg2); color: var(--text); cursor: pointer; text-decoration: none; line-height: 1;
                 box-shadow: var(--shadow-sm);
@@ -377,8 +377,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 800;
    of color with ink text, not a soft outlined pill. The one exception is
    "closed": an unprinted, empty slot, so it stays a quiet outline instead. */
 .reg-open, .reg-closed, .reg-active, .reg-done, .reg-waitlist {
-              display: inline-block; font-size: 0.66rem; font-weight: 800;
-              font-family: var(--font-label); font-stretch: 118%;
+              display: inline-block; font-size: 0.66rem; font-weight: 700;
+              font-family: var(--font-label);
               border-radius: var(--radius-chip); padding: 0.15rem 0.65rem;
               border: 2px solid var(--ink);
               text-transform: uppercase; letter-spacing: 0.04em; }
@@ -1071,12 +1071,12 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
   --heart: polygon(50% 100%, 10% 60%, 0 35%, 5% 15%, 20% 5%, 35% 5%, 50% 20%, 65% 5%, 80% 5%, 95% 15%, 100% 35%, 90% 60%);
 }
 
-/* Expanded caps: the label face for app-authored chrome and numerals. Later in
+/* Label face (Space Grotesk 700 caps) for app-authored chrome and numerals. Later in
    the file than each rule it touches, so it wins their font-weight. */
 h2, .mode-card strong, .event-comms summary, .round-header strong, .standings th,
 .decklist-table th, .waitlist-row .wl-pos, .timer-text, .pairings td.vs,
 .standings .rank-col, .vs-label, .result-btn .score, .stat-value {
-  font-weight: 800; font-stretch: 118%; }
+  font-weight: 700; }
 .standings .rank-col, .stat-value { color: var(--yellow); }
 
 /* An <img> with ?v=asset_v, not a CSS background: static files cache for 30d and a bare URL keeps the old emblem. */

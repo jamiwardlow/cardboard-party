@@ -19,11 +19,10 @@ typography:
     fontFamily: "'Grenze Gotisch', Georgia, serif"
     fontWeight: 800
   label:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontWeight: 800
-    fontStretch: "118%"
+    fontFamily: "'Space Grotesk', system-ui, sans-serif"
+    fontWeight: 700
     textTransform: uppercase
-    letterSpacing: "0.06em"
+    letterSpacing: "0.03em"
   body:
     fontFamily: "Archivo, system-ui, sans-serif"
     fontWeight: 400
@@ -155,16 +154,16 @@ in `.text-panel`; the footer is a solid `--bg2` band. Opaque buttons between pan
 
 ## Typography
 
-**Display:** Grenze Gotisch 800 (a blackletter). **Labels:** Archivo 800, `font-stretch: 118%`,
-uppercase, tracked out. **Body:** Archivo 400–700. **Mono:** the system monospace. Archivo is one variable
-family (`wdth 62..125`), so labels and body share a single download. Both families are loaded from
-Google Fonts in `base.html`.
+**Display:** Grenze Gotisch 800 (a blackletter). **Labels:** Space Grotesk 700 at normal width,
+uppercase, lightly tracked (~0.03em). It replaced expanded Archivo caps, which shouted next to the
+blackletter; Space Grotesk gives quieter contrast. **Body:** Archivo 400–700. **Mono:** the system monospace.
+All three families are loaded from Google Fonts in `base.html`.
 
 ### Hierarchy
 - **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 2px violet text-shadow); the hero
   title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); the "Champion" word on the
   champion ribbon; the confetti toast.
-- **Label** (Archivo Expanded caps, 0.72–0.9rem): section headings (STANDINGS, ROUNDS, PLAYERS), round
+- **Label** (Space Grotesk 700 caps, 0.72–0.9rem): section headings (STANDINGS, ROUNDS, PLAYERS), round
   labels, status chips, table headers, primary-button text, the "vs" separator, score numerals, rank and
   stat values.
 - **Body** (Archivo): everything a user typed (event names, player names, descriptions, form fields),
@@ -276,12 +275,11 @@ export const colors = {
   onFill: '#0D0B10', danger: '#FF8A5C',
 } as const;
 
-// Loaded with expo-font (useFonts) from @expo-google-fonts/grenze-gotisch and @expo-google-fonts/archivo.
-// Native fonts have no font-stretch axis: load the Archivo Expanded static cut
-// (Archivo_800ExtraBold is the closest bundled weight; swap in "Archivo Expanded" ExtraBold when available).
+// Loaded with expo-font (useFonts) from @expo-google-fonts/grenze-gotisch, @expo-google-fonts/space-grotesk
+// and @expo-google-fonts/archivo.
 export const fonts = {
   display: 'GrenzeGotisch_800ExtraBold',
-  label: 'Archivo_800ExtraBold',      // + textTransform: 'uppercase', letterSpacing: 1.2
+  label: 'SpaceGrotesk_700Bold',      // + textTransform: 'uppercase', letterSpacing: 0.5
   body: 'Archivo_400Regular',
   bodyBold: 'Archivo_700Bold',
 } as const;
