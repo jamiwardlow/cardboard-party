@@ -305,7 +305,7 @@ export const type = {
 - **Sparkles:** the same SVG tile as an `<SvgXml>` background on the empty-state and hero screens only, not
   behind lists. Star confetti uses Reanimated and must respect `AccessibilityInfo.isReduceMotionEnabled`.
 - **App icon:** export the emblem at 1024² on `#0D0B10` with no transparency (iOS rejects alpha). The
-  home-screen name stays `CParty`.
+  home-screen name stays `Cparty`.
 - The Chrome-vs-Content rule applies the same way: `fonts.display` and `fonts.label` are never used on a
   user string.
 

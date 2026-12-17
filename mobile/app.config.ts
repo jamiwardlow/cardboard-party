@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'CParty',
+  name: 'Cparty',
   slug: 'cardboard-party',
   owner: 'jamiwardlow',
   version: '1.0.0', // bumped by hand; build number is remote-managed by EAS

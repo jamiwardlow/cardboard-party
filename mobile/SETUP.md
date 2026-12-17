@@ -80,27 +80,27 @@ npx eas-cli@latest build --profile preview --platform ios
 ```
 
 Install the build from the QR code. In Notes, paste `https://cardboardparty.gg/events/<prod-event-id>` and tap it:
-it should open CParty, not Safari. Apple's CDN caches the AASA file, so allow up to a day after the prod deploy.
+it should open Cparty, not Safari. Apple's CDN caches the AASA file, so allow up to a day after the prod deploy.
 
 ## 6. Privacy manifest in the .ipa
 
 Download the `.ipa` from the preview build, then:
 
 ```bash
-unzip -l CParty.ipa | grep PrivacyInfo.xcprivacy
+unzip -l Cparty.ipa | grep PrivacyInfo.xcprivacy
 ```
 
-You should see `Payload/CParty.app/PrivacyInfo.xcprivacy`. If it is missing, add `ios.privacyManifests` to
+You should see `Payload/Cparty.app/PrivacyInfo.xcprivacy`. If it is missing, add `ios.privacyManifests` to
 `app.config.ts` (#26 row 59).
 
-**Verified (Dec 16)** on the first preview build: `Payload/CParty.app/PrivacyInfo.xcprivacy` (986 bytes) is present,
+**Verified (Dec 16)** on the first preview build: `Payload/Cparty.app/PrivacyInfo.xcprivacy` (986 bytes) is present,
 alongside the per-library manifests. On expo.dev the `.ipa` is the build artifact; the `embedded-bundle-ios-<id>`
 download is only the JS bundle.
 
 ## 7. App Store Connect (no submission yet)
 
 1. In App Store Connect, go to **Apps → + → New App**: bundle ID `gg.cardboardparty.app`, name **Cardboard Party**
-   (the store name; `CParty` stays the home-screen name). Copy the numeric **Apple ID** of the app record.
+   (the store name; `Cparty` stays the home-screen name). Copy the numeric **Apple ID** of the app record.
 2. Under **Users and Access → Integrations → App Store Connect API**, create a key with the **App Manager** role.
    Then upload it to EAS with `npx eas-cli@latest credentials` → iOS → production → App Store Connect API Key.
 3. Done: `ascAppId` is set in `eas.json` under `submit.production.ios`.
