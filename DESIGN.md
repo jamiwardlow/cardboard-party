@@ -109,7 +109,7 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
 | `--accent` (lime) | #E3F7A8 | Primary ink: links, primary buttons, focus, open/success, section labels |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
-| `--violet` | #A64DFF | Shadow ink and "done/completed" fills. **Never text.** |
+| `--violet` | #A64DFF | Shadow ink and "done/completed" fills. **Never text**, except large text on lime. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
 | `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
 
@@ -128,7 +128,8 @@ one ink.
 | on-fill on lime / yellow | 16.9 / 14.9 | AAA |
 | on-fill on violet | 4.8 | AA |
 | on-fill on danger | 8.4 | AAA |
-| violet on bg / bg2 | 4.8 / 4.4 | AA on bg only; **so violet is never used as text** |
+| violet on bg / bg2 | 4.8 / 4.4 | AA on bg only; **so violet is never used as body text** |
+| violet on lime | 3.5 | AA **large text only** (≥24px, or ≥18.66px bold); see the exception below |
 | ~~white on violet~~ | 4.1 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
 
 ### Light theme: not needed
@@ -187,9 +188,8 @@ Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5
 everyone"), the blackletter title, a one-line pitch that names `/cparty`, a primary "Create an event"
 button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork.
 
-**Ribbon emphasis.** The ribbon's text is all `--on-fill`. Emphasis comes from two small, static violet
-four-point sparkles (`--star4`, 0.45em) as `::before`/`::after`, one up-left and one down-right, kept
-inside the 2rem padding so the notched ends never clip them. No underline and no coloured word.
+**Ribbon emphasis.** The ribbon's text is `--on-fill`, except the word "everyone", which is `--violet`
+(the large-text exception below). No sparkles, no underline.
 
 ## Elevation & Depth
 
@@ -319,7 +319,9 @@ export const type = {
 - Gate any celebration to a real, one-time milestone, and scale it down for reduced motion.
 
 ### Don't
-- Don't put white text on violet (4.1:1), and don't use violet as a text colour.
+- Don't put white text on violet (4.1:1), and don't use violet as a text colour. **Exception:** violet
+  on lime is allowed for large text only (≥24px, or ≥18.66px bold; 3.5:1 meets AA large), e.g. the hero
+  ribbon's "everyone". Never for body text, labels or anything smaller.
 - Don't use blur, glow, gradients or rounded panels.
 - Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
 - Don't animate the ambient sparkle field.
