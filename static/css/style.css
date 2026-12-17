@@ -1079,8 +1079,8 @@ h2, .mode-card strong, .event-comms summary, .round-header strong, .standings th
   font-weight: 800; font-stretch: 118%; }
 .standings .rank-col, .stat-value { color: var(--yellow); }
 
-.site-logo::before { content: ""; width: 1.35em; height: 1.35em; flex-shrink: 0;
-                     background: url('/static/favicon.svg') center / contain no-repeat; }
+/* An <img> with ?v=asset_v, not a CSS background: static files cache for 30d and a bare URL keeps the old emblem. */
+.site-logo img { width: 1.35em; height: 1.35em; flex-shrink: 0; }
 
 /* Printed sparkle field behind everything: sparse mixed stars and hearts, each tilted like scattered confetti, in the three
    inks, low enough in contrast that panels (solid --bg2) cover it. */
