@@ -49,14 +49,16 @@
   /* Keyline: the logo heart's rings (fill → black → violet → black). Inside
      each panel's 2px ink border sit two flat inset rings, violet then black.
      Hover recolours the violet ring (lime; yellow on lime fills); press
-     thickens it. Nothing moves. */
-  --keyline-sm:        inset 0 0 0 2px var(--violet), inset 0 0 0 3.5px var(--ink);
-  --keyline-md:        inset 0 0 0 3px var(--violet), inset 0 0 0 5px var(--ink);
+     thickens it. Nothing moves. The ring is a dusty, desaturated violet:
+     full-strength --violet read as neon at panel edges. */
+  --keyline-ring:      #8A72AD;
+  --keyline-sm:        inset 0 0 0 2px var(--keyline-ring), inset 0 0 0 3.5px var(--ink);
+  --keyline-md:        inset 0 0 0 3px var(--keyline-ring), inset 0 0 0 5px var(--ink);
   --keyline-sm-hover:  inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--ink);
   --keyline-md-hover:  inset 0 0 0 3px var(--accent), inset 0 0 0 5px var(--ink);
   --keyline-sm-yellow: inset 0 0 0 2px var(--yellow), inset 0 0 0 3.5px var(--ink);
-  --keyline-sm-active: inset 0 0 0 5px var(--violet), inset 0 0 0 6.5px var(--ink);
-  --keyline-md-active: inset 0 0 0 6px var(--violet), inset 0 0 0 8px var(--ink);
+  --keyline-sm-active: inset 0 0 0 5px var(--keyline-ring), inset 0 0 0 6.5px var(--ink);
+  --keyline-md-active: inset 0 0 0 6px var(--keyline-ring), inset 0 0 0 8px var(--ink);
 
   /* Chrome vs Content: --font-display (blackletter) and --font-label
      (Space Grotesk caps) are for app-authored chrome only; anything a user typed

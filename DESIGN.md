@@ -12,6 +12,7 @@ colors:
   lime: "#E3F7A8"
   yellow: "#F2E52E"
   violet: "#A64DFF"
+  keyline-ring: "#8A72AD"
   on-fill: "#0D0B10"
   danger: "#FF8A5C"
 typography:
@@ -109,7 +110,8 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
 | `--accent` (lime) | #E3F7A8 | Primary ink: links, primary buttons, focus, open/success, section labels |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
-| `--violet` | #A64DFF | Keyline ring ink and "done/completed" fills. **Never text**, except large text on lime. |
+| `--violet` | #A64DFF | "Done/completed" fills. **Never text**, except large text on lime. |
+| `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
 | `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
 
@@ -194,7 +196,7 @@ button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork
 ## Elevation & Depth
 
 There is no elevation. Every panel is flat, framed by its 2px `--ink` border with two inset rings
-inside it (zero blur, zero offset): violet, then black. Together they repeat the emblem heart's
+inside it (zero blur, zero offset): dusty violet (`--keyline-ring`), then black. Together they repeat the emblem heart's
 fill → black → violet → black. Nothing moves on hover or press.
 
 - **sm** `--keyline-sm` (2px violet / 3.5px ink): buttons, stat cards, round cards, banners, page
@@ -266,7 +268,7 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
 ### Transactional email (for when Resend is wired up)
 Email clients drop web fonts and clip-paths, so:
 - Use a table layout on `#0D0B10`, with a `#17141C` panel and a 2px black border.
-- Draw the keyline as a nested cell: a 2px black border, then a 2px violet border, then a 2px black
+- Draw the keyline as a nested cell: a 2px black border, then a 2px `#8A72AD` border, then a 2px black
   border around the content.
 - Show the emblem as a hosted PNG.
 - Put the title in blackletter as a hosted image, with Georgia as the live-text fallback.
@@ -284,7 +286,7 @@ below, with the first real screen that needs it.
 export const colors = {
   bg: '#0D0B10', bg2: '#17141C', bg3: '#221E29', ink: '#000000', border: '#2C2734',
   text: '#F4F9E4', muted: '#B8B2C6',
-  lime: '#E3F7A8', yellow: '#F2E52E', violet: '#A64DFF',
+  lime: '#E3F7A8', yellow: '#F2E52E', violet: '#A64DFF', keylineRing: '#8A72AD',
   onFill: '#0D0B10', danger: '#FF8A5C',
 } as const;
 
@@ -300,7 +302,7 @@ export const fonts = {
 export const radius = { structural: 0, chip: 3 } as const;
 
 // The keyline is borders, not shadows (RN shadows blur and are iOS-only).
-// <PosterBox> nests three Views: outer borderWidth 2 ink, then borderWidth `violet` in violet (or lime
+// <PosterBox> nests three Views: outer borderWidth 2 ink, then borderWidth `violet` in keylineRing (or lime
 // when pressed/hovered), then borderWidth `ink` in ink around the content. Nothing translates.
 export const keyline = {
   sm: { violet: 2, ink: 1.5 },        // 2px violet / 3.5px ink total in CSS
