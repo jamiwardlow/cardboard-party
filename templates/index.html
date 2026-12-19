@@ -10,23 +10,23 @@
     <p>Swiss pairings, standings, top cuts and tables for events of any size,
        run from Discord with <strong>/cparty</strong> or right here.</p>
     <div class="hero-actions">
-      <a class="btn btn-yellow" href="/auth/login?next=/events/new">Create an event</a>
-      <a class="btn btn-primary" href="/discord-bot">Run it on Discord</a>
+      <a class="btn btn-hero" href="/auth/login?next=/events/new">Create an event</a>
+      <a class="btn" href="/discord-bot">Run it on Discord</a>
     </div>
   </div>
 </section>
 {% endif %}
 <div class="page-header">
   <h1>Events</h1>
-  <a class="btn btn-primary" href="/events/new">+ New event</a>
+  <a class="btn btn-hero" href="/events/new">+ New event</a>
 </div>
 
 <!-- Nudge Google-signed-in users with no linked Discord to link it (dismissible). -->
 <div id="link-discord-banner" class="banner hidden" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
   <span>Link your Discord so the bot recognises you and any events you joined from Discord connect to this account.</span>
   <span style="margin-left:auto;display:flex;gap:0.5rem">
-    <a class="btn btn-sm btn-primary" href="/auth/login/discord?link=1&amp;next=/">Link Discord</a>
-    <button class="btn btn-sm" onclick="dismissLinkDiscord()">Dismiss</button>
+    <a class="btn btn-sm" href="/auth/login/discord?link=1&amp;next=/">Link Discord</a>
+    <button class="btn-link" onclick="dismissLinkDiscord()">Dismiss</button>
   </span>
 </div>
 

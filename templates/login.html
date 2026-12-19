@@ -14,7 +14,7 @@
     results across events.
   </p>
   {% if discord_enabled %}
-  <a class="btn btn-primary" href="/auth/login/discord?next={{ next | urlencode }}">Continue with Discord</a>
+  <a class="btn" href="/auth/login/discord?next={{ next | urlencode }}">Continue with Discord</a>
   {% endif %}
   <a class="btn" href="/auth/login/google?next={{ next | urlencode }}">Continue with Google</a>
 </div>

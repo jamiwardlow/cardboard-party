@@ -33,7 +33,7 @@
   <div class="title-row">
     <h1>{{ event.name }}</h1>
     {% if event.test_mode %}<span class="test-badge">TEST</span>{% endif %}
-    <button class="btn btn-sm" id="btn-share" onclick="shareEvent(this)">Share</button>
+    <button class="btn-link" id="btn-share" onclick="shareEvent(this)">Share</button>
     <details class="cal-menu">
       <summary class="btn btn-sm">Add to calendar</summary>
       <div class="cal-menu-pop">
@@ -66,15 +66,15 @@
            style="padding:0.35rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;">
     <input id="entry-code-input" type="text" placeholder="Entry code" class="hidden"
            style="padding:0.35rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;">
-    <button class="btn btn-primary btn-sm" onclick="submitRegister()">Confirm</button>
-    <button class="btn btn-sm" onclick="cancelRegister()">Cancel</button>
+    <button class="btn btn-sm" onclick="submitRegister()">Confirm</button>
+    <button class="btn-link" onclick="cancelRegister()">Cancel</button>
   </div>
   <div id="register-buttons" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
     <!-- Not signed in: Register links to the login chooser. Signed in: opens the
          register form. (Guest "join by name" was removed once Discord login existed.) -->
-    <a id="register-signin-btn" class="btn btn-primary btn-sm" href="/auth/login" style="display:none">Register for this event</a>
-    <button id="register-self-btn" class="btn btn-primary btn-sm" style="display:none" onclick="showRegisterForm()">Register for this event</button>
-    <button id="join-waitlist-btn" class="btn btn-primary btn-sm" style="display:none" onclick="joinWaitlist()">Join Waitlist</button>
+    <a id="register-signin-btn" class="btn btn-hero btn-sm" href="/auth/login" style="display:none">Register for this event</a>
+    <button id="register-self-btn" class="btn btn-hero btn-sm" style="display:none" onclick="showRegisterForm()">Register for this event</button>
+    <button id="join-waitlist-btn" class="btn btn-hero btn-sm" style="display:none" onclick="joinWaitlist()">Join Waitlist</button>
   </div>
 </div>
 
@@ -198,7 +198,7 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
                    onblur="setTimeout(hidePlayerSuggestions, 150)" style="width:100%">
             <ul id="player-suggestions" class="autocomplete-list hidden"></ul>
           </div>
-          <button class="btn btn-sm btn-primary" onclick="addPlayer()">Add</button>
+          <button class="btn btn-sm" onclick="addPlayer()">Add</button>
           <button class="btn btn-sm" id="btn-add-self" onclick="addSelf()">+ Add myself</button>
         </div>
         <div id="draft-seat-actions" class="hidden" style="margin-top:0.5rem">
@@ -279,8 +279,8 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <button type="button" class="btn btn-sm" onclick="addEditRow()">+ Add pairing</button>
     <p id="edit-pairings-note" class="field-help" style="color:var(--danger)"></p>
     <div class="modal-actions">
-      <button class="btn" onclick="closeEditModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEditedPairings()">Save pairings</button>
+      <button class="btn-link" onclick="closeEditModal()">Cancel</button>
+      <button class="btn" onclick="saveEditedPairings()">Save pairings</button>
     </div>
   </div>
 </div>
@@ -298,11 +298,11 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
                onkeydown="if(event.key==='Enter')addCoOrganizer()" style="width:100%">
         <ul id="co-org-suggestions" class="autocomplete-list hidden"></ul>
       </div>
-      <button class="btn btn-primary" onclick="addCoOrganizer()">Add</button>
+      <button class="btn" onclick="addCoOrganizer()">Add</button>
     </div>
     <p id="co-org-msg" style="font-size:0.85rem;margin-top:0.4rem;min-height:1.2em"></p>
     <div class="modal-actions">
-      <button class="btn" onclick="closeCoOrgModal()">Close</button>
+      <button class="btn-link" onclick="closeCoOrgModal()">Close</button>
     </div>
   </div>
 </div>
@@ -314,7 +314,7 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <p id="pd-discord" class="pd-discord"></p>
     <div id="pd-actions" class="player-details-actions"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closePlayerDetails()">Close</button>
+      <button class="btn-link" onclick="closePlayerDetails()">Close</button>
     </div>
   </div>
 </div>
@@ -326,7 +326,7 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <p id="wld-meta" class="pd-discord"></p>
     <div id="wld-actions" class="player-details-actions"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeWaitlistDetails()">Close</button>
+      <button class="btn-link" onclick="closeWaitlistDetails()">Close</button>
     </div>
   </div>
 </div>
@@ -343,9 +343,9 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <div class="result-grid" id="result-grid"></div>
     <p id="result-confirm-msg" class="result-confirm-msg hidden"></p>
     <div class="modal-actions">
-      <button class="btn hidden" id="result-back-btn" onclick="backToResultGrid()">Back</button>
-      <button class="btn btn-primary hidden" id="result-submit-btn" onclick="submitResult()">Submit result</button>
-      <button class="btn" onclick="closeResultModal()">Cancel</button>
+      <button class="btn-link hidden" id="result-back-btn" onclick="backToResultGrid()">Back</button>
+      <button class="btn hidden" id="result-submit-btn" onclick="submitResult()">Submit result</button>
+      <button class="btn-link" onclick="closeResultModal()">Cancel</button>
     </div>
   </div>
 </div>
@@ -356,8 +356,8 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
   <div class="modal">
     <p id="confirm-modal-msg" class="confirm-modal-msg"></p>
     <div class="modal-actions">
-      <button class="btn" id="confirm-modal-cancel" onclick="resolveConfirm(false)">Cancel</button>
-      <button class="btn btn-primary" id="confirm-modal-ok" onclick="resolveConfirm(true)">Confirm</button>
+      <button class="btn-link" id="confirm-modal-cancel" onclick="resolveConfirm(false)">Cancel</button>
+      <button class="btn" id="confirm-modal-ok" onclick="resolveConfirm(true)">Confirm</button>
     </div>
   </div>
 </div>
@@ -370,8 +370,8 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <input id="prompt-modal-input" type="text" class="prompt-modal-input"
            onkeydown="if(event.key==='Enter'){event.preventDefault();resolvePromptOk();}else if(event.key==='Escape'){resolvePrompt(null);}">
     <div class="modal-actions">
-      <button class="btn" onclick="resolvePrompt(null)">Cancel</button>
-      <button class="btn btn-primary" id="prompt-modal-ok" onclick="resolvePromptOk()">OK</button>
+      <button class="btn-link" onclick="resolvePrompt(null)">Cancel</button>
+      <button class="btn" id="prompt-modal-ok" onclick="resolvePromptOk()">OK</button>
     </div>
   </div>
 </div>
@@ -395,9 +395,9 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <div id="decklist-view" class="decklist-view" style="display:none"></div>
     <div id="decklist-result" class="decklist-result"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeDecklistModal()">Close</button>
+      <button class="btn-link" onclick="closeDecklistModal()">Close</button>
       <button class="btn" id="decklist-save-btn" onclick="saveMyDecklist(false)">Save and continue editing</button>
-      <button class="btn btn-primary" id="decklist-save-close-btn" onclick="saveMyDecklist(true)">Save</button>
+      <button class="btn" id="decklist-save-close-btn" onclick="saveMyDecklist(true)">Save</button>
     </div>
   </div>
 </div>

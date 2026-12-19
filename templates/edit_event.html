@@ -316,8 +316,8 @@
     <span class="field-help">Players can register, report results, and follow standings via DM or a linked channel.</span>
   </p>
   <div class="modal-actions">
-    <a class="btn" href="/events/{{ event.id }}">Cancel</a>
-    <button class="btn btn-primary" onclick="saveEventDetails()">Save changes</button>
+    <a class="btn-link" href="/events/{{ event.id }}">Cancel</a>
+    <button class="btn btn-hero" onclick="saveEventDetails()">Save changes</button>
   </div>
 </div>
 {% endblock %}
@@ -536,7 +536,7 @@ async function saveEventDetails() {
     delay_standings:           document.getElementById('ee-delay-standings').checked,
     require_check_in:          document.getElementById('ee-require-checkin').checked,
   };
-  const btn = document.querySelector('.btn-primary');
+  const btn = document.querySelector('.btn-hero');
   btn.disabled = true; btn.textContent = 'Saving…';
   const res = await fetch(`/api/events/${EVENT_ID}`, {
     method: 'PUT', headers: {'Content-Type':'application/json'},

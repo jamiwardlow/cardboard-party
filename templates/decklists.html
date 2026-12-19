@@ -23,7 +23,7 @@
   <a class="btn btn-sm" href="/events/{{ event.id }}/submit-mtgtop8">Submit to MTG Top 8</a>
   <a class="btn btn-sm" href="/events/{{ event.id }}/submit-mtggoldfish">Submit to MTG Goldfish</a>
   {% if event.closed_decklists and not event.decklists_released %}
-  <button class="btn btn-sm btn-primary" id="btn-release-decklists" onclick="releaseDecklists()">Release decklists</button>
+  <button class="btn btn-sm" id="btn-release-decklists" onclick="releaseDecklists()">Release decklists</button>
   {% endif %}
   {% endif %}
 </div>
@@ -34,8 +34,8 @@
     <h2>Submit to MTGDecks</h2>
     <div id="mtgdecks-body" style="margin:0.75rem 0"></div>
     <div class="modal-actions">
-      <button class="btn" id="mtgdecks-cancel-btn" onclick="closeMtgDecksModal()">Cancel</button>
-      <button class="btn btn-primary" id="mtgdecks-submit-btn" onclick="submitToMtgDecks()">Submit</button>
+      <button class="btn-link" id="mtgdecks-cancel-btn" onclick="closeMtgDecksModal()">Cancel</button>
+      <button class="btn" id="mtgdecks-submit-btn" onclick="submitToMtgDecks()">Submit</button>
     </div>
   </div>
 </div>
@@ -65,8 +65,8 @@
     </label>
     <div id="dv-save-result" style="font-size:0.85rem;margin-top:0.3rem"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeDv()">Close</button>
-      {% if can_manage %}<button class="btn btn-primary" onclick="saveDvText()">Save decklist</button>{% endif %}
+      <button class="btn-link" onclick="closeDv()">Close</button>
+      {% if can_manage %}<button class="btn" onclick="saveDvText()">Save decklist</button>{% endif %}
     </div>
   </div>
 </div>
@@ -77,8 +77,8 @@
   <div class="modal">
     <p class="confirm-modal-msg">Make decklists public? This cannot be undone.</p>
     <div class="modal-actions">
-      <button class="btn" onclick="closeReleaseModal()">Cancel</button>
-      <button class="btn btn-primary" id="release-confirm-btn" onclick="doRelease()">Release decklists</button>
+      <button class="btn-link" onclick="closeReleaseModal()">Cancel</button>
+      <button class="btn" id="release-confirm-btn" onclick="doRelease()">Release decklists</button>
     </div>
   </div>
 </div>

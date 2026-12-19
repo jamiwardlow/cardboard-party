@@ -88,8 +88,8 @@
               style="margin-top:0.25rem;width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;font-family:inherit;resize:vertical;">{{ profile.about or '' }}</textarea>
   </label>
   <div style="display:flex;gap:0.5rem">
-    <button class="btn btn-primary btn-sm" onclick="saveProfile()">Save</button>
-    <button class="btn btn-sm" onclick="closeEditProfile()">Cancel</button>
+    <button class="btn btn-sm" onclick="saveProfile()">Save</button>
+    <button class="btn-link" onclick="closeEditProfile()">Cancel</button>
   </div>
   <div id="profile-save-msg" style="font-size:0.85rem"></div>
 
@@ -190,8 +190,8 @@
     <input id="cropper-zoom" type="range" min="1" max="3" step="0.01" value="1"
            style="width:100%;margin-top:0.9rem" aria-label="Zoom">
     <div class="modal-actions">
-      <button class="btn" onclick="closeCropper()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveCrop()">Save picture</button>
+      <button class="btn-link" onclick="closeCropper()">Cancel</button>
+      <button class="btn" onclick="saveCrop()">Save picture</button>
     </div>
     <div id="cropper-msg" style="font-size:0.85rem;margin-top:0.4rem"></div>
   </div>

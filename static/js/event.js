@@ -471,7 +471,7 @@ function renderOwnerActions() {
       // primary emphasis — the swiss is done and a cut is the next action.
       cutEl.innerHTML =
         '<span style="font-size:0.85rem;color:var(--muted);margin:0 0.25rem">Cut to playoff:</span>' +
-        sizes.map(n => `<button class="btn btn-sm btn-primary" onclick="cutToTop(${n})">Top ${n}</button>`).join(' ');
+        sizes.map(n => `<button class="btn btn-sm" onclick="cutToTop(${n})">Top ${n}</button>`).join(' ');
       cutEl.classList.remove('hidden');
     } else {
       pairBtn.textContent = 'Event complete';
@@ -486,12 +486,6 @@ function renderOwnerActions() {
     addSelfBtn.style.display = alreadyIn ? 'none' : '';
   }
 
-  // The pair-next button is the primary call to action only when no round is
-  // actively in progress — i.e. nothing is paired yet, the latest round's results
-  // are all in, or its timer has run out. While a round is live it stays secondary,
-  // deferring to that round's own action box.
-  const inProgress = last && !roundFinished(last) && !latestRoundTimerEnded();
-  pairBtn.classList.toggle('btn-primary', !inProgress);
 
   // Standings release stays in the standings section; pairings release moved into
   // the latest round's action box (see renderRounds).
@@ -513,7 +507,7 @@ function renderDiscordRole() {
       <div id="discord-picker" class="hidden" style="margin-top:0.5rem">
         <select id="dc-guild" class="discord-select" onchange="loadDiscordChannels()"><option value="">Select a server…</option></select>
         <select id="dc-channel" class="discord-select" style="margin-left:0.4rem"><option value="">Select a channel…</option></select>
-        <button class="btn btn-sm btn-primary" style="margin-left:0.4rem" onclick="linkDiscordChannel()">Link</button>
+        <button class="btn btn-sm" style="margin-left:0.4rem" onclick="linkDiscordChannel()">Link</button>
         <span id="dc-msg" class="field-help" style="display:block;margin-top:0.35rem"></span>
       </div>`;
     return;
@@ -536,7 +530,7 @@ function renderDiscordRole() {
       <textarea id="announce-msg" rows="2" placeholder="Optional message posted above the event card"
                 style="width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;font-family:inherit"></textarea>
       ${roleCheckbox}
-      <div><button class="btn btn-sm btn-primary" onclick="sendAnnounce()">Post announcement</button></div>
+      <div><button class="btn btn-sm" onclick="sendAnnounce()">Post announcement</button></div>
     </div>
     <div class="discord-line" style="margin-top:0.5rem">${roleBtns}</div>
     <span id="dc-msg" class="field-help" style="display:block;margin-top:0.35rem"></span>`;
@@ -1025,22 +1019,10 @@ function renderRoundTimer() {
     } else {
       txt.textContent = "Time!";
       el.classList.add('timer-up');
-      // Time's up — the pair-next-round button becomes the primary call to action.
-      const pb = document.getElementById('btn-pair');
-      if (pb) pb.classList.add('btn-primary');
     }
   };
   tick();
   roundTimerInterval = setInterval(tick, 1000);
-}
-
-// True once the latest round's configured timer has elapsed (drives pair-next
-// emphasis even before any result is in).
-function latestRoundTimerEnded() {
-  const mins = state.round_timer_minutes || 0;
-  const last = state.rounds[state.rounds.length - 1] || null;
-  if (!mins || !last || !state.round_started_at) return false;
-  return Date.now() >= new Date(state.round_started_at).getTime() + mins * 60000;
 }
 
 // Start (or restart) the round timer — both stamp the start time to now.
@@ -1270,7 +1252,7 @@ function openWaitlistDetails(wid) {
   metaEl.style.display = meta ? '' : 'none';
   const promote = state.is_full
     ? `<button class="btn" disabled title="Event is at capacity — drop a player first">Promote into event</button>`
-    : `<button class="btn btn-primary" onclick="wldRun('promote')">Promote into event</button>`;
+    : `<button class="btn" onclick="wldRun('promote')">Promote into event</button>`;
   document.getElementById('wld-actions').innerHTML = promote
     + `<button class="btn btn-danger" onclick="wldRun('remove')">Remove from waitlist</button>`;
   document.getElementById('waitlist-details-modal').classList.remove('hidden');
@@ -1411,12 +1393,12 @@ function roundActionsBox(round, i, {bracket, canEdit, isLatest, finished}) {
     btns.push(`<button class="btn btn-sm" onclick="repairRound(${i + 1})">Re-pair</button>`);
   if (isLatest && state.delay_pairings)
     btns.push(pendingRelease
-      ? `<button class="btn btn-sm btn-primary" onclick="releaseDelivery('pairings')">Release pairings</button>`
+      ? `<button class="btn btn-sm" onclick="releaseDelivery('pairings')">Release pairings</button>`
       : `<button class="btn btn-sm" disabled>Pairings released</button>`);
   if (isLatest && state.round_timer_minutes && !finished)
     btns.push(state.round_started_at
       ? `<button class="btn btn-sm" onclick="startTimer()">Restart timer</button>`
-      : `<button class="btn btn-sm ${pendingRelease ? '' : 'btn-primary'}" onclick="startTimer()">Start timer</button>`);
+      : `<button class="btn btn-sm" onclick="startTimer()">Start timer</button>`);
   btns.push(`<a class="btn btn-sm" href="/events/${EVENT_ID}/rounds/${i + 1}/pairings/print" target="_blank" rel="noopener">Print</a>`);
   return `<div class="round-actions-box">${btns.join('')}</div>`;
 }
@@ -1508,7 +1490,7 @@ function renderMatch(m, roundIdx, matchIdx) {
     resultCell = `<span class="result-win">${escapeHtml(seededName(m.winner_id))} ${scoreStr}</span>${editBtn}`;
   } else if (canReport) {
     // Highlight the button on the player's own match so it's the obvious next step.
-    resultCell = `<button class="btn btn-sm ${mine ? 'btn-primary' : ''}" onclick="openResultModal(${roundIdx},${matchIdx})">Enter result</button>`;
+    resultCell = `<button class="btn btn-sm" onclick="openResultModal(${roundIdx},${matchIdx})">Enter result</button>`;
   } else {
     resultCell = '<span class="result-pending">Pending</span>';
   }
@@ -1616,7 +1598,7 @@ function renderPlayers() {
       if (canManage()) {
         checkEl = p.checked_in
           ? `<button class="btn btn-sm checkin-btn checked" title="Click to undo check-in" onclick="setCheckIn('${p.id}', false)">✓ Checked in</button>`
-          : `<button class="btn btn-sm btn-primary checkin-btn" onclick="setCheckIn('${p.id}', true)">Check in</button>`;
+          : `<button class="btn btn-sm checkin-btn" onclick="setCheckIn('${p.id}', true)">Check in</button>`;
       } else {
         checkEl = `<span class="checkin-tag ${p.checked_in ? 'in' : 'out'}">${p.checked_in ? 'checked in' : 'not checked in'}</span>`;
       }
@@ -1951,7 +1933,7 @@ function confirmDialog(message, { okLabel = 'Confirm', danger = false } = {}) {
     document.getElementById('confirm-modal-msg').textContent = message;
     const ok = document.getElementById('confirm-modal-ok');
     ok.textContent = okLabel;
-    ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    ok.className = 'btn' + (danger ? ' btn-danger' : '');
     document.getElementById('confirm-modal').classList.remove('hidden');
   });
 }
