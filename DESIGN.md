@@ -41,12 +41,12 @@ components:
     backgroundColor: "{colors.violet}"
     textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
-    padding: "0.5rem 1rem"
+    padding: "0.4rem 0.85rem"
   button-default:
     backgroundColor: "{colors.lime}"
     textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
-    padding: "0.5rem 1rem"
+    padding: "0.4rem 0.85rem"
   card:
     backgroundColor: "{colors.bg2}"
     textColor: "{colors.text}"
@@ -237,9 +237,8 @@ Three tiers, sentence case, Space Grotesk 700, always square.
 - **Button:** `--accent` lime fill, `--on-fill` text, for every other action.
 - **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, lime on hover), for
   navigation-like actions (Cancel, Back, Close, Share).
-- **Frame:** 2px ink border plus `inset 0 0 0 2px var(--fill), inset 0 0 0 3.5px var(--ink)`; `--fill` is
-  also the background, so one swap changes both.
-- **Hover:** `--yellow` fill, black text. **Press:** the inner ink line thickens. **Focus:** 2px
+- **Frame:** a plain 2px ink border around the `--fill` background; no inner line.
+- **Hover:** `--yellow` fill, black text. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
   `--text` outline. No lifts, no offset shadows.
 - **Danger** is not a tier: a lime button with dark red (`--danger-ink`, #A3261A) text.
 - **Discord** keeps its brand fill.

@@ -328,22 +328,21 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* Anything with a frame is clickable; anything without one is information.
    Three tiers: .btn-hero (violet, one per view), .btn (lime, every other
    action) and .btn-link (underlined text, no frame). A framed button is a
-   solid --fill with a black inset line; hover swaps --fill to yellow, press
-   thickens the line. The button never moves. */
+   solid --fill inside a 2px black border; hover swaps --fill to yellow, press
+   thickens the border inward. The button never moves. */
 .btn          { --fill: var(--accent);
                 display: inline-flex; align-items: center; justify-content: center;
-                gap: 0.4rem; padding: 0.5rem 1rem; min-height: 2.75rem;
+                gap: 0.4rem; padding: 0.4rem 0.85rem; min-height: 2.5rem;
                 font-family: var(--font-label); font-weight: 700; font-size: 0.92rem;
                 border: 2px solid var(--ink); border-radius: var(--radius);
                 background: var(--fill); color: var(--on-fill); cursor: pointer; text-decoration: none; line-height: 1;
-                box-shadow: inset 0 0 0 2px var(--fill), inset 0 0 0 3.5px var(--ink);
                 transition: background 0.1s;
                 white-space: nowrap; }
 .btn:hover         { --fill: var(--yellow); color: var(--on-fill); }
-.btn:active        { box-shadow: inset 0 0 0 2px var(--fill), inset 0 0 0 5px var(--ink); }
+.btn:active        { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn:focus-visible, .btn-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .btn-hero          { --fill: var(--violet); }
-.btn-sm            { padding: 0.5rem 0.95rem; min-height: 2.5rem; font-size: 0.85rem; }
+.btn-sm            { padding: 0.35rem 0.75rem; min-height: 2.25rem; font-size: 0.85rem; }
 .btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .btn-danger        { color: var(--danger-ink); }
 .btn-link          { background: none; border: 0; padding: 0.5rem 0.2rem; cursor: pointer;
