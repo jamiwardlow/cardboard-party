@@ -33,17 +33,18 @@ typography:
 rounded:
   structural: "0px"
   chip: "3px"
+  pill: "999px"
 spacing:
   page-pad: "1.5rem"
 components:
-  button-primary:
-    backgroundColor: "{colors.lime}"
+  button-hero:
+    backgroundColor: "{colors.violet}"
     textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
     padding: "0.5rem 1rem"
   button-default:
-    backgroundColor: "{colors.bg2}"
-    textColor: "{colors.text}"
+    backgroundColor: "{colors.lime}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
     padding: "0.5rem 1rem"
   card:
@@ -52,13 +53,13 @@ components:
     rounded: "{rounded.structural}"
     padding: "1.1rem 1.25rem"
   chip-status-open:
-    backgroundColor: "{colors.lime}"
-    textColor: "{colors.on-fill}"
-    rounded: "{rounded.chip}"
+    backgroundColor: "rgba(227,247,168,.14)"
+    textColor: "{colors.lime}"
+    rounded: "{rounded.pill}"
   chip-status-done:
-    backgroundColor: "{colors.violet}"
-    textColor: "{colors.on-fill}"
-    rounded: "{rounded.chip}"
+    backgroundColor: "rgba(166,77,255,.16)"
+    textColor: "#D2B0FF"
+    rounded: "{rounded.pill}"
 ---
 
 # Design System: Cardboard Party
@@ -91,7 +92,7 @@ lettering appear here.
 - A flat black sheet, three inks, zero gradients, zero blur.
 - Blackletter for titles, expanded caps for labels, a plain sans for everything a person typed.
 - Surfaces are flat: a violet keyline ring inside the black outline, never a shadow or a lift.
-- Square structure; a 3px radius on chips only.
+- Square structure; pills (999px) for read-only labels only. Anything with a frame is clickable; anything without one is information.
 - Sparkles as the ambient texture, showing only between panels. Confetti is still earned.
 
 ## Colors
@@ -102,13 +103,13 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | Token | Hex | Role |
 |---|---|---|
 | `--bg` | #0D0B10 | Page ground; dense lists (standings, players, pairings) sit on it solid |
-| `--bg2` | #17141C | Panels, cards, header, default buttons |
+| `--bg2` | #17141C | Panels, cards, header |
 | `--bg3` | #221E29 | Raised / hover surface, table headers |
 | `--ink` | #000000 | 2px outline on every structural element |
 | `--border` | #2C2734 | 1px hairline inside lists and tables |
 | `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock) |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
-| `--accent` (lime) | #E3F7A8 | Primary ink: links, primary buttons, focus, open/success, section labels |
+| `--accent` (lime) | #E3F7A8 | Primary ink: links, the default button fill, focus, open/success, section labels |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
 | `--violet` | #A64DFF | "Done/completed" fills. **Never text**, except large text on lime. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
@@ -199,24 +200,29 @@ There is no elevation. Every panel is flat, framed by its 2px `--ink` border wit
 inside it (zero blur, zero offset): dusty violet (`--keyline-ring`), then black. Together they repeat the emblem heart's
 fill → black → violet → black. Nothing moves on hover or press.
 
-- **sm** `--keyline-sm` (2px violet / 3.5px ink): buttons, stat cards, round cards, banners, page
+- **sm** `--keyline-sm` (2px violet / 3.5px ink): stat cards, round cards, banners, page
   headers, chip-sized things.
 - **md** `--keyline-md` (3px violet / 5px ink): cards, panels, popovers, modals, the hero.
 
 States:
 - **Rest:** the violet ring.
-- **Hover:** the ring turns lime (`--keyline-*-hover`); default buttons and cards also fill to `--bg3`.
-  On lime-filled buttons the ring turns yellow instead (`--keyline-sm-yellow`).
+- **Hover:** the ring turns lime (`--keyline-*-hover`); cards also fill to `--bg3`. Buttons are the
+  exception: they carry no violet ring (see Buttons) and fill yellow on hover.
 - **Press:** the band thickens in place (`--keyline-sm-active` 5px / 6.5px, `--keyline-md-active`
   6px / 8px). No translate.
 - **Disabled:** the rest ring at reduced opacity. **Focus:** the 2px lime `:focus-visible` outline.
 
 **The Keyline Rule.** Violet is the ring ink; black is the outline. Every structural edge is a black
-border with a violet keyline inside it, never an offset shadow, a drop shadow or a lift.
+border with a violet keyline inside it, never an offset shadow, a drop shadow or a lift. Buttons are
+the one exception (see Buttons).
+
+**The Frame Rule.** Anything with a frame is clickable. Anything without one is information. Buttons and
+selectable filter chips are framed; status chips, tags and badges are soft pills with no border; links
+are underlined text.
 
 ## Shapes
 
-- `--radius: 0` for all structure; `--radius-chip: 3px` for status and tag chips only. Avatars stay round.
+- `--radius: 0` for all structure; `--radius-pill: 999px` for status chips, tags and badges (`--radius-chip: 3px` survives only in minor spots). Avatars stay round.
 - Borders: 2px `--ink` on structure, 1px `--border` inside lists.
 - Clip-path tokens (in `style.css`) are the poster's cut shapes:
   - `--ribbon`: a notched banner for the hero kicker and the champion banner.
@@ -226,16 +232,24 @@ border with a violet keyline inside it, never an offset shadow, a drop shadow or
 ## Components
 
 ### Buttons
-- **Primary:** lime fill, `--on-fill` text in label caps, 2px ink border, sm keyline.
-- **Default:** `--bg2`, `--text`, body face 600.
-- **Danger:** `--bg2` fill (solid, so sparkles never show through), `--danger` text; hover adds a danger tint.
-- **Hover / press / focus:** as in Elevation & Depth: hover turns the ring lime (yellow on lime
-  fills), press thickens the band, nothing moves. `:focus-visible` is a 2px lime outline everywhere.
+Three tiers, sentence case, Space Grotesk 700, always square.
+- **Hero:** `--violet` fill, `--on-fill` text. At most one per view (Register, Create, Save).
+- **Button:** `--accent` lime fill, `--on-fill` text, for every other action.
+- **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, lime on hover), for
+  navigation-like actions (Cancel, Back, Close, Share).
+- **Frame:** 2px ink border plus `inset 0 0 0 2px var(--fill), inset 0 0 0 3.5px var(--ink)`; `--fill` is
+  also the background, so one swap changes both.
+- **Hover:** `--yellow` fill, black text. **Press:** the inner ink line thickens. **Focus:** 2px
+  `--text` outline. No lifts, no offset shadows.
+- **Danger** is not a tier: a lime button with dark red (`--danger-ink`, #A3261A) text.
+- **Discord** keeps its brand fill.
 
 ### Chips
-Filled "printed label" chips in label caps: open = lime, in progress / waitlist = yellow,
-done/completed = violet, all with `--on-fill` text. `.reg-closed` stays the one outline-only "empty"
-chip.
+- **Status** (`.reg-*`): soft tinted pills, no border, ~14% tint with coloured text: open = lime,
+  in progress / waitlist = yellow, done = violet (#D2B0FF text), closed = muted on `--bg3`.
+- **Tags and badges:** muted text on `--bg3`, pill, no border.
+- **Filter chips** (`.chip-options .chip`): the only framed chips. 2px ring border and a checkbox
+  square, lime when checked.
 
 ### Cards, inputs, navigation
 These keep their structure. Cards get a `--bg2` fill with the md keyline (lime ring and `--bg3` fill
@@ -273,7 +287,7 @@ Email clients drop web fonts and clip-paths, so:
 - Show the emblem as a hosted PNG.
 - Put the title in blackletter as a hosted image, with Georgia as the live-text fallback.
 - Set body text in Arial, `#F4F9E4`.
-- Make the button a lime cell with `#0D0B10` label-caps text.
+- Make the button a lime cell with `#0D0B10` bold sentence-case text.
 - Leave sparkles out of email.
 
 ## Native mapping (Expo, `mobile/`)
@@ -299,7 +313,7 @@ export const fonts = {
   bodyBold: 'Archivo_700Bold',
 } as const;
 
-export const radius = { structural: 0, chip: 3 } as const;
+export const radius = { structural: 0, pill: 999 } as const;
 
 // The keyline is borders, not shadows (RN shadows blur and are iOS-only).
 // <PosterBox> nests three Views: outer borderWidth 2 ink, then borderWidth `violet` in keylineRing (or lime
@@ -332,6 +346,7 @@ export const type = {
 
 ### Do
 - Put dark `--on-fill` text on every ink fill.
+- Buttons follow the same three tiers (hero violet, lime button, underlined link); status chips are soft pills; anything framed is pressable.
 - Keep structure square and flat, with 2px black outlines and a violet keyline inside.
 - Use blackletter and label caps only on app-written strings.
 - Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).
