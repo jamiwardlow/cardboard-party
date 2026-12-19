@@ -33,17 +33,22 @@
   --on-fill:  #0D0B10;  /* text/icon color on top of any ink fill */
 
   --accent-soft: rgba(227, 247, 168, 0.10);
+  --violet-soft: rgba(166, 77, 255, 0.16);
+  --violet-text: #D2B0FF;  /* violet ink as text on a dark ground */
   --yellow-soft: rgba(242, 229, 46, 0.12);
   --green-soft:  rgba(227, 247, 168, 0.10);
 
   --danger:    #FF8A5C;
   --danger-h:  #E0542A;
+  --danger-ink: #A3261A;  /* danger text on a lime button; --danger is unreadable there */
   --danger-bg: rgba(255, 138, 92, 0.14);
 
   /* Two-tier radius: structural chrome is square (a printed sheet has no
-     rounded corners); only small status tags get a whisper of rounding. */
+     rounded corners); labels (status, tags) are pills so shape separates them
+     from the square, clickable buttons. */
   --radius:      0px;
   --radius-chip: 3px;
+  --radius-pill: 999px;  /* labels only; buttons stay square */
   --page-pad: 1.5rem;
 
   /* Keyline: the logo heart's rings (fill → black → violet → black). Inside
@@ -248,10 +253,6 @@ ul.about-text { padding-left: 1.25rem; }
 .cal-menu-pop a { padding: 0.45rem 0.6rem; border-radius: var(--radius-chip); color: var(--text);
                   text-decoration: none; font-size: 0.9rem; white-space: nowrap; }
 .cal-menu-pop a:hover { background: var(--bg3); color: var(--accent); }
-#btn-share          { background: var(--accent-h); color: var(--on-fill);
-                      border-color: var(--ink); font-weight: 600; }
-#btn-share:hover    { background: var(--accent-hover); border-color: var(--ink);
-                      box-shadow: var(--keyline-sm-yellow); }
 .subtitle     { color: var(--muted); font-size: 0.88rem; margin-top: 0.25rem; }
 /* Prominent date/time/location shown just below the event title. */
 .event-facts  { margin-top: 0.5rem; }
@@ -324,31 +325,32 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .place-suggest-item:hover, .place-suggest-item.active { background: var(--accent-soft); }
 
 /* ── Buttons ──────────────────────────────────────────────────────────────── */
-/* A poster button: flat fill, hard ink outline, a violet keyline inside it.
-   Hover recolours the ring lime; press thickens it. The button never moves. */
-.btn          { display: inline-flex; align-items: center; justify-content: center;
+/* Anything with a frame is clickable; anything without one is information.
+   Three tiers: .btn-hero (violet, one per view), .btn (lime, every other
+   action) and .btn-link (underlined text, no frame). A framed button is a
+   solid --fill with a black inset line; hover swaps --fill to yellow, press
+   thickens the line. The button never moves. */
+.btn          { --fill: var(--accent);
+                display: inline-flex; align-items: center; justify-content: center;
                 gap: 0.4rem; padding: 0.5rem 1rem; min-height: 2.75rem;
-                font-family: var(--font-label); font-weight: 700;
-                text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.82rem;
+                font-family: var(--font-label); font-weight: 700; font-size: 0.92rem;
                 border: 2px solid var(--ink); border-radius: var(--radius);
-                background: var(--bg2); color: var(--text); cursor: pointer; text-decoration: none; line-height: 1;
-                box-shadow: var(--keyline-sm);
-                transition: background 0.1s, border-color 0.1s, box-shadow 0.08s;
+                background: var(--fill); color: var(--on-fill); cursor: pointer; text-decoration: none; line-height: 1;
+                box-shadow: inset 0 0 0 2px var(--fill), inset 0 0 0 3.5px var(--ink);
+                transition: background 0.1s;
                 white-space: nowrap; }
-.btn:hover         { background: var(--bg3); box-shadow: var(--keyline-sm-hover); }
-.btn:active        { box-shadow: var(--keyline-sm-active); }
-.btn-primary       { background: var(--accent-h); color: var(--on-fill); border-color: var(--ink); }
-.btn-primary:hover { background: var(--accent-hover); border-color: var(--ink);
-                     box-shadow: var(--keyline-sm-yellow); }
-.btn-yellow        { background: var(--yellow-h); color: var(--on-fill); }
-.btn-yellow:hover  { background: var(--accent-hover); border-color: var(--ink); }
-.btn-primary:active, .btn-yellow:active, #btn-share:active { box-shadow: var(--keyline-sm-active); }
-.btn-sm            { padding: 0.5rem 0.95rem; min-height: 2.5rem; font-size: 0.82rem; }
-.btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none;
-                     box-shadow: var(--keyline-sm); }
-.btn-danger        { color: var(--danger); border-color: var(--ink);
-                     background: var(--bg2); }
-.btn-danger:hover  { background: var(--danger-bg); border-color: var(--danger); }
+.btn:hover         { --fill: var(--yellow); color: var(--on-fill); }
+.btn:active        { box-shadow: inset 0 0 0 2px var(--fill), inset 0 0 0 5px var(--ink); }
+.btn:focus-visible, .btn-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.btn-hero          { --fill: var(--violet); }
+.btn-sm            { padding: 0.5rem 0.95rem; min-height: 2.5rem; font-size: 0.85rem; }
+.btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+.btn-danger        { color: var(--danger-ink); }
+.btn-link          { background: none; border: 0; padding: 0.5rem 0.2rem; cursor: pointer;
+                     font-family: var(--font-label); font-weight: 500; font-size: 0.92rem;
+                     color: var(--text); text-decoration: underline; text-decoration-thickness: 2px;
+                     text-decoration-color: var(--keyline-ring); text-underline-offset: 4px; }
+.btn-link:hover    { color: var(--accent); text-decoration-color: var(--accent); }
 
 .action-row   { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .role-tag     { color: var(--accent); font-weight: 600; font-size: 0.85rem; }
@@ -375,21 +377,14 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                     -webkit-box-orient: vertical; overflow: hidden; }
 .card-status { margin-top: 0.5rem; }
 
-/* A status band reads like a sticker slapped on the poster — a filled block
-   of color with ink text, not a soft outlined pill. The one exception is
-   "closed": an unprinted, empty slot, so it stays a quiet outline instead. */
+/* Status labels: flat tinted pills, no frame, so they can't pass for buttons. */
 .reg-open, .reg-closed, .reg-active, .reg-done, .reg-waitlist {
-              display: inline-block; font-size: 0.66rem; font-weight: 700;
-              font-family: var(--font-label);
-              border-radius: var(--radius-chip); padding: 0.15rem 0.65rem;
-              border: 2px solid var(--ink);
-              text-transform: uppercase; letter-spacing: 0.04em; }
-.reg-waitlist { background: var(--yellow-h); color: var(--on-fill); }
-.reg-open   { background: var(--green); color: var(--ink); }
-.reg-closed { background: transparent; color: var(--muted);
-              border-color: var(--border); }
-.reg-active { background: var(--yellow-h); color: var(--on-fill); }
-.reg-done   { background: var(--violet); color: var(--on-fill); }
+              display: inline-block; font-size: 0.8rem; font-weight: 600;
+              border-radius: var(--radius-pill); padding: 0.1rem 0.65rem; }
+.reg-open   { background: var(--accent-soft); color: var(--accent); }
+.reg-waitlist, .reg-active { background: var(--yellow-soft); color: var(--yellow); }
+.reg-done   { background: var(--violet-soft); color: var(--violet-text); }
+.reg-closed { background: var(--bg3); color: var(--muted); }
 
 /* ── Create flow: Simple/Advanced fork, game/test extras ──────────────────── */
 .mode-cards { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.5rem 0 0.25rem; }
@@ -476,24 +471,25 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .radio-row { display: flex; flex-direction: row; gap: 1.5rem; }
 .modal label.radio-opt { flex-direction: row; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: normal; text-indent: 0; white-space: nowrap; }
 .chip-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chip-options .chip { display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-              user-select: none; text-indent: 0;
-              font-size: 0.8rem; font-weight: 400; padding: 0.3rem 0.7rem; background: var(--bg2);
-              border: 1px solid var(--border); border-radius: var(--radius-chip);
-              transition: border-color 0.12s, background 0.12s, color 0.12s; }
+.chip-options .chip { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;
+              user-select: none; text-indent: 0; position: relative;
+              font-size: 0.85rem; font-weight: 400; padding: 0.4rem 0.75rem; background: var(--bg);
+              border: 2px solid var(--keyline-ring); border-radius: var(--radius); color: var(--text);
+              transition: border-color 0.12s, color 0.12s; }
+.chip-options .chip::before { content: ""; width: 0.8rem; height: 0.8rem; border: 2px solid var(--muted); }
 .chip-options .chip:hover { border-color: var(--accent); }
 /* Hide the native checkbox but keep it focusable/accessible; selection is shown
-   by highlighting the chip itself. */
+   by filling the chip's own checkbox square. */
 .chip-options .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.chip-options .chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft);
-              color: var(--accent); font-weight: 500; }
+.chip-options .chip:has(input:checked) { border-color: var(--accent); color: var(--accent); }
+.chip-options .chip:has(input:checked)::before { background: var(--accent); border-color: var(--accent);
+              box-shadow: inset 0 0 0 2px var(--bg); }
 .chip-options .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Read-only tag chips on cards and the event page */
 .card-tags, .event-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.15rem; }
 .event-tags { margin-top: 0.5rem; }
-.tag-chip { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;
-              white-space: nowrap; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent);
-              border-radius: var(--radius-chip); padding: 0.1rem 0.5rem; }
+.tag-chip { font-size: 0.8rem; white-space: nowrap; color: var(--muted); background: var(--bg3);
+              border-radius: var(--radius-pill); padding: 0.1rem 0.65rem; }
 .event-note { font-size: 0.85rem; color: var(--accent); margin: 0.5rem 0 0; }
 
 /* Round timer */
@@ -665,9 +661,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .inline-form input:focus { outline: none; border-color: var(--accent); }
 
 /* ── Badge ────────────────────────────────────────────────────────────────── */
-.badge { display: inline-block; background: var(--bg3); border: 1px solid var(--border);
-         border-radius: var(--radius-chip); padding: 0.1rem 0.6rem; font-size: 0.74rem;
-         font-weight: 500; color: var(--muted); margin-left: 0.3rem; }
+.badge { display: inline-block; background: var(--bg3); border-radius: var(--radius-pill);
+         padding: 0.1rem 0.65rem; font-size: 0.8rem; font-weight: 500; color: var(--muted); margin-left: 0.3rem; }
 
 /* ── Modal ────────────────────────────────────────────────────────────────── */
 /* A modal reads as a console status window popped up mid-page: flat scrim (no
@@ -901,8 +896,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .bot-door p { margin: 0; color: var(--muted); flex: 1; }
 .bot-door .btn { align-self: flex-start; }
 .bot-community { display: flex; align-items: center; gap: 0.8rem; }
-.btn-discord { background: #5865f2; color: #fff; }
-.btn-discord:hover { background: #4752c4; border-color: var(--ink); }
+.btn-discord { --fill: #5865f2; color: #fff; }  /* brand colour; still turns yellow on hover */
 .bot-flow > div { border-left: 3px solid var(--yellow); padding: 0.2rem 0 0.2rem 0.9rem; }
 .bot-flow b { display: block; }
 .bot-flow span, .bot-cmds span { color: var(--muted); font-size: 0.95rem; }
