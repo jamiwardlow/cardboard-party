@@ -18,7 +18,7 @@ API = 'https://discord.com/api/v10'
 # custom hex (only a fixed style enum), but an embed's left-border colour can —
 # so the brand colour lives on the embed stripe, with buttons leaning on blurple
 # (≈ our purple) and green from the available styles.
-BRAND_PURPLE = 0xA64DFF   # --violet
+BRAND_PURPLE = 0x9C57E7   # --violet
 BRAND_PINK = 0xF2E52E     # --yellow (attention: event full)
 BRAND_GREEN = 0xE3F7A8    # --accent lime (open / success)
 

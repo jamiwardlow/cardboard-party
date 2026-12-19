@@ -11,7 +11,7 @@ colors:
   muted: "#B8B2C6"
   lime: "#E3F7A8"
   yellow: "#F2E52E"
-  violet: "#A64DFF"
+  violet: "#9C57E7"
   keyline-ring: "#8A72AD"
   on-fill: "#0D0B10"
   danger: "#FF8A5C"
@@ -57,7 +57,7 @@ components:
     textColor: "{colors.lime}"
     rounded: "{rounded.pill}"
   chip-status-done:
-    backgroundColor: "rgba(166,77,255,.16)"
+    backgroundColor: "rgba(156,87,231,.16)"
     textColor: "#D2B0FF"
     rounded: "{rounded.pill}"
 ---
@@ -111,7 +111,7 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
 | `--accent` (lime) | #E3F7A8 | Primary ink: links, the default button fill, focus, open/success, section labels |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
-| `--violet` | #A64DFF | "Done/completed" fills. **Never text**, except large text on lime. |
+| `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on lime. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
 | `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
@@ -129,11 +129,11 @@ one ink.
 | yellow on bg / bg2 | 14.9 / 13.9 | AAA |
 | danger on bg / bg2 | 8.4 / 7.8 | AAA |
 | on-fill on lime / yellow | 16.9 / 14.9 | AAA |
-| on-fill on violet | 4.8 | AA |
+| on-fill on violet | 4.6 | AA |
 | on-fill on danger | 8.4 | AAA |
-| violet on bg / bg2 | 4.8 / 4.4 | AA on bg only; **so violet is never used as body text** |
-| violet on lime | 3.5 | AA **large text only** (≥24px, or ≥18.66px bold); see the exception below |
-| ~~white on violet~~ | 4.1 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
+| violet on bg / bg2 | 4.6 / 4.3 | AA on bg only; **so violet is never used as body text** |
+| violet on lime | 3.7 | AA **large text only** (≥24px, or ≥18.66px bold); see the exception below |
+| ~~white on violet~~ | 4.3 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
 
 ### Light theme: not needed
 
@@ -275,7 +275,7 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
   smaller static burst.
 
 ### Discord embed accent
-`discord_api.py` keeps its constant names with new values: `BRAND_PURPLE` 0xA64DFF (violet), `BRAND_PINK`
+`discord_api.py` keeps its constant names with new values: `BRAND_PURPLE` 0x9C57E7 (violet), `BRAND_PINK`
 0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0xE3F7A8 (lime, for open and success).
 
 ### Transactional email (for when Resend is wired up)
@@ -299,7 +299,7 @@ below, with the first real screen that needs it.
 export const colors = {
   bg: '#0D0B10', bg2: '#17141C', bg3: '#221E29', ink: '#000000', border: '#2C2734',
   text: '#F4F9E4', muted: '#B8B2C6',
-  lime: '#E3F7A8', yellow: '#F2E52E', violet: '#A64DFF', keylineRing: '#8A72AD',
+  lime: '#E3F7A8', yellow: '#F2E52E', violet: '#9C57E7', keylineRing: '#8A72AD',
   onFill: '#0D0B10', danger: '#FF8A5C',
 } as const;
 
@@ -352,8 +352,8 @@ export const type = {
 - Gate any celebration to a real, one-time milestone, and scale it down for reduced motion.
 
 ### Don't
-- Don't put white text on violet (4.1:1), and don't use violet as a text colour. **Exception:** violet
-  on lime is allowed for large text only (≥24px, or ≥18.66px bold; 3.5:1 meets AA large), e.g. the hero
+- Don't put white text on violet (4.3:1), and don't use violet as a text colour. **Exception:** violet
+  on lime is allowed for large text only (≥24px, or ≥18.66px bold; 3.7:1 meets AA large), e.g. the hero
   ribbon's "everyone". Never for body text, labels or anything smaller.
 - Don't use blur, glow, gradients, offset shadows, hover lifts or rounded panels.
 - Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
