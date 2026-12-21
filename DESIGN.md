@@ -133,7 +133,9 @@ one ink.
 | on-fill on violet | 4.6 | AA |
 | on-fill on danger | 8.4 | AAA |
 | violet on bg / bg2 | 4.6 / 4.3 | AA on bg only; **so violet is never used as body text** |
-| violet on lime | 2.9 | **Fails** AA, even large text |
+| violet on lime | 2.9 | **Fails** AA, even large text; never violet text on lime |
+| on-fill on cream | 18.2 | AAA (hero ribbon) |
+| violet on cream | 4.0 | AA **large text only** (≥24px, or ≥18.66px bold); see the exception below |
 | ~~white on violet~~ | 4.3 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
 
 ### Light theme: not needed
@@ -188,12 +190,13 @@ Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5
 0.75rem), the event page's masonry `#event-flow`, `card-grid` at `minmax(240px, 1fr)`, and breakpoints at
 700, 480 and 380px.
 
-**Landing hero** (signed-out `/` only): a panel with the lime ribbon ("Tournament software for
+**Landing hero** (signed-out `/` only): a panel with the cream ribbon ("Tournament software for
 everyone"), the blackletter title, a one-line pitch that names `/cparty`, a primary "Create an event"
 button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork.
 
-**Ribbon emphasis.** The ribbon's text is `--on-fill`, except the word "everyone", which is `--violet`
-(the large-text exception below). No sparkles, no underline.
+**Ribbon emphasis.** The hero ribbon is filled with cream (`--text`), not lime: violet on the Grass lime
+fails AA. Its text is `--on-fill`, except the word "everyone", which is `--violet` (the large-text
+exception below). No sparkles, no underline. The champion banner keeps its lime fill.
 
 ## Elevation & Depth
 
@@ -363,8 +366,8 @@ export const type = {
 
 ### Don't
 - Don't put white text on violet (4.3:1), and don't use violet as a text colour. **Exception:** violet
-  on lime is allowed for large text only (≥24px, or ≥18.66px bold; 3.7:1 meets AA large), e.g. the hero
-  ribbon's "everyone". Never for body text, labels or anything smaller.
+  on cream is allowed for large text only (≥24px, or ≥18.66px bold; 4.0:1 meets AA large), e.g. the hero
+  ribbon's "everyone". Violet on lime (2.9:1) is never allowed. Never for body text, labels or anything smaller.
 - Don't use blur, glow, gradients, offset shadows, hover lifts or rounded panels.
 - Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
 - Don't animate the ambient sparkle field.

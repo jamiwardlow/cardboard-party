@@ -1124,8 +1124,9 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
                 padding: 0.35rem 2rem 0.45rem; margin-bottom: 1rem; position: relative; isolation: isolate; }
 /* The notched fill lives on ::before so the clip-path never clips the text. */
 .hero .ribbon::before { content: ""; position: absolute; inset: 0; z-index: -1;
-                        background: var(--accent-h); clip-path: var(--ribbon); }
-/* "everyone" in violet: 3.7:1 on lime, allowed only as large text (DESIGN.md). */
+                        background: var(--text); clip-path: var(--ribbon); }
+/* Cream fill: violet on lime fails AA. "everyone" in violet is 4.0:1 on cream,
+   allowed only as large text (DESIGN.md). */
 .hero .ribbon em { font-style: normal; color: var(--violet); }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
