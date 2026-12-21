@@ -92,7 +92,7 @@ lettering appear here.
 - A flat black sheet, three inks, zero gradients, zero blur.
 - Blackletter for titles, expanded caps for labels, a plain sans for everything a person typed.
 - Surfaces are flat: a violet keyline ring inside the black outline, never a shadow or a lift.
-- Square structure; pills (999px) for read-only labels only. Anything with a frame is clickable; anything without one is information.
+- Square structure; pills (999px) for read-only labels only. Frames hold, ink acts: a frame is structure; a solid fill, an underline or a lime glyph marks what you can press.
 - Sparkles as the ambient texture, showing only between panels. Confetti is still earned.
 
 ## Colors
@@ -206,8 +206,9 @@ fill → black → violet → black. Nothing moves on hover or press.
 
 States:
 - **Rest:** the violet ring.
-- **Hover:** the ring turns lime (`--keyline-*-hover`); cards also fill to `--bg3`. Buttons are the
-  exception: they carry no violet ring (see Buttons) and fill yellow on hover.
+- **Hover** (clickable surfaces only): the ring turns lime (`--keyline-*-hover`) and the fill goes to
+  `--bg3`. Buttons are the exception: they carry no violet ring (see Buttons) and fill yellow on hover.
+  A surface you can't click has no hover state.
 - **Press:** the band thickens in place (`--keyline-sm-active` 5px / 6.5px, `--keyline-md-active`
   6px / 8px). No translate.
 - **Disabled:** the rest ring at reduced opacity. **Focus:** the 2px lime `:focus-visible` outline.
@@ -216,9 +217,17 @@ States:
 border with a violet keyline inside it, never an offset shadow, a drop shadow or a lift. Buttons are
 the one exception (see Buttons).
 
-**The Frame Rule.** Anything with a frame is clickable. Anything without one is information. Buttons and
-selectable filter chips are framed; status chips, tags and badges are soft pills with no border; links
-are underlined text.
+**The Frame Rule: frames hold, ink acts.** A frame (black outline, violet keyline) means "this is a
+surface", never "click me": panels, modals, banners and stat cards are framed and inert. What you can
+press carries one of three signs, all visible without hover:
+- **Solid fill** is a button (violet hero, lime everything else).
+- **Underline** is a link.
+- **A lime glyph** makes a whole surface a target: **→** goes somewhere (event cards, mode cards),
+  a **caret** opens and closes (section toggles, round headers, disclosures), a **checkbox square**
+  toggles (filter chips).
+
+Hover only confirms; it is never the sole sign. Status chips, tags and badges are soft pills with no
+border and no glyph.
 
 ## Shapes
 
@@ -345,7 +354,7 @@ export const type = {
 
 ### Do
 - Put dark `--on-fill` text on every ink fill.
-- Buttons follow the same three tiers (hero violet, lime button, underlined link); status chips are soft pills; anything framed is pressable.
+- Buttons follow the same three tiers (hero violet, lime button, underlined link); status chips are soft pills; frames are structure, and pressable surfaces carry a fill, an underline or a lime glyph.
 - Keep structure square and flat, with 2px black outlines and a violet keyline inside.
 - Use blackletter and label caps only on app-written strings.
 - Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).

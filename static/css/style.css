@@ -61,7 +61,6 @@
   --keyline-md:        inset 0 0 0 3px var(--keyline-ring), inset 0 0 0 5px var(--ink);
   --keyline-sm-hover:  inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--ink);
   --keyline-md-hover:  inset 0 0 0 3px var(--accent), inset 0 0 0 5px var(--ink);
-  --keyline-sm-yellow: inset 0 0 0 2px var(--yellow), inset 0 0 0 3.5px var(--ink);
   --keyline-sm-active: inset 0 0 0 5px var(--keyline-ring), inset 0 0 0 6.5px var(--ink);
   --keyline-md-active: inset 0 0 0 6px var(--keyline-ring), inset 0 0 0 8px var(--ink);
 
@@ -368,6 +367,10 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
               transition: box-shadow 0.12s, background 0.12s; display: block; }
 .card:hover { box-shadow: var(--keyline-md-hover); background: var(--bg3); }
 .card:active { box-shadow: var(--keyline-md-active); }
+/* Frames hold, ink acts: a framed surface that is itself a link carries a lime
+   arrow, so it reads as tappable on touch where there is no hover. */
+.card::after, .mode-card::after { content: "\2192"; position: absolute; right: 0.9rem; bottom: 0.6rem;
+              color: var(--accent); font-weight: 700; font-size: 1.1rem; line-height: 1; }
 .card-title  { font-family: var(--font-body); font-weight: 700; font-size: 1.05rem;
                margin-bottom: 0.2rem; }
 .card-meta   { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
@@ -388,9 +391,9 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* ── Create flow: Simple/Advanced fork, game/test extras ──────────────────── */
 .mode-cards { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.5rem 0 0.25rem; }
 .mode-card  { flex: 1 1 180px; display: flex; flex-direction: column; gap: 0.3rem;
-              text-align: left; align-items: flex-start; padding: 0.9rem 1rem;
+              text-align: left; align-items: flex-start; padding: 0.9rem 2.5rem 0.9rem 1rem;
               background: var(--bg2); border: 2px solid var(--ink);
-              border-radius: var(--radius); cursor: pointer; color: var(--text);
+              border-radius: var(--radius); cursor: pointer; color: var(--text); position: relative;
               font: inherit; text-decoration: none; box-shadow: var(--keyline-sm);
               transition: background 0.12s, box-shadow 0.08s; }
 .mode-card:hover   { background: #2d2548; box-shadow: var(--keyline-sm-hover); }
@@ -719,30 +722,25 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .result-grid        { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .result-btn         { display: flex; flex-direction: column; align-items: center;
                       min-width: 0; padding: 1rem 0.35rem; border: 2px solid var(--ink);
-                      border-radius: var(--radius); background: var(--bg);
-                      cursor: pointer; transition: all 0.1s; gap: 0.3rem;
-                      box-shadow: var(--keyline-sm); }
-.result-btn:hover   { background: var(--accent-soft); box-shadow: var(--keyline-sm-hover); }
-.result-btn:active  { box-shadow: var(--keyline-sm-active); }
+                      border-radius: var(--radius); background: var(--accent); color: var(--on-fill);
+                      cursor: pointer; gap: 0.3rem; }
+/* Solid lime like .btn: a result is an action, not a panel. */
+.result-btn:hover   { background: var(--yellow); }
+.result-btn:active  { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.result-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .result-btn .score  { font-family: var(--font-label); font-size: clamp(1rem, 4.6vw, 1.3rem);
-                      font-weight: 400; color: var(--text); white-space: nowrap;
+                      font-weight: 400; color: var(--on-fill); white-space: nowrap;
                       letter-spacing: -0.03em; }
-.result-btn .label  { font-size: 0.85rem; color: var(--muted); text-align: center;
+.result-btn .label  { font-size: 0.85rem; color: var(--on-fill); text-align: center;
                       line-height: 1.3; }
 .result-btn.draw    { grid-column: 1 / -1; flex-direction: row;
                       justify-content: center; gap: 0.75rem; padding: 0.65rem; }
 .result-btn.draw .score { font-size: 1.05rem; }
-.result-btn.draw:hover  { background: var(--green-soft);
-                          box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 3.5px var(--ink); }
 .result-confirm-msg { text-align: center; font-size: 1.1rem; margin: 1rem 0; padding: 0 0.5rem; }
 .confirm-modal-msg  { font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; margin: 0.25rem 0 0; }
 .prompt-modal-input { width: 100%; margin-top: 0.75rem; padding: 0.45rem 0.6rem;
               border: 2px solid var(--ink); border-radius: var(--radius); font-size: 0.95rem; }
 
-/* Highlight winner side — purple for p1, pink for p2 */
-.result-btn.p2-wins:hover { box-shadow: var(--keyline-sm-yellow); }
-.result-btn.p1-wins .score { color: var(--accent); }
-.result-btn.p2-wins .score { color: var(--yellow); }
 
 /* Result display in pairings */
 .result-win     { color: var(--green); font-family: var(--font-mono);
@@ -791,9 +789,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                   gap: 1rem; margin-bottom: 1.5rem; }
 .stat-card      { background: var(--bg2); border: 2px solid var(--ink);
                   border-radius: var(--radius); padding: 1rem; text-align: center;
-                  box-shadow: var(--keyline-sm);
-                  transition: background 0.12s, box-shadow 0.08s; }
-.stat-card:hover { background: var(--bg3); box-shadow: var(--keyline-sm-hover); }
+                  box-shadow: var(--keyline-sm); }
 .stat-value     { font-family: var(--font-label); font-size: 1.2rem; font-weight: 400;
                   color: var(--accent); }
 .stat-label     { font-size: 0.74rem; color: var(--muted); text-transform: uppercase;
