@@ -759,8 +759,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .banner-closed { border-color: var(--ink); background: var(--bg3);
                  color: var(--muted); }
 /* The one banner that gets to shout: a decided champion is the app's biggest
-   celebration, filled solid instead of tinted like every other banner. */
-.banner-champion { background: var(--accent-h); color: var(--on-fill); font-weight: 800;
+   celebration, a cream ribbon like the hero's (ribbons are always cream, DESIGN.md). */
+.banner-champion { background: var(--text); color: var(--on-fill); font-weight: 800;
                    font-size: 1.2rem; line-height: 1.15; text-align: center;
                    justify-content: center; border: 0; box-shadow: none;
                    padding: 0.55rem 3rem 0.7rem; clip-path: var(--ribbon); }
@@ -1089,7 +1089,7 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 
 /* ── Gig-poster identity: shapes, label face, sparkles ────────────────────── */
 :root {
-  /* Lime notched ribbon (champion banner, hero tagline). */
+  /* Cream notched ribbon (champion banner, hero tagline). */
   --ribbon: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
   /* Sparkle set: four-point sparkle, five-point star, eight-point burst, diamond. */
   --star4: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);

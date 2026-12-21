@@ -172,8 +172,10 @@ button `min-height`), not rem; changing the root rescales every rem in the sheet
 
 ### Hierarchy
 - **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 1.5px black outline, no violet); the hero
-  title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); the "Champion" word on the
-  champion ribbon; the confetti toast.
+  title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); all text on ribbons (the
+  hero kicker, and the whole champion line including the player's name); the confetti toast.
+  **Never in all caps:** no `text-transform: uppercase` and no capitals-only strings in Grenze Gotisch,
+  anywhere in the system. Blackletter caps are unreadable.
 - **Label** (Space Grotesk 700 caps, 0.72–0.9rem): section headings (STANDINGS, ROUNDS, PLAYERS), round
   labels, status chips, table headers, primary-button text, the "vs" separator, score numerals, rank and
   stat values.
@@ -183,10 +185,10 @@ button `min-height`), not rem; changing the root rescales every rem in the sheet
 ### Named Rules
 **The Chrome-vs-Content Rule (kept, load-bearing).** Blackletter and expanded caps are only for fixed
 strings the app writes. Anything a user typed stays in the body face, even right beside chrome: an
-event's own `<h1>` is bold Archivo, not blackletter. The champion ribbon shows the rule at small scale:
-"**Champion**" is blackletter, and the player's name next to it is body type. Blackletter is
-especially fragile on long, unpredictable strings, so this rule matters more now than it did with pixel
-fonts.
+event's own `<h1>` is bold Archivo, not blackletter. Blackletter is especially fragile on long,
+unpredictable strings, so this rule matters more now than it did with pixel fonts. **Exception:
+ribbons.** Every string on a ribbon is Grenze Gotisch, user-typed or not, so the champion ribbon sets
+the player's name in blackletter alongside "Champion:".
 
 ## Layout
 
@@ -198,9 +200,10 @@ Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5
 everyone"), the blackletter title, a one-line pitch that names `/cparty`, a primary "Create an event"
 button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork.
 
-**Ribbon emphasis.** The hero ribbon is filled with cream (`--text`), not lime: violet on the Grass lime
-fails AA. Its text is `--on-fill`, except the word "everyone", which is `--violet` (the large-text
-exception below). No sparkles, no underline. The champion banner keeps its lime fill.
+**The Ribbon Rule.** Every ribbon/banner cut with `--ribbon` (the hero kicker, the champion banner) is
+filled with cream (`--text`), never lime: violet on the Grass lime fails AA. Text on it is dark
+`--on-fill` and always Grenze Gotisch (never caps). Violet may highlight a word on a ribbon (the hero's
+"everyone"), under the large-text exception below. No sparkles, no underline.
 
 ## Elevation & Depth
 
@@ -356,7 +359,8 @@ export const type = {
 - **App icon:** export the emblem at 1024² on `#0D0B10` with no transparency (iOS rejects alpha). The
   home-screen name stays `Cparty`.
 - The Chrome-vs-Content rule applies the same way: `fonts.display` and `fonts.label` are never used on a
-  user string.
+  user string, except that ribbon text is always `fonts.display`. Never apply `textTransform: 'uppercase'`
+  to `fonts.display`; ribbons are cream with `colors.onFill` text.
 
 ## Do's and Don'ts
 
@@ -364,15 +368,16 @@ export const type = {
 - Put dark `--on-fill` text on every ink fill.
 - Buttons follow the same three tiers (hero violet, lime button, underlined link); status chips are soft pills; frames are structure, and pressable surfaces carry a fill, an underline or a lime glyph.
 - Keep structure square and flat, with 2px black outlines and a violet keyline inside.
-- Use blackletter and label caps only on app-written strings.
+- Use blackletter and label caps only on app-written strings (and blackletter for all ribbon text).
 - Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).
 - Gate any celebration to a real, one-time milestone, and scale it down for reduced motion.
 
 ### Don't
 - Don't put white text on violet (4.3:1), and don't use violet as a text colour. **Exception:** violet
   on cream is allowed for large text only (≥24px, or ≥18.66px bold; 4.0:1 meets AA large), e.g. the hero
-  ribbon's "everyone". Violet on lime (2.9:1) is never allowed. Never for body text, labels or anything smaller.
+  ribbon's "everyone" (any ribbon may use violet this way). Violet on lime (2.9:1) is never allowed. Never for body text, labels or anything smaller.
 - Don't use blur, glow, gradients, offset shadows, hover lifts or rounded panels.
 - Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
 - Don't animate the ambient sparkle field.
-- Don't put user-typed text in Grenze Gotisch or the expanded caps.
+- Don't put user-typed text in Grenze Gotisch or the expanded caps (ribbons excepted: see the Ribbon Rule).
+- Don't set Grenze Gotisch in all caps, ever.
