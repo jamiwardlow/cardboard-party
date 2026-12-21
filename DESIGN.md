@@ -166,6 +166,10 @@ uppercase, lightly tracked (~0.03em). It replaced expanded Archivo caps, which s
 blackletter; Space Grotesk gives quieter contrast. **Body:** Archivo 400–700. **Mono:** the system monospace.
 All three families are loaded from Google Fonts in `base.html`.
 
+**Root size is 18px** (`:root { font-size: 18px }` in `style.css`), on purpose: players read pairings
+and standings on a phone mid-event. So 1rem = 18px, not 16. Write fixed physical targets in px (the 44px
+button `min-height`), not rem; changing the root rescales every rem in the sheet.
+
 ### Hierarchy
 - **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 1.5px black outline, no violet); the hero
   title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); the "Champion" word on the
