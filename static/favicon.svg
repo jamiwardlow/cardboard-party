@@ -3,11 +3,11 @@
   <rect width="64" height="64" fill="#0D0B10"/>
   <defs>
     <g id="sword" stroke="#000" stroke-width="1.5">
-      <path d="M32 64 36.5 58.5V20h-9V58.5Z" fill="#E3F7A8"/>
+      <path d="M32 64 36.5 58.5V20h-9V58.5Z" fill="#9EEB4E"/>
       <path d="M32 21V60.5" stroke-width=".8"/>
-      <rect x="24" y="16" width="16" height="5" fill="#E3F7A8"/>
-      <rect x="29.5" y="11" width="5" height="5" fill="#E3F7A8"/>
-      <circle cx="32" cy="9.5" r="2.7" fill="#E3F7A8"/>
+      <rect x="24" y="16" width="16" height="5" fill="#9EEB4E"/>
+      <rect x="29.5" y="11" width="5" height="5" fill="#9EEB4E"/>
+      <circle cx="32" cy="9.5" r="2.7" fill="#9EEB4E"/>
     </g>
     <path id="heart" d="M32 52C20 44 15 37 16 30c1-7 9-10 16-3 7-7 15-4 16 3 1 7-4 14-16 22Z"/>
   </defs>

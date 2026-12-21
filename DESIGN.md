@@ -9,7 +9,7 @@ colors:
   border: "#2C2734"
   text: "#F4F9E4"
   muted: "#B8B2C6"
-  lime: "#E3F7A8"
+  lime: "#9EEB4E"
   yellow: "#F2E52E"
   violet: "#9C57E7"
   keyline-ring: "#8A72AD"
@@ -53,7 +53,7 @@ components:
     rounded: "{rounded.structural}"
     padding: "1.1rem 1.25rem"
   chip-status-open:
-    backgroundColor: "rgba(227,247,168,.14)"
+    backgroundColor: "rgba(158,235,78,.14)"
     textColor: "{colors.lime}"
     rounded: "{rounded.pill}"
   chip-status-done:
@@ -109,7 +109,7 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--border` | #2C2734 | 1px hairline inside lists and tables |
 | `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock) |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
-| `--accent` (lime) | #E3F7A8 | Primary ink: links, the default button fill, focus, open/success, section labels |
+| `--accent` (lime) | #9EEB4E | Primary ink: links, the default button fill, focus, open/success, section labels |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
 | `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on lime. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
@@ -125,14 +125,15 @@ one ink.
 |---|---|---|
 | text on bg / bg2 | 18.2 / 16.9 | AAA |
 | muted on bg / bg2 / bg3 | 9.5 / 8.9 / 8.0 | AAA |
-| lime on bg / bg2 | 16.9 / 15.7 | AAA |
+| lime on bg / bg2 | 13.5 / 12.5 | AAA |
 | yellow on bg / bg2 | 14.9 / 13.9 | AAA |
 | danger on bg / bg2 | 8.4 / 7.8 | AAA |
-| on-fill on lime / yellow | 16.9 / 14.9 | AAA |
+| on-fill on lime / yellow | 13.5 / 14.9 | AAA |
+| danger-ink on lime | 5.1 | AA |
 | on-fill on violet | 4.6 | AA |
 | on-fill on danger | 8.4 | AAA |
 | violet on bg / bg2 | 4.6 / 4.3 | AA on bg only; **so violet is never used as body text** |
-| violet on lime | 3.7 | AA **large text only** (≥24px, or ≥18.66px bold); see the exception below |
+| violet on lime | 2.9 | **Fails** AA, even large text |
 | ~~white on violet~~ | 4.3 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
 
 ### Light theme: not needed
@@ -285,7 +286,7 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
 
 ### Discord embed accent
 `discord_api.py` keeps its constant names with new values: `BRAND_PURPLE` 0x9C57E7 (violet), `BRAND_PINK`
-0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0xE3F7A8 (lime, for open and success).
+0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0x9EEB4E (lime, for open and success).
 
 ### Transactional email (for when Resend is wired up)
 Email clients drop web fonts and clip-paths, so:
@@ -308,7 +309,7 @@ below, with the first real screen that needs it.
 export const colors = {
   bg: '#0D0B10', bg2: '#17141C', bg3: '#221E29', ink: '#000000', border: '#2C2734',
   text: '#F4F9E4', muted: '#B8B2C6',
-  lime: '#E3F7A8', yellow: '#F2E52E', violet: '#9C57E7', keylineRing: '#8A72AD',
+  lime: '#9EEB4E', yellow: '#F2E52E', violet: '#9C57E7', keylineRing: '#8A72AD',
   onFill: '#0D0B10', danger: '#FF8A5C',
 } as const;
 
