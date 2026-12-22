@@ -73,14 +73,19 @@ def players_missing_discord_handle(event: dict) -> bool:
                for p in event.get('players', []) if not p.get('dropped'))
 
 
+def _standings(players: list[dict], rounds: list) -> list[dict]:
+    standings = compute_standings(players, rounds)
+    for s in standings:
+        s['wins'], s['losses'], s['draws'] = player_match_record(s['id'], rounds, count_byes=True)
+    return standings
+
+
 def build_event_view(event: dict, current_user: dict | None = None) -> dict:
     """Return `event` enriched with computed standings, visibility rules, and
     redacted sensitive fields. Mutates and returns the passed-in dict (callers
     always pass the ephemeral result of get_event())."""
     e = event
-    e['standings'] = compute_standings(e['players'], e['rounds'])
-    for s in e['standings']:
-        s['wins'], s['losses'], s['draws'] = player_match_record(s['id'], e['rounds'], count_byes=True)
+    e['standings'] = _standings(e['players'], e['rounds'])
     _num_rounds = e.get('num_rounds') or default_num_rounds(len(e['players']))
     e['id_safe_ids'] = list(id_safe_players(e['players'], e['rounds'],
                                             _num_rounds, e.get('planned_cut_size') or 0))
@@ -121,5 +126,8 @@ def build_event_view(event: dict, current_user: dict | None = None) -> dict:
         if e.get('delay_standings') and not e.get('standings_released', True):
             e['standings_hidden'] = True
             e['standings'] = []
+    # Standings as of each earlier round, for the round rail's past-round view.
+    e['round_standings'] = [] if e.get('standings_hidden') else [
+        _standings(e['players'], e['rounds'][:i + 1]) for i in range(len(e['rounds']) - 1)]
     redact_players(e)
     return e

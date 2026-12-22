@@ -275,6 +275,11 @@ ul.about-text { padding-left: 1.25rem; }
 .rail .now { background: var(--bg3); box-shadow: inset 0 -4px 0 var(--accent); }
 .rail .now b { color: var(--accent); }
 .rail .later b { color: var(--muted); font-weight: 500; }
+.rail a.stop:hover { background: var(--bg3); }
+/* A rail stop jumps to #live: clear the sticky nav. */
+#live { scroll-margin-top: 5rem; }
+/* The round the board is showing, when it isn't the live one. */
+.rail .sel { background: var(--bg3); box-shadow: inset 0 -4px 0 var(--violet-text); }
 
 .tabs { display: flex; gap: 26px; margin: 28px 0 18px; border-bottom: 2px solid var(--ink); }
 .tabs a { font-family: var(--font-label); font-weight: 700; text-transform: uppercase;
@@ -687,36 +692,13 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
               border-radius: var(--radius-pill); padding: 0.1rem 0.65rem; }
 .event-note { font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0 0; }
 
-/* Round timer */
-/* Per-round action box + countdown, stacked below the "Round X" heading inside
-   the round card. */
-.round-actions-box { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
-               padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
 #round-timer.timer-up { background: var(--danger); color: var(--on-fill); }
 
 /* Player-communication text (Rules, Schedule, … in the Info panels). */
 .comms-body { white-space: pre-wrap; line-height: 1.55;
               font-size: 0.9rem; color: var(--text); }
 
-/* ── Round cards ──────────────────────────────────────────────────────────── */
-.round-card   { background: var(--bg2); border: 2px solid var(--ink);
-                border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden;
-                box-shadow: var(--keyline-sm); }
-.round-header { display: flex; justify-content: space-between; align-items: center;
-                padding: 0.6rem 1rem; border-bottom: 2px solid var(--ink);
-                background: var(--bg3); }
-.round-header { cursor: pointer; user-select: none; }
-.round-header:hover { background: var(--bg3); }
-.round-header strong { font-family: var(--font-label); font-weight: 400; font-size: 0.9rem;
-                       text-transform: uppercase; letter-spacing: 0.03em;
-                       display: inline-flex; align-items: center; gap: 0.5rem; }
-.round-done   { font-family: var(--font-body); font-size: 0.68rem; font-weight: 600;
-                text-transform: uppercase; letter-spacing: 0.04em; color: var(--green);
-                background: var(--green-soft); border: 1px solid var(--green);
-                border-radius: var(--radius-chip); padding: 0.05rem 0.45rem; }
-.round-actions { display: flex; gap: 0.5rem; align-items: center; }
 .round-caret  { color: var(--muted); font-size: 0.8rem; transition: transform 0.15s; }
-.round-card.collapsed .round-caret { transform: rotate(-90deg); }
 
 /* ── Collapsible sections (Players, Standings) ────────────────────────────── */
 .section-toggle { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 0.5rem;
@@ -727,48 +709,10 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .section-toggle.collapsed .round-caret { transform: rotate(-90deg); }
 .section-body.collapsed { display: none; }
 
-/* ── Pairings table ───────────────────────────────────────────────────────── */
-/* Each match is a CSS grid row so the table assignment (when present) sits on its
-   own line above the names — the same at every width. Desktop keeps the result on
-   the right of the names row; mobile (below) stacks it underneath. */
-.pairings               { width: 100%; font-size: 0.88rem; }
-.pairings tr            { display: grid;
-                          grid-template-columns: 1fr auto 1fr;
-                          align-items: center; gap: 0.1rem 0;
-                          padding: 0.55rem 1rem; border-bottom: 1px solid var(--border); }
-.pairings tr:last-child { border-bottom: none; }
 /* Server/channel dropdowns styled to match our pill buttons (purple border + soft fill). */
 .discord-select { padding: 0.3rem 0.7rem; font-size: 0.82rem; font-family: var(--font-body);
                   color: var(--text); background: var(--accent-soft);
                   border: 2px solid var(--accent); border-radius: var(--radius-chip); cursor: pointer; }
-/* The signed-in player's own match (floated to the top of the current round) —
-   marked like a save-file cursor, not just a tint: an accent bar down the left. */
-.pairings tr.my-match   { background: var(--accent-soft);
-                          box-shadow: inset 4px 0 0 var(--accent); }
-.pairings td            { padding: 0; border: none; min-width: 0; overflow-wrap: break-word; }
-.pairings td.table-cell { grid-column: 1 / -1; padding-bottom: 0.25rem; }
-.pairings td.p1   { grid-column: 1; font-weight: 500; }
-/* The "VS" is the pairing sheet's one iconic beat — set in the label face,
-   small enough that two characters never crowd the names beside them. */
-.pairings td.vs   { grid-column: 2; color: var(--muted); text-align: center;
-                    padding: 0 0.6rem; font-family: var(--font-label); font-size: 0.6rem; }
-.pairings td.p2   { grid-column: 3; text-align: right; }
-.pairings td.result { grid-column: 1 / -1; justify-self: stretch;
-                      white-space: normal; padding-top: 0.35rem; text-align: center; }
-.table-badge { color: var(--text); font-family: var(--font-mono); font-weight: 700;
-               font-size: 0.82rem; white-space: nowrap; }
-.table-tbd   { color: var(--muted); font-size: 0.8rem; }
-/* Organiser's editable table chip — looks like the badge, clickable to reassign.
-   Roomier padding + margin than the static badge so it's an easy tap target and
-   sits clear of the names on both desktop and mobile. */
-.table-edit-btn { font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;
-                  min-height: 44px; padding: 0 0.2rem; margin: 0.15rem 0 0.45rem; }
-.table-edit-btn.table-tbd { color: var(--muted); font-weight: 400; }
-
-@media (max-width: 480px) {
-  .pairings tr    { padding: 0.6rem 0.75rem; }
-  .pairings td.vs { padding: 0 0.4rem; }
-}
 
 /* ── Player list ──────────────────────────────────────────────────────────── */
 .player-list    { list-style: none; font-size: 0.88rem; }
@@ -879,14 +823,6 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .prompt-modal-input { width: 100%; margin-top: 0.75rem; padding: 0.45rem 0.6rem;
               border: 2px solid var(--ink); border-radius: var(--radius); font-size: 0.95rem; }
 
-
-/* Result display in pairings */
-.result-win     { color: var(--green); font-family: var(--font-mono);
-                  font-size: 0.82rem; font-weight: 700; }
-.result-draw    { color: var(--muted);  font-size: 0.84rem; }
-.result-bye     { color: var(--muted);  font-size: 0.84rem; font-style: italic; }
-.result-pending { color: var(--muted);  font-size: 0.84rem; }
-.result-actions { margin-top: 0.35rem; }
 
 /* ── Banners ──────────────────────────────────────────────────────────────── */
 .banner        { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
@@ -1258,8 +1194,8 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 
 /* Label face (Space Grotesk 700 caps) for app-authored chrome and numerals. Later in
    the file than each rule it touches, so it wins their font-weight. */
-h2, .mode-card strong, .round-header strong,
-.decklist-table th, .pairings td.vs,
+h2, .mode-card strong,
+.decklist-table th,
 .vs-label, .result-btn .score, .stat-value {
   font-weight: 700; }
 .stat-value { color: var(--accent); }
@@ -1290,4 +1226,4 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 @media (max-width: 640px) { .hero { padding: 1.1rem; } }
 
 /* Dense lists sit on solid ground so the sparkle field never runs under a name. */
-.standings, .player-list, .pairings { background: var(--bg); }
+.standings, .player-list { background: var(--bg); }

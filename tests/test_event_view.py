@@ -66,6 +66,11 @@ def test_standings_carry_match_record_with_bye_as_win():
     rec = {s['id']: (s['wins'], s['losses'], s['draws']) for s in view['standings']}
     assert rec == {'a': (1, 0, 1), 'b': (0, 1, 0), 'c': (1, 0, 1)}
 
+    # The rail's past-round view: standings as they stood after round 1.
+    [after_r1] = view['round_standings']
+    assert {s['id']: (s['wins'], s['losses'], s['draws']) for s in after_r1} == \
+        {'a': (1, 0, 0), 'b': (0, 1, 0), 'c': (1, 0, 0)}
+
 
 def test_players_carry_effective_avatar_from_account():
     """The Players list shows an avatar only when one exists: custom upload first,

@@ -97,6 +97,16 @@ def test_standings_ladder(page):
     assert 'Ana Ruiz' in first and '2-0-0' in first
 
 
+def test_past_round_stop_shows_that_round(page):
+    """A played rail stop switches the board and ladder to that round; planned stops aren't links."""
+    assert page.locator('#rail .stop.later').evaluate_all('es => es.map(e => e.tagName)') == ['DIV', 'DIV']
+    page.locator('#rail a.stop').first.click()
+    assert page.locator('#board-title').inner_text().startswith('Round 1')
+    assert page.locator('#standings-after').inner_text() .lower() == 'after round 1'
+    assert page.locator('#rail .stop.sel').count() == 1
+    first = page.locator('#standings-ladder .rung').first.inner_text()
+    assert '1-0-0' in first
+
 def test_player_sees_display_only_tiles(page):
     assert page.locator('#tiles button.tile').count() == 0
     assert not page.locator('#racts').is_visible()

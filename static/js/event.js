@@ -9,7 +9,7 @@ let myPlayer     = null;
 let decklistOrgPlayerId = null;  // non-null when organiser is editing a player's decklist
 let editingRound = null;
 let pendingResult = null;
-let roundCollapsed = {};   // round index -> explicit collapsed state (user override)
+let viewRound = null;      // round index the board shows; null = the latest round
 let guestToken   = null;   // self-report token for a non-Google (guest) player
 let guestPlayerId = null;  // which player that token maps to in this event
 let lastCelebratedRound = 0;  // round count already shown a confetti burst for
@@ -439,8 +439,8 @@ function renderOwnerActions() {
   }
 
 
-  // Standings release stays in the standings section; pairings release moved into
-  // the latest round's action box (see renderRounds).
+  // Standings release stays in the standings section; pairings release is on the
+  // live board's racts row (see renderBoard).
   document.getElementById('btn-release-standings').classList.toggle(
     'hidden', !(state.delay_standings && state.standings_released === false && state.rounds.length));
   renderDiscordRole();
@@ -1273,71 +1273,14 @@ function renderActivityLog() {
 // ── Rounds & matches ───────────────────────────────────────────────────────────
 
 function renderRounds() {
-  // Hide the whole Rounds section from players until the first round is paired
-  // (organisers keep it — that's where the "Pair round 1" button lives).
-  const roundsBlock = document.getElementById('rounds');
-  if (roundsBlock) roundsBlock.classList.toggle('hidden', !canManage() && !state.rounds.length);
-  const el = document.getElementById('rounds-container');
-  // When pairings are delayed and not yet released, players see a placeholder
-  // in place of the latest (hidden) round.
-  const hiddenCard = state.pairings_hidden
-    ? `<div class="round-card"><div class="round-header"><strong>Next round</strong></div>
-         <p class="empty" style="padding:0.75rem 1rem">Pairings haven't been posted yet — check back soon.</p></div>`
-    : '';
-  if (!state.rounds.length) {
-    el.innerHTML = hiddenCard || '<p class="empty">No rounds yet. Add players and pair the first round.</p>';
-    return;
-  }
-  el.innerHTML = state.rounds.map((round, i) => {
-    const bracket = isBracketRound(round);
-    // Playoff pairings are set by the bracket (winners advance), so they can't
-    // be hand-edited or re-paired like Swiss rounds.
-    const canEdit = !bracket && canManage();
-    const isLatest = i === state.rounds.length - 1;
-    const finished  = roundFinished(round);
-    const collapsed = isRoundCollapsed(i, round);
-    const label = roundLabel(i);
-    // Keep original indices (matches are reported by index), but in the current
-    // in-progress round float the signed-in player's own match to the top.
-    const ordered = round.map((m, mi) => ({ m, mi }));
-    if (isLatest && !finished)
-      ordered.sort((a, b) => (isMyMatch(b.m) ? 1 : 0) - (isMyMatch(a.m) ? 1 : 0));
-    const matchesHtml = ordered.map(({ m, mi }) => renderMatch(m, i, mi)).join('');
-    return `<div class="round-card ${collapsed ? 'collapsed' : ''}">
-      <div class="round-header" onclick="toggleRound(${i})" role="button" tabindex="0"
-           aria-expanded="${!collapsed}">
-        <strong>${label}${finished ? ' <span class="round-done">✓ done</span>' : ''}</strong>
-        <span class="round-caret" aria-hidden="true">▾</span>
-      </div>
-      ${collapsed ? '' : `${roundActionsBox(round, i, {bracket, canEdit, isLatest, finished})}
-      <table class="pairings"><tbody>
-        ${matchesHtml}
-      </tbody></table>`}
-    </div>`;
-  }).join('') + hiddenCard;
-  // Signature moment: a freshly posted round that includes your own match, found
-  // for the first time this visit — never on the initial page load.
-  if (state.rounds.length > lastCelebratedRound) {
-    lastCelebratedRound = state.rounds.length;
-    const latest = state.rounds[state.rounds.length - 1];
-    if (latest.some(isMyMatch)) {
-      const row = el.querySelector('tr.my-match');
-      if (row) burstConfetti(row);
-    }
-  }
-}
-
-// The per-round action box below the "Round X" heading. Manager-only. Release
-// pairings and the timer live on the live board (racts row) and the clock.
-function roundActionsBox(round, i, {bracket, canEdit, isLatest}) {
-  if (!canManage()) return '';
-  const btns = [];
-  if (canEdit)
-    btns.push(`<button class="btn btn-sm" onclick="openEditModal(${i})">Edit pairings</button>`);
-  if (!bracket && isLatest)
-    btns.push(`<button class="btn btn-sm" onclick="repairRound(${i + 1})">Re-pair</button>`);
-  btns.push(`<a class="btn btn-sm" href="/events/${EVENT_ID}/rounds/${i + 1}/pairings/print" target="_blank" rel="noopener">Print</a>`);
-  return `<div class="round-actions-box">${btns.join('')}</div>`;
+  // Before round 1: organisers get the "Pair round 1" button here; players see
+  // a note only while round 1's pairings are held back. After that the rail and
+  // live board cover every round.
+  document.getElementById('rounds').classList.toggle('hidden',
+    !!state.rounds.length || !(canManage() || state.pairings_hidden));
+  document.getElementById('rounds-container').innerHTML = state.pairings_hidden
+    ? '<p class="empty">Pairings haven\'t been posted yet — check back soon.</p>'
+    : '<p class="empty">No rounds yet. Add players and pair the first round.</p>';
 }
 
 // Results that mean a match is done with no winner (ordinary + intentional draw).
@@ -1346,19 +1289,6 @@ function isDrawResult(r) { return r === 'draw' || r === '0-0-3'; }
 // A round is finished once every match has a result (byes count as done).
 function roundFinished(round) {
   return round.every(m => m.is_bye || m.winner_id || isDrawResult(m.result));
-}
-
-// Finished rounds collapse by default, except the latest (keep current visible).
-// An explicit user toggle takes precedence.
-function isRoundCollapsed(i, round) {
-  if (i in roundCollapsed) return roundCollapsed[i];
-  const isLatest = i === state.rounds.length - 1;
-  return roundFinished(round) && !isLatest;
-}
-
-function toggleRound(i) {
-  roundCollapsed[i] = !isRoundCollapsed(i, state.rounds[i]);
-  renderRounds();
 }
 
 // Collapse/expand the Players and Standings sections (header click toggles).
@@ -1375,73 +1305,6 @@ function toggleSection(name) {
 function isMyMatch(m) {
   return !!(myPlayer && !myPlayer.dropped && !m.is_bye &&
             (myPlayer.id === m.player1_id || myPlayer.id === m.player2_id));
-}
-
-function renderMatch(m, roundIdx, matchIdx) {
-  const p1 = seededName(m.player1_id);
-  const p2 = m.is_bye ? '— Bye —' : seededName(m.player2_id);
-  const mine = isMyMatch(m);
-  const canReport = !m.is_bye && (
-    canManage() ||
-    (myPlayer && !myPlayer.dropped &&
-     (myPlayer.id === m.player1_id || myPlayer.id === m.player2_id))
-  );
-
-  let resultCell;
-  if (m.is_bye) {
-    resultCell = '<span class="result-bye">Bye</span>';
-  } else if (m.result === 'draw' || m.result === '0-0-3') {
-    const editBtn = canManage()
-      ? `<div class="result-actions">
-           <button class="btn btn-sm" onclick="openResultModal(${roundIdx},${matchIdx},true)">Edit</button>
-           <button class="btn btn-sm" onclick="deleteResult(${roundIdx},${matchIdx})">Delete</button>
-         </div>`
-      : '';
-    const drawLabel = m.result === '0-0-3' ? 'Intentional draw 0–0–3' : 'Draw 1–1';
-    resultCell = `<span class="result-draw">${drawLabel}</span>${editBtn}`;
-  } else if (m.winner_id) {
-    const parts = m.result.split('-').map(Number);
-    // Show the winner's game count first (e.g. "Hunter 2–1"), regardless of
-    // which player the stored 'p1-p2' score is from the perspective of.
-    const hi = Math.max(parts[0], parts[1]);
-    const lo = Math.min(parts[0], parts[1]);
-    const scoreStr = parts[2] != null ? `${hi}–${lo}–${parts[2]}` : `${hi}–${lo}`;
-    const editBtn = canManage()
-      ? `<div class="result-actions">
-           <button class="btn btn-sm" onclick="openResultModal(${roundIdx},${matchIdx},true)">Edit</button>
-           <button class="btn btn-sm" onclick="deleteResult(${roundIdx},${matchIdx})">Delete</button>
-         </div>`
-      : '';
-    resultCell = `<span class="result-win">${escapeHtml(seededName(m.winner_id))} ${scoreStr}</span>${editBtn}`;
-  } else if (canReport) {
-    // Highlight the button on the player's own match so it's the obvious next step.
-    resultCell = `<button class="btn btn-sm" onclick="openResultModal(${roundIdx},${matchIdx})">Enter result</button>`;
-  } else {
-    resultCell = '<span class="result-pending">Pending</span>';
-  }
-
-  // Table assignment (when enabled): a badge for the organiser and players alike.
-  // Byes are never seated; an unassigned match shows "Table TBD".
-  let tableTd = '';
-  if (state.tables_enabled) {
-    let cell = '';
-    if (!m.is_bye) {
-      const lbl = m.table ? (state.table_labels || {})[String(m.table)] : '';
-      const text = m.table ? `Table ${m.table}${lbl ? ' · ' + escapeHtml(lbl) : ''}` : 'Table TBD';
-      cell = canManage()
-        ? `<button class="btn-link table-edit-btn${m.table ? '' : ' table-tbd'}" title="Set this match's table" onclick="editMatchTable(${roundIdx},${matchIdx})">${text}</button>`
-        : (m.table ? `<span class="table-badge">${text}</span>` : '<span class="table-tbd">Table TBD</span>');
-    }
-    tableTd = `<td class="table-cell">${cell}</td>`;
-  }
-
-  return `<tr class="${mine ? 'my-match' : ''}">
-    ${tableTd}
-    <td class="p1">${playerNameHtml(m.player1_id, p1)}</td>
-    <td class="vs">vs</td>
-    <td class="p2">${m.is_bye ? escapeHtml(p2) : playerNameHtml(m.player2_id, p2)}</td>
-    <td class="result">${resultCell}</td>
-  </tr>`;
 }
 
 function playerName(id) {
@@ -1821,20 +1684,23 @@ async function repairRound(roundNum) {
 
 function renderStandings() {
   const ladder = document.getElementById('standings-ladder');
+  const past = viewedRound() < state.rounds.length - 1;
   const swissDone = state.rounds.filter(r => !isBracketRound(r) && roundFinished(r)).length;
-  document.getElementById('standings-after').textContent = swissDone ? `after R${swissDone}` : '';
+  document.getElementById('standings-after').textContent =
+    past ? `after ${roundLabel(viewedRound())}` : swissDone ? `after R${swissDone}` : '';
+  const standings = past ? state.round_standings[viewedRound()] : state.standings;
   if (state.standings_hidden) {
     ladder.innerHTML = `<li class="rung empty">Standings haven't been posted yet — check back soon.</li>`;
     return;
   }
   const cut = state.structure === 'swiss_top_cut' ? (state.cut_size || state.planned_cut_size || 0) : 0;
   const pct = v => v == null ? '—' : (v * 100).toFixed(1);
-  ladder.innerHTML = (state.standings || []).map((s, i) => `
+  ladder.innerHTML = (standings || []).map((s, i) => `
     <li class="rung${i < cut ? ' top' : ''}${s.dropped ? ' out' : ''}">
       <span class="pos">${i + 1}</span>
       <span class="nm"><span>${playerNameHtml(s.id, s.name)}<small>OMW ${pct(s.omw)} · GW ${pct(s.gw)}</small></span>${s.dropped ? '<span class="pill dropped">Dropped</span>' : ''}</span>
       <span class="pts"><b>${s.points}</b><small>${s.wins ?? 0}-${s.losses ?? 0}-${s.draws ?? 0}</small></span>
-    </li>${i === cut - 1 && state.standings.length > cut ? `<li class="cutline">Top ${cut} cut</li>` : ''}`).join('');
+    </li>${i === cut - 1 && standings.length > cut ? `<li class="cutline">Top ${cut} cut</li>` : ''}`).join('');
 }
 
 // ── Live board ─────────────────────────────────────────────────────────────────
@@ -1899,7 +1765,20 @@ document.getElementById('tabs').addEventListener('click', e => {
   e.currentTarget.querySelectorAll('a').forEach(t => t.classList.toggle('on', t === a));
 });
 
+// The round the live board and standings show: a past round picked on the rail,
+// else the latest.
+function viewedRound() {
+  if (viewRound != null && viewRound >= state.rounds.length - 1) viewRound = null;
+  return viewRound ?? state.rounds.length - 1;
+}
+
+function showRound(i) {
+  viewRound = i;
+  for (const fn of [renderRail, renderBoard, renderStandings]) fn();
+}
+
 // Round rail: one stop per Swiss round (played or planned) plus the playoff.
+// Played rounds are links that switch the board; planned ones are inert.
 function renderRail() {
   const rail = document.getElementById('rail');
   rail.classList.toggle('hidden', !state.rounds.length);
@@ -1919,8 +1798,8 @@ function renderRail() {
   state.rounds.forEach((r, i) => {
     const done = roundFinished(r);
     const reported = reportedCount(r);
-    stops.push(done ? { cls: 'done', label: roundLabel(i), b: 'Done' }
-                    : { cls: 'now', label: roundLabel(i), b: `Live · ${reported}/${r.length}` });
+    stops.push(done ? { cls: 'done', label: roundLabel(i), b: 'Done', i }
+                    : { cls: 'now', label: roundLabel(i), b: `Live · ${reported}/${r.length}`, i });
   });
   for (let n = swiss + 1; n <= planned; n++)
     stops.push({ cls: 'later', label: `Round ${n}`, b: n === swiss + 1 ? 'Next' : `After R${n - 1}` });
@@ -1928,8 +1807,13 @@ function renderRail() {
   if (cut && !state.rounds.some(isBracketRound))
     stops.push({ cls: 'later', label: `Top ${cut}`, b: `After R${planned}` });
   rail.style.gridTemplateColumns = `repeat(${stops.length}, 1fr)`;
-  rail.innerHTML = stops.map(s =>
-    `<a class="stop ${s.cls}" href="#rounds"><span class="label">${escapeHtml(s.label)}</span><b>${s.b}</b></a>`).join('');
+  const sel = viewedRound();
+  rail.innerHTML = stops.map(s => {
+    const inner = `<span class="label">${escapeHtml(s.label)}</span><b>${s.b}</b>`;
+    return s.i == null ? `<div class="stop ${s.cls}">${inner}</div>`
+      : `<a class="stop ${s.cls}${s.i === sel ? ' sel' : ''}" href="#live" onclick="showRound(${s.i})"`
+        + `${s.i === sel ? ' aria-current="true"' : ''}>${inner}</a>`;
+  }).join('');
 }
 
 // Live board: the latest round as display-only tiles, beside the standings.
@@ -1950,24 +1834,31 @@ function renderBoard() {
   const pairCtl = document.querySelector('.round-actions-head');
   const racts = document.getElementById('racts');
   racts.classList.toggle('hidden', !mgr);
-  if (!state.rounds.length) { document.querySelector('#rounds .section-head').appendChild(pairCtl); return; }
-  const i = state.rounds.length - 1, round = state.rounds[i];
+  const roundsHead = document.querySelector('#rounds .section-head');
+  if (!state.rounds.length) { roundsHead.appendChild(pairCtl); return; }
+  const i = viewedRound(), round = state.rounds[i];
+  const latest = i === state.rounds.length - 1;
   if (mgr) {
+    // Release / Re-pair / pair-next act on the latest round only.
     racts.innerHTML =
-      (pairingsHeld() ? `<button class="btn btn-hero" onclick="releaseDelivery('pairings')">Release pairings</button>` : '') +
+      (latest && pairingsHeld() ? `<button class="btn btn-hero" onclick="releaseDelivery('pairings')">Release pairings</button>` : '') +
       (isBracketRound(round) ? '' :
         `<button class="link" onclick="openEditModal(${i})">Edit pairings</button>` +
-        `<button class="link" onclick="repairRound(${i + 1})">Re-pair</button>`) +
+        (latest ? `<button class="link" onclick="repairRound(${i + 1})">Re-pair</button>` : '')) +
       `<a class="link" href="/events/${EVENT_ID}/rounds/${i + 1}/pairings/print" target="_blank" rel="noopener">Print &rarr;</a>`;
-    racts.appendChild(pairCtl);
+    (latest ? racts : roundsHead).appendChild(pairCtl);
   }
   const reported = reportedCount(round);
+  const held = latest && state.pairings_hidden ? ' · next round not posted yet' : '';
   document.getElementById('board-title').innerHTML =
-    `${escapeHtml(roundLabel(i))}<small>${reported} of ${round.length} reported</small>`;
+    `${escapeHtml(roundLabel(i))}<small>${reported} of ${round.length} reported${held}</small>`;
   document.getElementById('tiles').innerHTML = round.map((m, mi) => {
     const mine = isMyMatch(m);
     const done = m.winner_id || isDrawResult(m.result);
-    const btn = mgr && !m.is_bye;   // managers tap a tile to enter / edit; byes stay inert
+    // Managers tap a tile to enter / edit; byes stay inert. A player reports the
+    // latest round from the Your-match card, so only an older open match of
+    // theirs (e.g. a league round) is a tile button.
+    const btn = !m.is_bye && (mgr || (mine && !done && !latest));
     const status = isDrawResult(m.result) ? 'Draw' : 'Reported';
     const foot = m.is_bye ? '<span>Free win</span>'
       : btn ? (done ? `<span>${status} · Edit →</span>` : '<span class="go">Enter result →</span>')
@@ -1982,6 +1873,13 @@ function renderBoard() {
       <div class="tile-foot${done || m.is_bye ? ' ok' : ''}">${foot}${mine ? '<span>You</span>' : ''}</div>
     </${tag}>`;
   }).join('');
+  // Signature moment: a freshly posted round that includes your own match, found
+  // for the first time this visit — never on the initial page load.
+  if (state.rounds.length > lastCelebratedRound) {
+    lastCelebratedRound = state.rounds.length;
+    const tile = latest && document.querySelector('#tiles .tile.mine');
+    if (tile) burstConfetti(tile);
+  }
 }
 
 // ── Confirmation modal ─────────────────────────────────────────────────────────
