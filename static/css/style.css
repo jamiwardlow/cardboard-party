@@ -281,7 +281,7 @@ ul.about-text { padding-left: 1.25rem; }
 
 h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
      margin: 1.5rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.08em;
-     color: var(--accent); }
+     color: var(--text); }
 
 /* A section heading with inline actions on the right (the Rounds heading carries
    the Pair-round / Cut / Release-pairings controls). */
@@ -398,7 +398,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .mode-card:hover   { background: #2d2548; box-shadow: var(--keyline-sm-hover); }
 .mode-card:active  { box-shadow: var(--keyline-sm-active); }
 .mode-card strong  { font-family: var(--font-label); font-size: 0.85rem; font-weight: 400;
-                     text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+                     text-transform: uppercase; letter-spacing: 0.04em; color: var(--text); }
 #create-title      { font-weight: 500; }
 .mode-card span    { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
 .field-help { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; margin-top: 0.2rem; }

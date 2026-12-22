@@ -107,9 +107,9 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--bg3` | #221E29 | Raised / hover surface, table headers |
 | `--ink` | #000000 | 2px outline on every structural element |
 | `--border` | #2C2734 | 1px hairline inside lists and tables |
-| `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock) |
+| `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock); also section labels and card titles |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
-| `--accent` (lime) | #9EEB4E | Primary ink: links, the default button fill, focus, open/success, section labels |
+| `--accent` (lime) | #9EEB4E | Primary ink: links, the default button fill, focus, open/success (a highlight, not a heading colour) |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
 | `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on lime. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
@@ -347,7 +347,7 @@ export const keyline = {
 export const type = {
   title: { fontFamily: fonts.display, fontSize: 32, color: colors.text },
   section: { fontFamily: fonts.label, fontSize: 13, letterSpacing: 1.2,
-             textTransform: 'uppercase' as const, color: colors.lime },
+             textTransform: 'uppercase' as const, color: colors.text },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.text },
 };
 ```
