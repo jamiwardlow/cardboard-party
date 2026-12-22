@@ -49,3 +49,19 @@ def test_is_event_staff_false_for_logged_out_viewer():
     with patch('event_view.get_user_profile', return_value={}):
         view = build_event_view(event, current_user=None)
     assert view['is_event_staff'] is False
+
+
+def test_standings_carry_match_record_with_bye_as_win():
+    """The live board's ladder shows W-L-D under points; a bye counts as a win."""
+    event = minimal_event(players=[
+        {'id': 'a', 'name': 'A'}, {'id': 'b', 'name': 'B'}, {'id': 'c', 'name': 'C'}],
+        rounds=[[
+            {'player1_id': 'a', 'player2_id': 'b', 'winner_id': 'a', 'result': '2-1-0'},
+            {'player1_id': 'c', 'player2_id': '__bye__', 'winner_id': 'c', 'result': '2-0-0', 'is_bye': True},
+        ], [
+            {'player1_id': 'a', 'player2_id': 'c', 'winner_id': None, 'result': 'draw'},
+        ]])
+    with patch('event_view.get_user_profile', return_value={}):
+        view = build_event_view(event, current_user=None)
+    rec = {s['id']: (s['wins'], s['losses'], s['draws']) for s in view['standings']}
+    assert rec == {'a': (1, 0, 1), 'b': (0, 1, 0), 'c': (1, 0, 1)}

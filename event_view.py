@@ -3,7 +3,7 @@ Event view layer — builds the enriched event dict served by the API.
 Flask-free: accepts plain dicts, returns the enriched dict.
 """
 from db import get_user_profile, is_admin
-from swiss import compute_standings, default_num_rounds, id_safe_players
+from swiss import compute_standings, default_num_rounds, id_safe_players, player_match_record
 from event_state import is_full, pairings_held_back
 
 
@@ -74,6 +74,8 @@ def build_event_view(event: dict, current_user: dict | None = None) -> dict:
     always pass the ephemeral result of get_event())."""
     e = event
     e['standings'] = compute_standings(e['players'], e['rounds'])
+    for s in e['standings']:
+        s['wins'], s['losses'], s['draws'] = player_match_record(s['id'], e['rounds'], count_byes=True)
     _num_rounds = e.get('num_rounds') or default_num_rounds(len(e['players']))
     e['id_safe_ids'] = list(id_safe_players(e['players'], e['rounds'],
                                             _num_rounds, e.get('planned_cut_size') or 0))
