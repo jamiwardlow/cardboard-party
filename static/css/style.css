@@ -18,25 +18,25 @@
 
   /* Three inks. Every one is light enough that dark ground text (--on-fill)
      clears AA on it, so fills always carry dark text, never white.
-     lime   = primary / interactive / success
+     mint   = primary / interactive / success
      yellow = attention (waitlist, in progress)
      violet = keyline ring ink and "done" fills */
-  --accent:       #9EEB4E;
-  --accent-h:     #9EEB4E;
+  --accent:       #95E6BB;
+  --accent-h:     #95E6BB;
   --accent-hover: #F4F9E4;
   --yellow:   #F2E52E;
   --yellow-h: #F2E52E;
   --violet:   #9C57E7;
-  --green:    #9EEB4E;  /* success reads as the primary lime ink */
-  --green-h:  #9EEB4E;
+  --green:    #95E6BB;  /* success reads as the primary mint ink */
+  --green-h:  #95E6BB;
 
   --on-fill:  #0D0B10;  /* text/icon color on top of any ink fill */
 
-  --accent-soft: rgba(158, 235, 78, 0.10);
+  --accent-soft: rgba(149, 230, 187, 0.10);
   --violet-soft: rgba(156, 87, 231, 0.16);
   --violet-text: #D2B0FF;  /* violet ink as text on a dark ground */
   --yellow-soft: rgba(242, 229, 46, 0.12);
-  --green-soft:  rgba(158, 235, 78, 0.10);
+  --green-soft:  rgba(149, 230, 187, 0.10);
 
   --danger:    #FF8A5C;
   --danger-h:  #E0542A;
@@ -52,7 +52,7 @@
 
   /* Keyline: the logo heart's rings (fill → black → violet → black). Inside
      each panel's 2px ink border sit two flat inset rings, violet then black.
-     Hover recolours the violet ring (lime; yellow on lime fills); press
+     Hover recolours the violet ring (mint; yellow on mint fills); press
      thickens it. Nothing moves. The ring is a dusty, desaturated violet:
      full-strength --violet read as neon at panel edges. */
   --keyline-ring:      #8A72AD;
@@ -262,7 +262,7 @@ ul.about-text { padding-left: 1.25rem; }
                 display: flex; flex-wrap: wrap; column-gap: 0.5rem; row-gap: 0.4rem;
                 align-items: baseline; }
 .event-when .event-datetime { white-space: nowrap; }
-.event-when .loc-link { color: var(--accent); text-decoration-color: rgba(158,235,78,0.5); }
+.event-when .loc-link { color: var(--accent); text-decoration-color: rgba(149,230,187,0.5); }
 .event-description { color: var(--text); font-size: 0.92rem; line-height: 1.6;
                      white-space: pre-wrap; max-width: 640px; margin-top: 0.6rem;
                      background: var(--bg2); border: 2px solid var(--ink);
@@ -326,7 +326,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* Anything with a frame is clickable; anything without one is information.
    Three tiers: .btn-hero (yellow, one per view), .btn (dusty violet, every
    other action) and .btn-link (underlined text, no frame). A framed button is a
-   solid --fill inside a 2px black border; hover swaps --fill to lime, press
+   solid --fill inside a 2px black border; hover swaps --fill to mint, press
    thickens the border inward. The button never moves. */
 .btn          { --fill: var(--keyline-ring);
                 display: inline-flex; align-items: center; justify-content: center;
@@ -358,7 +358,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
               grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
               gap: 1.1rem; }
 /* A card reads as a flyer pinned to the wall: flat panel, hard outline, a
-   violet keyline inside it. Hover turns the ring lime and lightens the fill;
+   violet keyline inside it. Hover turns the ring mint and lightens the fill;
    nothing lifts, and no gradient accent strip does the work instead. */
 .card       { background: var(--bg2); border: 2px solid var(--ink);
               border-radius: var(--radius); padding: 1.1rem 1.25rem; overflow: hidden;
@@ -367,7 +367,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
               transition: box-shadow 0.12s, background 0.12s; display: block; }
 .card:hover { box-shadow: var(--keyline-md-hover); background: var(--bg3); }
 .card:active { box-shadow: var(--keyline-md-active); }
-/* Frames hold, ink acts: a framed surface that is itself a link carries a lime
+/* Frames hold, ink acts: a framed surface that is itself a link carries a mint
    arrow, so it reads as tappable on touch where there is no hover. */
 .card::after, .mode-card::after { content: "\2192"; position: absolute; right: 0.9rem; bottom: 0.6rem;
               color: var(--accent); font-weight: 700; font-size: 1.1rem; line-height: 1; }
@@ -891,7 +891,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .bot-door p { margin: 0; color: var(--muted); flex: 1; }
 .bot-door .btn { align-self: flex-start; }
 .bot-community { display: flex; align-items: center; gap: 0.8rem; }
-.btn-discord { --fill: #5865f2; color: #fff; }  /* brand colour; still turns lime on hover */
+.btn-discord { --fill: #5865f2; color: #fff; }  /* brand colour; still turns mint on hover */
 .bot-flow > div { border-left: 3px solid var(--yellow); padding: 0.2rem 0 0.2rem 0.9rem; }
 .bot-flow b { display: block; }
 .bot-flow span, .bot-cmds span { color: var(--muted); font-size: 0.95rem; }
@@ -1112,7 +1112,7 @@ h2, .mode-card strong, .event-comms summary, .round-header strong, .standings th
 
 /* Printed sparkle field behind everything: sparse mixed stars and hearts, each tilted like scattered confetti, in the three
    inks, low enough in contrast that panels (solid --bg2) cover it. */
-body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.45'%3E%3Cpath fill='%239EEB4E' transform='translate(30 30) rotate(-14) scale(1)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%239C57E7' transform='translate(203 49) rotate(18) scale(1)' d='M0-9L3-3H9L4 1L6 8L0 4L-6 8L-4 1L-9-3H-3Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(120 150) rotate(22) scale(0.8)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(232 203) rotate(-20) scale(1)' d='M0-4L4 0L0 4L-4 0Z'/%3E%3Cpath fill='%239C57E7' transform='translate(60 217) rotate(12) scale(0.6)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(170 100) rotate(28) scale(0.8)' d='M0-4L4 0L0 4L-4 0Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(90 60) rotate(-18) scale(1)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%239C57E7' transform='translate(225 125) rotate(16) scale(1.1)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%239EEB4E' transform='translate(35 125) rotate(-24) scale(0.9)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(150 225) rotate(20) scale(0.8)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(185 170) rotate(-12) scale(0.7)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3C/g%3E%3C/svg%3E"); }
+body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.45'%3E%3Cpath fill='%2395E6BB' transform='translate(30 30) rotate(-14) scale(1)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%239C57E7' transform='translate(203 49) rotate(18) scale(1)' d='M0-9L3-3H9L4 1L6 8L0 4L-6 8L-4 1L-9-3H-3Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(120 150) rotate(22) scale(0.8)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(232 203) rotate(-20) scale(1)' d='M0-4L4 0L0 4L-4 0Z'/%3E%3Cpath fill='%239C57E7' transform='translate(60 217) rotate(12) scale(0.6)' d='M0-12Q0 0 12 0Q0 0 0 12Q0 0-12 0Q0 0 0-12Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(170 100) rotate(28) scale(0.8)' d='M0-4L4 0L0 4L-4 0Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(90 60) rotate(-18) scale(1)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%239C57E7' transform='translate(225 125) rotate(16) scale(1.1)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%2395E6BB' transform='translate(35 125) rotate(-24) scale(0.9)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23F4F9E4' transform='translate(150 225) rotate(20) scale(0.8)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3Cpath fill='%23F2E52E' transform='translate(185 170) rotate(-12) scale(0.7)' d='M0 4C-8-2-5-8 0-4C5-8 8-2 0 4Z'/%3E%3C/g%3E%3C/svg%3E"); }
 
 /* Landing hero: the pitch for signed-out visitors. */
 .hero { margin-bottom: 2rem; background: var(--bg2);
@@ -1125,7 +1125,7 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 /* The notched fill lives on ::before so the clip-path never clips the text. */
 .hero .ribbon::before { content: ""; position: absolute; inset: 0; z-index: -1;
                         background: var(--text); clip-path: var(--ribbon); }
-/* Cream fill: violet on lime fails AA. "everyone" in violet is 4.0:1 on cream,
+/* Cream fill: violet on mint fails AA. "everyone" in violet is 4.0:1 on cream,
    allowed only as large text (DESIGN.md). */
 .hero .ribbon em { font-style: normal; color: var(--violet); }
 .hero p { color: var(--muted); max-width: 34rem; margin-bottom: 1.1rem; }
