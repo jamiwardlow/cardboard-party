@@ -9,7 +9,7 @@ colors:
   border: "#2C2734"
   text: "#F4F9E4"
   muted: "#B8B2C6"
-  jade: "#64D6AF"
+  matcha: "#A1CA76"
   yellow: "#F2E52E"
   violet: "#9C57E7"
   keyline-ring: "#8A72AD"
@@ -43,7 +43,7 @@ components:
     rounded: "{rounded.structural}"
     padding: "0.4rem 0.85rem"
   button-default:
-    backgroundColor: "{colors.jade}"
+    backgroundColor: "{colors.matcha}"
     textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
     padding: "0.4rem 0.85rem"
@@ -53,8 +53,8 @@ components:
     rounded: "{rounded.structural}"
     padding: "1.1rem 1.25rem"
   chip-status-open:
-    backgroundColor: "rgba(100,214,175,.14)"
-    textColor: "{colors.jade}"
+    backgroundColor: "rgba(161,202,118,.14)"
+    textColor: "{colors.matcha}"
     rounded: "{rounded.pill}"
   chip-status-done:
     backgroundColor: "rgba(156,87,231,.16)"
@@ -74,7 +74,7 @@ components:
 **Creative North Star: "Gig Poster"**
 
 Cardboard Party looks like the screen-printed poster for game night, taped up at the local game store.
-It is a black sheet printed in three flat inks: jade, yellow and violet. Titles are in blackletter. Labels
+It is a black sheet printed in three flat inks: matcha, yellow and violet. Titles are in blackletter. Labels
 are in wide, heavy caps. Every panel has a hard 2px black outline with a thin violet ring printed just
 inside it, then a black band: the same fill → black → violet → black rings as the emblem's heart.
 Nothing floats or lifts; the sheet is flat. There are no gradients, no blur and no rounded panels.
@@ -92,7 +92,7 @@ lettering appear here.
 - A flat black sheet, three inks, zero gradients, zero blur.
 - Blackletter for titles, expanded caps for labels, a plain sans for everything a person typed.
 - Surfaces are flat: a violet keyline ring inside the black outline, never a shadow or a lift.
-- Square structure; pills (999px) for read-only labels only. Frames hold, ink acts: a frame is structure; a solid fill, an underline or a jade glyph marks what you can press.
+- Square structure; pills (999px) for read-only labels only. Frames hold, ink acts: a frame is structure; a solid fill, an underline or a matcha glyph marks what you can press.
 - Sparkles as the ambient texture, showing only between panels. Confetti is still earned.
 
 ## Colors
@@ -109,17 +109,18 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--border` | #2C2734 | 1px hairline inside lists and tables |
 | `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock); also section labels and card titles |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
-| `--accent` (jade) | #64D6AF | Primary ink: links, the default button fill, focus, open/success. A highlight only: never headings, meta (game name, notes), tags, table numbers or avatar initials, which take `--text` or `--muted` |
+| `--accent` (matcha) | #A1CA76 | Primary ink: links, the default button fill, focus, open/success. A highlight only: never headings, meta (game name, notes), tags, table numbers or avatar initials, which take `--text` or `--muted` |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
-| `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on jade. |
+| `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on matcha. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
 | `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
 
-The old `--pink*` tokens are renamed `--yellow*`. `--green*` aliases jade, so success and primary share
+The old `--pink*` tokens are renamed `--yellow*`. `--green*` aliases matcha, so success and primary share
 one ink.
-Jade replaced Grass lime (#9EEB4E): the lime was as saturated as yellow and fought the hero ink. Jade is
-less chroma and sits toward blue, so it complements yellow. Mint (#95E6BB) came first but read too soft; Jade keeps the hue with more depth.
+Matcha replaced Grass lime (#9EEB4E): the lime was as saturated as yellow and fought the hero ink.
+Matcha keeps a yellow-green hue at far lower chroma, so it sits beside yellow without competing.
+Mint (#95E6BB) read too soft and Jade (#64D6AF) too cool before it.
 
 ### Contrast (WCAG 2.x, computed)
 
@@ -127,14 +128,14 @@ less chroma and sits toward blue, so it complements yellow. Mint (#95E6BB) came 
 |---|---|---|
 | text on bg / bg2 | 18.2 / 16.9 | AAA |
 | muted on bg / bg2 / bg3 | 9.5 / 8.9 / 8.0 | AAA |
-| jade on bg / bg2 | 11.0 / 10.2 | AAA |
+| matcha on bg / bg2 | 10.5 / 9.7 | AAA |
 | yellow on bg / bg2 | 14.9 / 13.9 | AAA |
 | danger on bg / bg2 | 8.4 / 7.8 | AAA |
-| on-fill on jade / yellow | 11.0 / 14.9 | AAA |
+| on-fill on matcha / yellow | 10.5 / 14.9 | AAA |
 | on-fill on violet / dusty violet | 4.6 / 4.7 | AA |
 | on-fill on danger | 8.4 | AAA |
 | violet on bg / bg2 | 4.6 / 4.3 | AA on bg only; **so violet is never used as body text** |
-| violet on jade | 2.4 | **Fails** AA, even large text; never violet text on jade |
+| violet on matcha | 2.3 | **Fails** AA, even large text; never violet text on matcha |
 | on-fill on cream | 18.2 | AAA (hero ribbon) |
 | violet on cream | 4.0 | AA **large text only** (≥24px, or ≥18.66px bold); see the exception below |
 | ~~white on violet~~ | 4.3 | **Fails AA** for normal text. The original direction-B note was wrong; use `--on-fill` |
@@ -202,7 +203,7 @@ everyone"), the blackletter title, a one-line pitch that names `/cparty`, a prim
 button, and a secondary "Run it on Discord" button to `/discord-bot`. No artwork.
 
 **The Ribbon Rule.** Every ribbon/banner cut with `--ribbon` (the hero kicker, the champion banner) is
-filled with cream (`--text`), never jade: violet on the jade fails AA. Text on it is dark
+filled with cream (`--text`), never matcha: violet on the matcha fails AA. Text on it is dark
 `--on-fill` and always Grenze Gotisch (never caps). Violet may highlight a word on a ribbon (the hero's
 "everyone"), under the large-text exception below. No sparkles, no underline.
 
@@ -218,12 +219,12 @@ fill → black → violet → black. Nothing moves on hover or press.
 
 States:
 - **Rest:** the violet ring.
-- **Hover** (clickable surfaces only): the ring turns jade (`--keyline-*-hover`) and the fill goes to
-  `--bg3`. Buttons are the exception: they carry no violet ring (see Buttons) and fill jade on hover.
+- **Hover** (clickable surfaces only): the ring turns matcha (`--keyline-*-hover`) and the fill goes to
+  `--bg3`. Buttons are the exception: they carry no violet ring (see Buttons) and fill matcha on hover.
   A surface you can't click has no hover state.
 - **Press:** the band thickens in place (`--keyline-sm-active` 5px / 6.5px, `--keyline-md-active`
   6px / 8px). No translate.
-- **Disabled:** the rest ring at reduced opacity. **Focus:** the 2px jade `:focus-visible` outline.
+- **Disabled:** the rest ring at reduced opacity. **Focus:** the 2px matcha `:focus-visible` outline.
 
 **The Keyline Rule.** Violet is the ring ink; black is the outline. Every structural edge is a black
 border with a violet keyline inside it, never an offset shadow, a drop shadow or a lift. Buttons are
@@ -234,7 +235,7 @@ surface", never "click me": panels, modals, banners and stat cards are framed an
 press carries one of three signs, all visible without hover:
 - **Solid fill** is a button (yellow hero, dusty violet everything else).
 - **Underline** is a link.
-- **A jade glyph** makes a whole surface a target: **→** goes somewhere (event cards, mode cards),
+- **A matcha glyph** makes a whole surface a target: **→** goes somewhere (event cards, mode cards),
   a **caret** opens and closes (section toggles, round headers, disclosures), a **checkbox square**
   toggles (filter chips).
 
@@ -257,27 +258,27 @@ Three tiers, sentence case, Space Grotesk 700, always square.
 - **Hero:** `--yellow` fill, `--on-fill` text. At most one per view (Register, Create, Save).
 - **Button:** dusty violet fill (`--keyline-ring`, #8A72AD), `--on-fill` text, for every other action.
   Quiet on purpose: an event page carries many of them, and bright fills there were tiring.
-- **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, jade on hover), for
+- **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, matcha on hover), for
   navigation-like actions (Cancel, Back, Close, Share) and the organiser's table-number chip on a pairing.
   `.text-link` is the same cream text and underline in the body font, for names inside content (event
   names in profile history, player names on /users).
 - **Frame:** a plain 2px ink border around the `--fill` background; no inner line.
-- **Hover:** jade (`--accent`) fill, black text, on every tier (hero, button, danger, Discord) and on the result buttons in the Enter result modal, which rest dusty violet like `.btn`. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
+- **Hover:** matcha (`--accent`) fill, black text, on every tier (hero, button, danger, Discord) and on the result buttons in the Enter result modal, which rest dusty violet like `.btn`. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
   `--text` outline. No lifts, no offset shadows.
 - **Danger** is not a tier: a `--bg2` button with `--danger` text (dark red is unreadable on violet).
 - **Discord** keeps its brand fill.
 
 ### Chips
-- **Status** (`.reg-*`): soft tinted pills, no border, ~14% tint with coloured text: open = jade,
-  in progress / waitlist = yellow, done = violet (#D2B0FF text), closed = muted on `--bg3`.
+- **Status** (`.reg-*`): soft tinted pills, no border, ~14% tint with coloured text: open / waitlist = yellow,
+  in progress = matcha, done = violet (#D2B0FF text), closed = muted on `--bg3`.
 - **Tags and badges:** muted text on `--bg3`, pill, no border.
 - **Filter chips** (`.chip-options .chip`): the only framed chips. 2px ring border and a checkbox
-  square, jade when checked.
+  square, matcha when checked.
 
 ### Cards, inputs, navigation
-These keep their structure. Cards get a `--bg2` fill with the md keyline (jade ring and `--bg3` fill
+These keep their structure. Cards get a `--bg2` fill with the md keyline (matcha ring and `--bg3` fill
 on hover, thicker band on press, no lift), inputs a
-`--bg` fill with a jade focus, and a `--bg2` sticky header. The logo is the emblem icon followed by the
+`--bg` fill with a matcha focus, and a `--bg2` sticky header. The logo is the emblem icon followed by the
 blackletter wordmark.
 
 ### Signature: the emblem
@@ -289,7 +290,7 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
 
 ### Signature: sparkles
 - **Ambient field.** The body background is a 260px SVG tile (opacity 0.45) of mixed four-point
-  sparkles, five-point stars, diamonds and hearts in jade, violet, yellow and white, each tilted like
+  sparkles, five-point stars, diamonds and hearts in matcha, violet, yellow and white, each tilted like
   scattered confetti. It is static: no motion, no twinkle. It shows only between panels: under the
   Solid-Surfaces-Only Rule every piece of text sits on an opaque surface, so a sparkle never sits under
   a word, a name or a number.
@@ -300,7 +301,7 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
 
 ### Discord embed accent
 `discord_api.py` keeps its constant names with new values: `BRAND_PURPLE` 0x9C57E7 (violet), `BRAND_PINK`
-0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0x64D6AF (jade, for open and success).
+0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0xA1CA76 (matcha, for open and success).
 
 ### Transactional email (for when Resend is wired up)
 Email clients drop web fonts and clip-paths, so:
@@ -310,7 +311,7 @@ Email clients drop web fonts and clip-paths, so:
 - Show the emblem as a hosted PNG.
 - Put the title in blackletter as a hosted image, with Georgia as the live-text fallback.
 - Set body text in Arial, `#F4F9E4`.
-- Make the button a jade cell with `#0D0B10` bold sentence-case text.
+- Make the button a matcha cell with `#0D0B10` bold sentence-case text.
 - Leave sparkles out of email.
 
 ## Native mapping (Expo, `mobile/`)
@@ -323,7 +324,7 @@ below, with the first real screen that needs it.
 export const colors = {
   bg: '#0D0B10', bg2: '#17141C', bg3: '#221E29', ink: '#000000', border: '#2C2734',
   text: '#F4F9E4', muted: '#B8B2C6',
-  jade: '#64D6AF', yellow: '#F2E52E', violet: '#9C57E7', keylineRing: '#8A72AD',
+  matcha: '#A1CA76', yellow: '#F2E52E', violet: '#9C57E7', keylineRing: '#8A72AD',
   onFill: '#0D0B10', danger: '#FF8A5C',
 } as const;
 
@@ -339,7 +340,7 @@ export const fonts = {
 export const radius = { structural: 0, pill: 999 } as const;
 
 // The keyline is borders, not shadows (RN shadows blur and are iOS-only).
-// <PosterBox> nests three Views: outer borderWidth 2 ink, then borderWidth `violet` in keylineRing (or jade
+// <PosterBox> nests three Views: outer borderWidth 2 ink, then borderWidth `violet` in keylineRing (or matcha
 // when pressed/hovered), then borderWidth `ink` in ink around the content. Nothing translates.
 export const keyline = {
   sm: { violet: 2, ink: 1.5 },        // 2px violet / 3.5px ink total in CSS
@@ -370,7 +371,7 @@ export const type = {
 
 ### Do
 - Put dark `--on-fill` text on every ink fill.
-- Buttons follow the same three tiers (hero violet, jade button, underlined link); status chips are soft pills; frames are structure, and pressable surfaces carry a fill, an underline or a jade glyph.
+- Buttons follow the same three tiers (hero violet, matcha button, underlined link); status chips are soft pills; frames are structure, and pressable surfaces carry a fill, an underline or a matcha glyph.
 - Keep structure square and flat, with 2px black outlines and a violet keyline inside.
 - Use blackletter and label caps only on app-written strings (and blackletter for all ribbon text).
 - Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).
@@ -379,7 +380,7 @@ export const type = {
 ### Don't
 - Don't put white text on violet (4.3:1), and don't use violet as a text colour. **Exception:** violet
   on cream is allowed for large text only (≥24px, or ≥18.66px bold; 4.0:1 meets AA large), e.g. the hero
-  ribbon's "everyone" (any ribbon may use violet this way). Violet on jade (2.4:1) is never allowed. Never for body text, labels or anything smaller.
+  ribbon's "everyone" (any ribbon may use violet this way). Violet on matcha (2.3:1) is never allowed. Never for body text, labels or anything smaller.
 - Don't use blur, glow, gradients, offset shadows, hover lifts or rounded panels.
 - Don't use trading-card-game visual language: card frames, mana-like pips, Beleren, game-publisher terms.
 - Don't animate the ambient sparkle field.
