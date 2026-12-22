@@ -170,7 +170,7 @@ and standings on a phone mid-event. So 1rem = 18px, not 16. Write fixed physical
 button `min-height`), not rem; changing the root rescales every rem in the sheet.
 
 ### Hierarchy
-- **Display** (Grenze Gotisch): the logo wordmark (1.65rem, lime with a 1.5px black outline, no violet); the hero
+- **Display** (Grenze Gotisch): the logo wordmark (1.65rem, cream (`--text`) with a 1.5px black outline, no violet); the hero
   title; app-authored page `<h1>`s ("Events"); modal titles ("Enter result"); all text on ribbons (the
   hero kicker, and the whole champion line including the player's name); the confetti toast.
   **Never in all caps:** no `text-transform: uppercase` and no capitals-only strings in Grenze Gotisch,
@@ -278,7 +278,7 @@ blackletter wordmark.
 
 ### Signature: the emblem
 A yellow heart shield (2px black stroke inside a violet outline, black-edged) over two
-lime swords (center fuller line) crossed blades-up, hilts-down
+cream swords (center fuller line) crossed blades-up, hilts-down
 behind it, on the black ground. Source: `static/favicon.svg`. The 180px `apple-touch-icon.png` and the
 multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to read at
 16px: no lettering on the shield, and no more than two swords.

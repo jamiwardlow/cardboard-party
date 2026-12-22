@@ -101,7 +101,7 @@ a { color: var(--accent); }
 .site-logo    { font-family: var(--font-display); font-weight: 800;
                 font-size: 1.65rem; display: inline-flex; align-items: center; gap: 0.45rem;
                 text-decoration: none; white-space: nowrap; letter-spacing: 0.01em;
-                color: var(--accent);
+                color: var(--text);
                 text-shadow: 1.5px 0 #000, -1.5px 0 #000, 0 1.5px #000, 0 -1.5px #000,
                              1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000; }
 .nav-links a  { color: var(--muted); text-decoration: none; font-size: 0.9rem;
