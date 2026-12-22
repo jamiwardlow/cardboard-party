@@ -40,7 +40,6 @@
 
   --danger:    #FF8A5C;
   --danger-h:  #E0542A;
-  --danger-ink: #A3261A;  /* danger text on a lime button; --danger is unreadable there */
   --danger-bg: rgba(255, 138, 92, 0.14);
 
   /* Two-tier radius: structural chrome is square (a printed sheet has no
@@ -325,11 +324,11 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 
 /* ── Buttons ──────────────────────────────────────────────────────────────── */
 /* Anything with a frame is clickable; anything without one is information.
-   Three tiers: .btn-hero (violet, one per view), .btn (lime, every other
-   action) and .btn-link (underlined text, no frame). A framed button is a
+   Three tiers: .btn-hero (yellow, one per view), .btn (dusty violet, every
+   other action) and .btn-link (underlined text, no frame). A framed button is a
    solid --fill inside a 2px black border; hover swaps --fill to yellow, press
    thickens the border inward. The button never moves. */
-.btn          { --fill: var(--accent);
+.btn          { --fill: var(--keyline-ring);
                 display: inline-flex; align-items: center; justify-content: center;
                 gap: 0.4rem; padding: 0.4rem 0.85rem; min-height: 44px;
                 font-family: var(--font-label); font-weight: 700; font-size: 0.92rem;
@@ -340,10 +339,10 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .btn:hover         { --fill: var(--yellow); color: var(--on-fill); }
 .btn:active        { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn:focus-visible, .btn-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-.btn-hero          { --fill: var(--violet); }
+.btn-hero          { --fill: var(--yellow); }
 .btn-sm            { padding: 0.35rem 0.75rem; min-height: 44px; font-size: 0.85rem; }
 .btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
-.btn-danger        { color: var(--danger-ink); }
+.btn-danger        { --fill: var(--bg2); color: var(--danger); }
 .btn-link          { background: none; border: 0; padding: 0.5rem 0.2rem; cursor: pointer;
                      font-family: var(--font-label); font-weight: 500; font-size: 0.92rem;
                      color: var(--text); text-decoration: underline; text-decoration-thickness: 2px;

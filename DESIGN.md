@@ -129,8 +129,7 @@ one ink.
 | yellow on bg / bg2 | 14.9 / 13.9 | AAA |
 | danger on bg / bg2 | 8.4 / 7.8 | AAA |
 | on-fill on lime / yellow | 13.5 / 14.9 | AAA |
-| danger-ink on lime | 5.1 | AA |
-| on-fill on violet | 4.6 | AA |
+| on-fill on violet / dusty violet | 4.6 / 4.7 | AA |
 | on-fill on danger | 8.4 | AAA |
 | violet on bg / bg2 | 4.6 / 4.3 | AA on bg only; **so violet is never used as body text** |
 | violet on lime | 2.9 | **Fails** AA, even large text; never violet text on lime |
@@ -231,7 +230,7 @@ the one exception (see Buttons).
 **The Frame Rule: frames hold, ink acts.** A frame (black outline, violet keyline) means "this is a
 surface", never "click me": panels, modals, banners and stat cards are framed and inert. What you can
 press carries one of three signs, all visible without hover:
-- **Solid fill** is a button (violet hero, lime everything else).
+- **Solid fill** is a button (yellow hero, dusty violet everything else).
 - **Underline** is a link.
 - **A lime glyph** makes a whole surface a target: **→** goes somewhere (event cards, mode cards),
   a **caret** opens and closes (section toggles, round headers, disclosures), a **checkbox square**
@@ -253,14 +252,15 @@ border and no glyph.
 
 ### Buttons
 Three tiers, sentence case, Space Grotesk 700, always square.
-- **Hero:** `--violet` fill, `--on-fill` text. At most one per view (Register, Create, Save).
-- **Button:** `--accent` lime fill, `--on-fill` text, for every other action.
+- **Hero:** `--yellow` fill, `--on-fill` text. At most one per view (Register, Create, Save).
+- **Button:** dusty violet fill (`--keyline-ring`, #8A72AD), `--on-fill` text, for every other action.
+  Quiet on purpose: an event page carries many of them, and bright fills there were tiring.
 - **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, lime on hover), for
   navigation-like actions (Cancel, Back, Close, Share).
 - **Frame:** a plain 2px ink border around the `--fill` background; no inner line.
 - **Hover:** `--yellow` fill, black text. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
   `--text` outline. No lifts, no offset shadows.
-- **Danger** is not a tier: a lime button with dark red (`--danger-ink`, #A3261A) text.
+- **Danger** is not a tier: a `--bg2` button with `--danger` text (dark red is unreadable on violet).
 - **Discord** keeps its brand fill.
 
 ### Chips
