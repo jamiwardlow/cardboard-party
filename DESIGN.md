@@ -110,7 +110,7 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock); also section labels and card titles |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
 | `--accent` (matcha) | #A1CA76 | Primary ink: links, the default button fill, focus, open/success. A highlight only: never headings, meta (game name, notes), tags, table numbers or avatar initials, which take `--text` or `--muted` |
-| `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
+| `--yellow` | #F2E52E | Attention ink: emblem heart, the hero button, the event-page round clock, waitlist, in-progress chips. Standings numerals are not yellow: positions are matcha, done states lilac |
 | `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on matcha. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
@@ -156,8 +156,8 @@ marked with violet (the keyline ring), never a darker tone.
 **The Solid-Surfaces-Only Rule.** Text never sits directly on the sparkle field. Every word (headings,
 meta, empty states, the footer) sits on an opaque surface: `--bg`, `--bg2`, `--bg3` or an ink fill.
 Translucent scrims don't count, and the field stays at 0.45 opacity rather than being dimmed to make
-text legible. In practice: the event page has one header panel (title, Share, Add to Calendar, meta,
-facts, and the brand image as a rail on desktop); "Organizer:" and empty states live inside their
+text legible. In practice: the event page has one masthead panel (kicker, title, facts, Share, Add to calendar, the
+yellow round clock beside it while a round is live, and the brand image on desktop); "Organizer:" and empty states live inside their
 section panels; each `.page-header` and the home filter row is a strip panel; text pages wrap their body
 in `.text-panel`; the footer is a solid `--bg2` band. Opaque buttons between panels are fine.
 
@@ -180,7 +180,10 @@ button `min-height`), not rem; changing the root rescales every rem in the sheet
   anywhere in the system. Blackletter caps are unreadable.
 - **Label** (Space Grotesk 700 caps, 0.72–0.9rem): section headings (STANDINGS, ROUNDS, PLAYERS), round
   labels, status chips, table headers, primary-button text, the "vs" separator, score numerals, rank and
-  stat values.
+  stat values. Standings positions are matcha and done states lilac (`--violet-text`); yellow stays
+  for the hero button and the round clock. The clock is a surface, not a button, so it does not count
+  against the one-hero rule. On the event page, section titles (`h2.sec`), the clock's round label and
+  standings positions are Display, per Mockup B.
 - **Body** (Archivo): everything a user typed (event names, player names, descriptions, form fields),
   plus ordinary UI copy (default buttons, meta, banners).
 
@@ -189,14 +192,22 @@ button `min-height`), not rem; changing the root rescales every rem in the sheet
 strings the app writes. Anything a user typed stays in the body face, even right beside chrome: an
 event's own `<h1>` is bold Archivo, not blackletter. Blackletter is especially fragile on long,
 unpredictable strings, so this rule matters more now than it did with pixel fonts. **Exception:
-ribbons.** Every string on a ribbon is Grenze Gotisch, user-typed or not, so the champion ribbon sets
+ribbons and the event masthead.** The event page's masthead `<h1>` is Grenze Gotisch (Mockup B, #34),
+sentence case as typed. Every string on a ribbon is Grenze Gotisch, user-typed or not, so the champion ribbon sets
 the player's name in blackletter alongside "Champion:".
 
 ## Layout
 
 Unchanged: a centred column (`max-width: 1100px`) with `--page-pad` gutters (1.5rem, then 1rem, then
-0.75rem), the event page's masonry `#event-flow`, `card-grid` at `minmax(240px, 1fr)`, and breakpoints at
+0.75rem), `card-grid` at `minmax(240px, 1fr)`, and breakpoints at
 700, 480 and 380px.
+
+**Event page (Mockup B, #34).** Top to bottom: your-match card (players, mid-round), masthead + clock,
+round rail (Done lilac, Live matcha with an underline, Next / After, a cut stop), banners, tabs
+(Live / Standings / Players / Info; hidden when fewer than two apply), then one flow: the live board
+(Table N / Bye tiles, the viewer's tile marked "You", a Standings fold beside it with a "Top N cut"
+line), rounds, players, waitlist, info panels, activity. Not started puts players first; completed puts
+standings first.
 
 **Landing hero** (signed-out `/` only): a panel with the cream ribbon ("Tournament software for
 everyone"), the blackletter title, a one-line pitch that names `/cparty`, a primary "Create an event"

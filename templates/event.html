@@ -24,29 +24,34 @@
 {% endblock %}
 
 {% block content %}
-{# When the event is live (any round paired) the layout flips so the live-running
-   sections (Rounds/Players/Standings) sit right under the header and the
-   descriptive details drop to the bottom — see .event-live in the CSS. #}
-<div class="event-layout{% if event.rounds %} event-live{% endif %}" id="event-layout">
-<div class="event-head text-panel">
-  <div class="event-head-main">
-  <div class="title-row">
+<div class="event-layout" id="event-layout">
+{# "Your match" card: only for a registered player with an unreported match in
+   the latest round (renderYourMatch fills it in). #}
+<div id="yours" class="yours hidden">
+  <div class="vs" id="yours-body"></div>
+  <button class="btn btn-hero" id="yours-report">Report result</button>
+</div>
+
+<section class="mast">
+  <div class="mast-main">
+    <div class="kicker">{{ event.format }} · {{ event.event_type or 'One-day' }}{% if event.structure == 'swiss_top_cut' %} · Swiss + Top {{ event.planned_cut_size or 8 }}{% elif event.structure == 'swiss' %} · Swiss{% elif event.structure == 'custom' %} · Custom structure{% endif %}{% if event.game %} · {{ event.game }}{% endif %}{% if event.test_mode %} <span class="test-badge">TEST</span>{% endif %}</div>
     <h1>{{ event.name }}</h1>
-    {% if event.test_mode %}<span class="test-badge">TEST</span>{% endif %}
-    <button class="btn-link" id="btn-share" onclick="shareEvent(this)">Share</button>
-    <details class="cal-menu">
-      <summary class="btn btn-sm">Add to calendar</summary>
-      <div class="cal-menu-pop">
-        <a href="#" onclick="addToGoogleCal();return false;">Google Calendar</a>
-        <a href="#" onclick="downloadIcs();return false;">Apple / Outlook (.ics)</a>
-      </div>
-    </details>
-    <button class="btn btn-sm hidden" id="btn-duplicate" onclick="duplicateEvent()">Duplicate event</button>
-  </div>
-  <div class="event-facts">
-    <p class="event-when"><span class="event-datetime">{{ event.date }}{% if event.start_time %} · {{ event.start_time | time12 }}{% endif %}</span>{% if event.location %}<span class="event-loc"><a class="loc-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query={{ event.location|urlencode }}{% if event.place_id %}&amp;query_place_id={{ event.place_id|urlencode }}{% endif %}">{{ event.location }}</a></span>{% endif %}</p>
-    <p class="subtitle" style="margin-top:0.25rem">{{ event.event_type or 'One-day' }} · {{ event.format }}{% if event.structure == 'swiss_top_cut' %} · Swiss + Top {{ event.planned_cut_size or 8 }}{% elif event.structure == 'swiss' %} · Swiss{% elif event.structure == 'custom' %} · Custom structure{% endif %}{% if event.game %} · {{ event.game }}{% endif %}</p>
-  </div>
+    <div class="facts">
+      {% if event.date %}<strong>{{ event.date }}{% if event.start_time %} · {{ event.start_time | time12 }}{% endif %}</strong>{% endif %}
+      {% if event.location %}<a class="link loc-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query={{ event.location|urlencode }}{% if event.place_id %}&amp;query_place_id={{ event.place_id|urlencode }}{% endif %}">{{ event.location }}</a>{% endif %}
+      <span id="mast-count">{{ event.entry_cost or '' }}</span>
+    </div>
+    <div class="mast-actions">
+      <a href="#" class="link" id="btn-share" onclick="shareEvent(this);return false;">Share</a>
+      <details class="cal-menu">
+        <summary class="btn btn-sm">Add to calendar</summary>
+        <div class="cal-menu-pop">
+          <a href="#" onclick="addToGoogleCal();return false;">Google Calendar</a>
+          <a href="#" onclick="downloadIcs();return false;">Apple / Outlook (.ics)</a>
+        </div>
+      </details>
+      <button class="btn btn-sm hidden" id="btn-duplicate" onclick="duplicateEvent()">Duplicate event</button>
+    </div>
   </div>
   {% if event.brand_image_url or event.brand_text %}
   <aside class="event-brand">
@@ -54,7 +59,16 @@
     {% if event.brand_text %}<p class="event-brand-text">{{ event.brand_text }}</p>{% endif %}
   </aside>
   {% endif %}
-</div>
+  {# Round clock: renderRoundTimer shows and ticks it while a round timer runs.
+     Part 3 (#36) hangs the organiser Start/Restart control here. #}
+  <div id="round-timer" class="clock hidden">
+    <span class="label">Time left</span>
+    <span id="timer-text" class="t">—</span>
+    <span id="clock-round" class="r"></span>
+  </div>
+</section>
+
+<nav id="rail" class="rail hidden" aria-label="Rounds"></nav>
 
 <!-- Registration banner (signed-in non-players) -->
 <div id="register-banner" class="banner hidden">
@@ -124,64 +138,42 @@
   </div>
 </div>
 
-{# From the Description down, the sections pack into a responsive masonry: two
-   columns when wide, one when narrow. layoutEventFlow() (JS) orders them by event
-   stage (see SECTION_ORDERS) and drops each present block into the shorter column
-   to close gaps. Every block carries a data-section name so the JS can find it. #}
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <a href="#live" data-tab="live">Live</a>
+  <a href="#standings" data-tab="standings">Standings</a>
+  <a href="#players" data-tab="players">Players</a>
+  {% if has_extra or has_comms %}<a href="#info" data-tab="info">Info</a>{% endif %}
+</nav>
+
+{# One column of sections. JS sets data-stage (notstarted / inprogress / completed) and
+   CSS reorders by it: not started → players first; completed → standings first. #}
 <div class="event-flow" id="event-flow">
-  {% if has_extra %}
-  <div class="event-extra flow-block" data-section="description">
-    {% if event.tags %}<div class="event-tags">{% for t in event.tags %}<span class="tag-chip">{{ t }}</span>{% endfor %}</div>{% endif %}
-    {% if event.requires_decklists %}{% set dl_public = not event.closed_decklists or event.decklists_released %}{% if event.decklists_required | default(event.requires_decklists) %}<p class="event-note">Decklists required{% if dl_public %} — <a href="/events/{{ event.id }}/decklists">View decklists</a>{% endif %}</p>{% else %}<p class="event-note">Decklists optional{% if dl_public %} — <a href="/events/{{ event.id }}/decklists">View decklists</a>{% endif %}</p>{% endif %}{% endif %}
-    {% if event.description %}<p class="event-description">{{ event.description }}</p>{% endif %}
-    {% if event.entry_cost or event.payment_url %}
-    <p class="event-cost">
-      {% if event.entry_cost %}Entry: <strong>{{ event.entry_cost }}</strong>{% endif %}
-      {% if event.payment_url %}<a class="pay-link" href="{{ event.payment_url }}" target="_blank" rel="noopener noreferrer">Pay online ↗</a>{% endif %}
-    </p>
-    {% endif %}
-  </div>
-  {% endif %}
-  {% if has_comms %}
-<section class="event-comms flow-block" data-section="details">
-  {# Advanced events have more detail sections, so collapse them by default. #}
-  {% set comms_open = '' if event.advanced else 'open' %}
-  {% if event.schedule %}<details {{ comms_open }}><summary>Schedule</summary><div class="comms-body">{{ event.schedule }}</div></details>{% endif %}
-  {% if event.rules %}<details {{ comms_open }}><summary>Rules</summary><div class="comms-body">{{ event.rules }}</div></details>{% endif %}
-  {% if has_print %}<details {{ comms_open }}><summary>Print legality &amp; proxy policy</summary><div class="comms-body">
-{%- set printings = [] %}
-{%- if event.allow_proxies %}
-  {%- if event.proxy_policy == 'limited' and event.proxy_limit %}{% set _ = printings.append('Proxies (up to ' ~ event.proxy_limit ~ ')') %}
-  {%- elif event.proxy_policy == 'unlimited' %}{% set _ = printings.append('Proxies (no limit)') %}
-  {%- else %}{% set _ = printings.append('Proxies') %}{% endif %}
-{%- endif %}
-{%- if event.allow_gold_border %}{% set _ = printings.append('Gold-border') %}{% endif %}
-{%- if event.allow_ce %}{% set _ = printings.append('Collector’s Edition') %}{% endif %}
-{%- if event.allow_ie %}{% set _ = printings.append('International Edition') %}{% endif -%}
-Allowed printings: {{ printings|join(' · ') }}{% if event.allow_proxies and event.proxy_note %}
+  <section id="live" class="board flow-block hidden" data-section="live">
+    <div class="board-live">
+      <h2 class="sec" id="board-title"></h2>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="board-standings">
+      <details class="fold" id="standings" open>
+        <summary><h2 class="sec">Standings<small id="standings-after"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
+        <div class="panel"><ol class="ladder" id="standings-ladder"></ol></div>
+      </details>
+    </div>
+  </section>
 
-Proxy policy: {{ event.proxy_note }}{% endif %}</div></details>{% endif %}
-  {% if event.closed_decklists and event.requires_decklists %}<details {{ comms_open }}><summary>Decklist visibility</summary><div class="comms-body">{% if event.decklist_visibility_note %}{{ event.decklist_visibility_note }}
+  <section id="rounds" class="flow-block" data-section="rounds">
+    <div class="section-head">
+      <h2 class="rounds-heading">Rounds</h2>
+      <span class="round-actions-head">
+        <button class="btn hidden" id="btn-pair" onclick="pairNextRound()">Pair round 1</button>
+        <span id="cut-controls" class="hidden"></span>
+      </span>
+    </div>
+    <div id="rounds-container"></div>
+  </section>
 
-{% endif %}{% if event.decklists_released %}<a href="/events/{{ event.id }}/decklists">View decklists →</a>{% else %}<a id="decklist-visibility-link" href="#" onclick="openMyDecklist(); return false;" style="display:none"></a>{% endif %}</div></details>{% endif %}
-  {% if has_drop %}<details {{ comms_open }}><summary>Drop &amp; refund policy</summary><div class="comms-body">
-{%- if event.self_service_drop_enabled == False %}Players can’t drop themselves here — contact the organizer to drop.
-{%- elif event.unenroll_end %}Players may drop themselves until {{ event.unenroll_end }}. After that, contact the organizer.
-{%- else %}Players may drop themselves any time before the event.{% endif %}
-{%- if event.drop_policy_text %}
 
-{{ event.drop_policy_text }}{% endif %}
-{%- if event.refund_policy_text or event.refund_window_end %}
-
-Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (refunds offered through {{ event.refund_window_end }}){% endif %}{% endif -%}
-</div></details>{% endif %}
-  {% if event.prizes or event.prize_deadline_days %}<details {{ comms_open }}><summary>Prizes</summary><div class="comms-body">{{ event.prizes }}{% if event.prize_deadline_days %}{% if event.prizes %}
-
-{% endif %}Prizes distributed within {{ event.prize_deadline_days }} day{{ 's' if event.prize_deadline_days != 1 }} of the event.{% endif %}</div></details>{% endif %}
-  {% if event.contact %}<details {{ comms_open }}><summary>Contact</summary><div class="comms-body">{{ event.contact }}</div></details>{% endif %}
-</section>
-  {% endif %}{# has_comms #}
-  <section class="flow-block" data-section="players">
+  <section id="players" class="flow-block" data-section="players">
     <h2 id="players-toggle" class="section-toggle" onclick="toggleSection('players')"
         role="button" tabindex="0" aria-expanded="true">
       Players <span id="player-count" class="badge"></span>
@@ -211,6 +203,7 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     </div>
   </section>
 
+
   <div id="waitlist-section" class="hidden flow-block" data-section="waitlist">
     <h2 id="waitlist-toggle" class="section-toggle" onclick="toggleSection('waitlist')"
         role="button" tabindex="0" aria-expanded="true">
@@ -224,37 +217,59 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     </div>
   </div>
 
-  <section class="flow-block" data-section="rounds">
-    <div class="section-head">
-      <h2 class="rounds-heading">Rounds</h2>
-      <span class="round-actions-head">
-        <button class="btn hidden" id="btn-pair" onclick="pairNextRound()">Pair round 1</button>
-        <span id="cut-controls" class="hidden"></span>
-      </span>
-    </div>
-    <div id="rounds-container"></div>
-  </section>
 
-  <section class="flow-block" data-section="standings">
-    <h2 id="standings-toggle" class="section-toggle" onclick="toggleSection('standings')"
-        role="button" tabindex="0" aria-expanded="true">
-      Standings
-      <span class="round-caret" aria-hidden="true">▾</span>
-    </h2>
-    <div id="standings-body" class="section-body">
-      <table id="standings-table" class="standings">
-        <thead>
-          <tr>
-            <th class="rank-col">#</th><th>Player</th><th>Pts</th>
-            <th class="hide-mobile">OMW%</th>
-            <th class="hide-mobile">GW%</th>
-            <th class="hide-mobile">OGW%</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
+  {% if has_extra or has_comms %}
+  <div class="info flow-block" id="info" data-section="info">
+  {% if has_extra %}
+  <div class="panel event-extra"><span class="label">About</span>
+    {% if event.tags %}<div class="event-tags">{% for t in event.tags %}<span class="tag-chip">{{ t }}</span>{% endfor %}</div>{% endif %}
+    {% if event.requires_decklists %}{% set dl_public = not event.closed_decklists or event.decklists_released %}{% if event.decklists_required | default(event.requires_decklists) %}<p class="event-note">Decklists required{% if dl_public %} — <a href="/events/{{ event.id }}/decklists">View decklists</a>{% endif %}</p>{% else %}<p class="event-note">Decklists optional{% if dl_public %} — <a href="/events/{{ event.id }}/decklists">View decklists</a>{% endif %}</p>{% endif %}{% endif %}
+    {% if event.description %}<p class="event-description">{{ event.description }}</p>{% endif %}
+    {% if event.entry_cost or event.payment_url %}
+    <p class="event-cost">
+      {% if event.entry_cost %}Entry: <strong>{{ event.entry_cost }}</strong>{% endif %}
+      {% if event.payment_url %}<a class="pay-link" href="{{ event.payment_url }}" target="_blank" rel="noopener noreferrer">Pay online ↗</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if has_comms %}
+  {% if event.schedule %}<div class="panel"><span class="label">Schedule</span><div class="comms-body">{{ event.schedule }}</div></div>{% endif %}
+  {% if event.rules %}<div class="panel"><span class="label">Rules</span><div class="comms-body">{{ event.rules }}</div></div>{% endif %}
+  {% if has_print %}<div class="panel"><span class="label">Print legality &amp; proxy policy</span><div class="comms-body">
+{%- set printings = [] %}
+{%- if event.allow_proxies %}
+  {%- if event.proxy_policy == 'limited' and event.proxy_limit %}{% set _ = printings.append('Proxies (up to ' ~ event.proxy_limit ~ ')') %}
+  {%- elif event.proxy_policy == 'unlimited' %}{% set _ = printings.append('Proxies (no limit)') %}
+  {%- else %}{% set _ = printings.append('Proxies') %}{% endif %}
+{%- endif %}
+{%- if event.allow_gold_border %}{% set _ = printings.append('Gold-border') %}{% endif %}
+{%- if event.allow_ce %}{% set _ = printings.append('Collector’s Edition') %}{% endif %}
+{%- if event.allow_ie %}{% set _ = printings.append('International Edition') %}{% endif -%}
+Allowed printings: {{ printings|join(' · ') }}{% if event.allow_proxies and event.proxy_note %}
+
+Proxy policy: {{ event.proxy_note }}{% endif %}</div></div>{% endif %}
+  {% if event.closed_decklists and event.requires_decklists %}<div class="panel"><span class="label">Decklist visibility</span><div class="comms-body">{% if event.decklist_visibility_note %}{{ event.decklist_visibility_note }}
+
+{% endif %}{% if event.decklists_released %}<a href="/events/{{ event.id }}/decklists">View decklists →</a>{% else %}<a id="decklist-visibility-link" href="#" onclick="openMyDecklist(); return false;" style="display:none"></a>{% endif %}</div></div>{% endif %}
+  {% if has_drop %}<div class="panel"><span class="label">Drop &amp; refund policy</span><div class="comms-body">
+{%- if event.self_service_drop_enabled == False %}Players can’t drop themselves here — contact the organizer to drop.
+{%- elif event.unenroll_end %}Players may drop themselves until {{ event.unenroll_end }}. After that, contact the organizer.
+{%- else %}Players may drop themselves any time before the event.{% endif %}
+{%- if event.drop_policy_text %}
+
+{{ event.drop_policy_text }}{% endif %}
+{%- if event.refund_policy_text or event.refund_window_end %}
+
+Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (refunds offered through {{ event.refund_window_end }}){% endif %}{% endif -%}
+</div></div>{% endif %}
+  {% if event.prizes or event.prize_deadline_days %}<div class="panel"><span class="label">Prizes</span><div class="comms-body">{{ event.prizes }}{% if event.prize_deadline_days %}{% if event.prizes %}
+
+{% endif %}Prizes distributed within {{ event.prize_deadline_days }} day{{ 's' if event.prize_deadline_days != 1 }} of the event.{% endif %}</div></div>{% endif %}
+  {% if event.contact %}<div class="panel"><span class="label">Contact</span><div class="comms-body">{{ event.contact }}</div></div>{% endif %}
+  {% endif %}{# has_comms #}
+  </div>
+  {% endif %}
 
   <div id="activity-section" class="hidden flow-block" data-section="activity">
     <h2 id="activity-toggle" class="section-toggle collapsed" onclick="toggleActivity()"

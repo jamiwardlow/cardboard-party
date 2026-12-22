@@ -196,22 +196,20 @@ function render() {
   // Run each section independently so one failing section can't blank the rest
   // of the page (e.g. registration/decklist controls staying hidden).
   for (const fn of [renderStatus, renderOrganizer, renderOwnerActions, renderBanners,
-                    renderIdBanner, renderSeatConflicts, renderRounds,
-                    renderPlayers, renderWaitlist, renderStandings, layoutEventFlow]) {
+                    renderIdBanner, renderSeatConflicts, renderRounds, renderRoundTimer,
+                    renderYourMatch, renderMastCount, renderRail, renderBoard,
+                    renderPlayers, renderWaitlist, renderStandings, renderStage]) {
     try { fn(); } catch (err) { console.error(`render: ${fn.name} failed`, err); }
   }
 }
 
-// ── Section masonry layout ─────────────────────────────────────────────────────
-// The section blocks pack into a responsive masonry. Their order depends on the
-// event's stage; when the viewport is wide, the present sections are dealt into
-// two columns (each block into the currently-shorter one, closing gaps), and when
-// narrow they stack in the same order.
-const SECTION_ORDERS = {
-  notstarted: ['description', 'details', 'players', 'waitlist', 'rounds', 'standings', 'activity'],
-  inprogress: ['rounds', 'standings', 'players', 'waitlist', 'description', 'details', 'activity'],
-  completed:  ['standings', 'rounds', 'players', 'activity', 'description', 'details', 'waitlist'],
-};
+// ── Page stage ─────────────────────────────────────────────────────────────────
+// #event-flow is one column; CSS reorders its sections by data-stage
+// (not started → players first; completed → standings first).
+function renderStage() {
+  const flow = document.getElementById('event-flow');
+  if (flow) flow.dataset.stage = eventStage();
+}
 
 // The current player's final placing as an ordinal ('1st', '2nd', …), from their
 // rank in the standings, or null if they're not ranked / standings aren't out.
@@ -234,51 +232,6 @@ function eventStage() {
   if (swissComplete()) return 'completed';
   return 'inprogress';
 }
-
-function layoutEventFlow() {
-  const flow = document.getElementById('event-flow');
-  if (!flow || !state) return;
-  const blocks = {};
-  flow.querySelectorAll('.flow-block').forEach(el => { blocks[el.dataset.section] = el; });
-  const colA = flow.querySelector('.flow-col.a') || Object.assign(document.createElement('div'), { className: 'flow-col a' });
-  const colB = flow.querySelector('.flow-col.b') || Object.assign(document.createElement('div'), { className: 'flow-col b' });
-  const order = SECTION_ORDERS[eventStage()] || SECTION_ORDERS.notstarted;
-  // A block is "present" if it's in the DOM and not hidden (waitlist/activity use
-  // the .hidden class; brand/description/details are simply absent when empty).
-  const present = order.map(n => blocks[n]).filter(el => el && !el.classList.contains('hidden'));
-  const parked  = Object.values(blocks).filter(el => el.classList.contains('hidden'));
-  const twoCol  = window.matchMedia('(min-width: 761px)').matches;
-  colA.replaceChildren();
-  colB.replaceChildren();
-  flow.replaceChildren(colA, colB);   // columns become the only direct children
-  flow.classList.toggle('two', twoCol);
-  colB.style.display = twoCol ? '' : 'none';
-  present.forEach(el => {
-    // Greedy masonry: drop into the shorter column (ties → left), so the first
-    // section seeds the left, the next the right, and tall blocks pull the next
-    // one to the opposite side to keep the columns balanced.
-    const target = (twoCol && colB.offsetHeight < colA.offsetHeight) ? colB : colA;
-    target.appendChild(el);
-  });
-  parked.forEach(el => colA.appendChild(el));   // keep hidden blocks for later reveal
-}
-
-let _flowResizeTimer = null;
-window.addEventListener('resize', () => {
-  clearTimeout(_flowResizeTimer);
-  _flowResizeTimer = setTimeout(() => {
-    // Skip layout if a form field inside the event flow has focus — on mobile,
-    // the soft keyboard opening fires a resize, and replaceChildren() would
-    // detach the focused input and dismiss the keyboard.
-    const active = document.activeElement;
-    const flow = document.getElementById('event-flow');
-    if (active && flow && flow.contains(active) &&
-        (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) {
-      return;
-    }
-    layoutEventFlow();
-  }, 150);
-});
 
 // Show who's running the event so players know who to contact for help. Only
 // shown to non-staff of this event — the owner/co-organizers already know who
@@ -992,13 +945,13 @@ function selfRegBlockedReason() {
 // Round-timer widget. A timer no longer auto-starts on pairing: the organiser
 // starts it with the Start-timer button, after which it counts down live.
 let roundTimerInterval = null;
-// Drives the countdown box rendered inside the latest round card. The Start /
-// Restart control now lives in that round's action box; this only fills in and
-// ticks the countdown, and reveals it once the round timer has been started.
+// Drives the masthead clock (and the "left" text on the Your match card). The
+// Start / Restart control lives in the latest round's action box; this only fills
+// in and ticks the countdown, and reveals it once the round timer has been started.
 function renderRoundTimer() {
   if (roundTimerInterval) { clearInterval(roundTimerInterval); roundTimerInterval = null; }
   const el = document.getElementById('round-timer');
-  if (!el) return;   // no countdown box in the DOM (no timer, or round finished)
+  if (!el) return;
   const txt = document.getElementById('timer-text');
   const mins = state.round_timer_minutes || 0;
   const last = state.rounds[state.rounds.length - 1] || null;
@@ -1009,6 +962,7 @@ function renderRoundTimer() {
   }
 
   el.classList.remove('hidden', 'timer-up');
+  document.getElementById('clock-round').textContent = roundLabel(state.rounds.length - 1);
   const endMs = new Date(state.round_started_at).getTime() + mins * 60000;
   const tick = () => {
     const remaining = endMs - Date.now();
@@ -1020,6 +974,8 @@ function renderRoundTimer() {
       txt.textContent = "Time!";
       el.classList.add('timer-up');
     }
+    const yt = document.getElementById('yours-time');
+    if (yt) yt.textContent = remaining > 0 ? ` · ${txt.textContent} left` : ' · time';
   };
   tick();
   roundTimerInterval = setInterval(tick, 1000);
@@ -1115,7 +1071,7 @@ async function submitRegister() {
     const i = state.players.findIndex(p => p.id === myPlayer.id);
     if (i >= 0) state.players[i] = myPlayer; else state.players.push(myPlayer);
     render();
-    burstConfetti(document.querySelector('.banner-player') || document.querySelector('.event-head h1'), "You're registered!");
+    burstConfetti(document.querySelector('.banner-player') || document.querySelector('.mast h1'), "You're registered!");
   } else { const e = await res.json(); alertDialog(e.error || 'Registration failed.'); }
 }
 
@@ -1317,13 +1273,9 @@ function renderActivityLog() {
 // ── Rounds & matches ───────────────────────────────────────────────────────────
 
 function renderRounds() {
-  // Flip the page layout to "live" once a round exists, so details drop to the
-  // bottom (mirrors the server-set class; keeps in sync without a full reload).
-  const layout = document.getElementById('event-layout');
-  if (layout) layout.classList.toggle('event-live', state.rounds.length > 0);
   // Hide the whole Rounds section from players until the first round is paired
   // (organisers keep it — that's where the "Pair round 1" button lives).
-  const roundsBlock = document.querySelector('.flow-block[data-section="rounds"]');
+  const roundsBlock = document.getElementById('rounds');
   if (roundsBlock) roundsBlock.classList.toggle('hidden', !canManage() && !state.rounds.length);
   const el = document.getElementById('rounds-container');
   // When pairings are delayed and not yet released, players see a placeholder
@@ -1344,7 +1296,7 @@ function renderRounds() {
     const isLatest = i === state.rounds.length - 1;
     const finished  = roundFinished(round);
     const collapsed = isRoundCollapsed(i, round);
-    const label = bracket ? bracketRoundName(round.length) : `Round ${i + 1}`;
+    const label = roundLabel(i);
     // Keep original indices (matches are reported by index), but in the current
     // in-progress round float the signed-in player's own match to the top.
     const ordered = round.map((m, mi) => ({ m, mi }));
@@ -1358,15 +1310,11 @@ function renderRounds() {
         <span class="round-caret" aria-hidden="true">▾</span>
       </div>
       ${collapsed ? '' : `${roundActionsBox(round, i, {bracket, canEdit, isLatest, finished})}
-      ${roundTimerBox(round, i, {isLatest, finished})}
       <table class="pairings"><tbody>
         ${matchesHtml}
       </tbody></table>`}
     </div>`;
   }).join('') + hiddenCard;
-  // The countdown lives inside the latest round card now, so it's (re)created on
-  // every renderRounds — re-init its ticking afterwards.
-  renderRoundTimer();
   // Signature moment: a freshly posted round that includes your own match, found
   // for the first time this visit — never on the initial page load.
   if (state.rounds.length > lastCelebratedRound) {
@@ -1403,16 +1351,6 @@ function roundActionsBox(round, i, {bracket, canEdit, isLatest, finished}) {
   return `<div class="round-actions-box">${btns.join('')}</div>`;
 }
 
-// The countdown box for the latest round — shown to everyone once the timer is
-// running (renderRoundTimer fills in and ticks the text). Hidden until started.
-function roundTimerBox(round, i, {isLatest, finished}) {
-  if (!isLatest || !state.round_timer_minutes || finished) return '';
-  return `<div id="round-timer" class="round-timer-box hidden">
-    <span class="timer-label">Round time</span>
-    <span id="timer-text" class="timer-text">—</span>
-  </div>`;
-}
-
 // Results that mean a match is done with no winner (ordinary + intentional draw).
 function isDrawResult(r) { return r === 'draw' || r === '0-0-3'; }
 
@@ -1441,8 +1379,6 @@ function toggleSection(name) {
   const collapsed = body.classList.toggle('collapsed');
   header.classList.toggle('collapsed', collapsed);
   header.setAttribute('aria-expanded', String(!collapsed));
-  // No re-pack here: a section keeps its column when collapsed/expanded, so the
-  // page stays put. Columns are (re)distributed only on load and viewport resize.
 }
 
 // A non-bye match the signed-in player is in (for floating it to the top and
@@ -1861,7 +1797,7 @@ async function addSelf() {
     const d = await res.json().catch(() => ({}));
     if (d.waitlisted) alertDialog("Event is full — you've been added to the waitlist.");
     await init();
-    if (!d.waitlisted) burstConfetti(document.querySelector('.banner-player') || document.querySelector('.event-head h1'), "You're registered!");
+    if (!d.waitlisted) burstConfetti(document.querySelector('.banner-player') || document.querySelector('.mast h1'), "You're registered!");
   }
   else { const e = await res.json(); alertDialog(e.error || 'Failed to add yourself.'); }
 }
@@ -1895,27 +1831,139 @@ async function repairRound(roundNum) {
 // ── Standings ──────────────────────────────────────────────────────────────────
 
 function renderStandings() {
-  // Standings appear as soon as the first round is paired (hidden only before the
-  // event starts); the masonry packs the gap closed while it's hidden.
-  const standingsBlock = document.querySelector('.flow-block[data-section="standings"]');
-  if (standingsBlock) {
-    standingsBlock.classList.toggle('hidden', !(state.rounds || []).length);
-  }
-  const tbody = document.querySelector('#standings-table tbody');
+  const ladder = document.getElementById('standings-ladder');
+  const swissDone = state.rounds.filter(r => !isBracketRound(r) && roundFinished(r)).length;
+  document.getElementById('standings-after').textContent = swissDone ? `after R${swissDone}` : '';
   if (state.standings_hidden) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty" style="padding:0.85rem 0">Standings haven't been posted yet — check back soon.</td></tr>`;
+    ladder.innerHTML = `<li class="rung empty">Standings haven't been posted yet — check back soon.</li>`;
     return;
   }
-  const pct = v => v == null ? '—' : (v * 100).toFixed(1) + '%';
-  tbody.innerHTML =
-    (state.standings || []).map((s, i) => `<tr class="${s.dropped ? 'dropped' : ''}">
-      <td class="rank-col">${i + 1}</td>
-      <td>${playerNameHtml(s.id, s.name)}${s.dropped ? ' <span class="drop-tag">dropped</span>' : ''}</td>
-      <td>${s.points}</td>
-      <td class="hide-mobile">${pct(s.omw)}</td>
-      <td class="hide-mobile">${pct(s.gw)}</td>
-      <td class="hide-mobile">${pct(s.ogw)}</td>
-    </tr>`).join('');
+  const cut = state.structure === 'swiss_top_cut' ? (state.cut_size || state.planned_cut_size || 0) : 0;
+  const pct = v => v == null ? '—' : (v * 100).toFixed(1);
+  ladder.innerHTML = (state.standings || []).map((s, i) => `
+    <li class="rung${i < cut ? ' top' : ''}${s.dropped ? ' out' : ''}">
+      <span class="pos">${i + 1}</span>
+      <span class="nm"><span>${playerNameHtml(s.id, s.name)}<small>OMW ${pct(s.omw)} · GW ${pct(s.gw)}</small></span>${s.dropped ? '<span class="pill dropped">Dropped</span>' : ''}</span>
+      <span class="pts"><b>${s.points}</b><small>${s.wins ?? 0}-${s.losses ?? 0}-${s.draws ?? 0}</small></span>
+    </li>${i === cut - 1 && state.standings.length > cut ? `<li class="cutline">Top ${cut} cut</li>` : ''}`).join('');
+}
+
+// ── Live board ─────────────────────────────────────────────────────────────────
+
+function roundLabel(i) {
+  const round = state.rounds[i];
+  return isBracketRound(round) ? bracketRoundName(round.length) : `Round ${i + 1}`;
+}
+
+// Game wins for one seat of a reported match: the winner shows the higher count
+// (stored 'a-b-d' scores may be from either player's side), the loser the lower.
+function seatGames(m, id) {
+  if (!m.winner_id) return '';
+  const [a, b] = m.result.split('-').map(Number);
+  return m.winner_id === id ? Math.max(a, b) : Math.min(a, b);
+}
+
+function tableHeading(m) {
+  if (m.is_bye) return 'Bye';
+  if (!m.table) return state.tables_enabled ? 'Table TBD' : 'Match';
+  const lbl = (state.table_labels || {})[String(m.table)];
+  return `Table ${m.table}${lbl ? ' · ' + lbl : ''}`;
+}
+
+// "Your match" card: a registered player's unreported match in the latest round.
+function renderYourMatch() {
+  const card = document.getElementById('yours');
+  const i = state.rounds.length - 1;
+  const mi = i < 0 ? -1 : state.rounds[i].findIndex(m => isMyMatch(m) && !m.winner_id && !isDrawResult(m.result));
+  card.classList.toggle('hidden', mi < 0);
+  if (mi < 0) return;
+  const m = state.rounds[i][mi];
+  const pts = id => (state.standings || []).find(s => s.id === id)?.points ?? 0;
+  const p1 = pts(m.player1_id), p2 = pts(m.player2_id);
+  const ctx = p1 === p2 ? `both on ${p1} pts` : `${p1} vs ${p2} pts`;
+  const table = m.table ? `<b>${escapeHtml(tableHeading(m))}</b> · ` : '';
+  document.getElementById('yours-body').innerHTML =
+    `<div class="kicker">Your match · ${escapeHtml(roundLabel(i))}</div>` +
+    `${escapeHtml(seededName(m.player1_id))}<span>vs</span>${escapeHtml(seededName(m.player2_id))}` +
+    `<small>${table}${state.standings_hidden ? '' : ctx}<span id="yours-time"></span></small>`;
+  document.getElementById('yours-report').onclick = () => openResultModal(i, mi);
+  renderRoundTimer();   // refill the card's "left" text straight away
+}
+
+function renderMastCount() {
+  const n = state.players.filter(p => !p.dropped).length;
+  const verb = state.rounds.length ? 'playing' : 'registered';
+  document.getElementById('mast-count').textContent =
+    [`${n} ${verb}`, state.entry_cost].filter(Boolean).join(' · ');
+}
+
+const reportedCount = round =>
+  round.filter(m => m.is_bye || m.winner_id || isDrawResult(m.result)).length;
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  e.currentTarget.querySelectorAll('a').forEach(t => t.classList.toggle('on', t === a));
+});
+
+// Round rail: one stop per Swiss round (played or planned) plus the playoff.
+function renderRail() {
+  const rail = document.getElementById('rail');
+  rail.classList.toggle('hidden', !state.rounds.length);
+  document.querySelectorAll('#tabs [data-tab="live"], #tabs [data-tab="standings"]')
+    .forEach(a => a.classList.toggle('hidden', !state.rounds.length));
+  const tabs = document.getElementById('tabs');
+  const shown = tabs.querySelectorAll('a:not(.hidden)');
+  tabs.classList.toggle('hidden', shown.length < 2);
+  if (shown.length && !tabs.querySelector('a.on:not(.hidden)')) {
+    tabs.querySelectorAll('a').forEach(a => a.classList.remove('on'));
+    shown[0].classList.add('on');
+  }
+  if (!state.rounds.length) return;
+  const swiss = state.rounds.filter(r => !isBracketRound(r)).length;
+  const planned = Math.max(state.num_rounds || 0, swiss);
+  const stops = [];
+  state.rounds.forEach((r, i) => {
+    const done = roundFinished(r);
+    const reported = reportedCount(r);
+    stops.push(done ? { cls: 'done', label: roundLabel(i), b: 'Done' }
+                    : { cls: 'now', label: roundLabel(i), b: `Live · ${reported}/${r.length}` });
+  });
+  for (let n = swiss + 1; n <= planned; n++)
+    stops.push({ cls: 'later', label: `Round ${n}`, b: n === swiss + 1 ? 'Next' : `After R${n - 1}` });
+  const cut = state.structure === 'swiss_top_cut' && state.planned_cut_size;
+  if (cut && !state.rounds.some(isBracketRound))
+    stops.push({ cls: 'later', label: `Top ${cut}`, b: `After R${planned}` });
+  rail.style.gridTemplateColumns = `repeat(${stops.length}, 1fr)`;
+  rail.innerHTML = stops.map(s =>
+    `<a class="stop ${s.cls}" href="#rounds"><span class="label">${escapeHtml(s.label)}</span><b>${s.b}</b></a>`).join('');
+}
+
+// Live board: the latest round as display-only tiles, beside the standings.
+function renderBoard() {
+  document.getElementById('live').classList.toggle('hidden', !state.rounds.length);
+  if (!state.rounds.length) return;
+  const i = state.rounds.length - 1, round = state.rounds[i];
+  const reported = reportedCount(round);
+  document.getElementById('board-title').innerHTML =
+    `${escapeHtml(roundLabel(i))}<small>${reported} of ${round.length} reported</small>`;
+  const seat = (m, id) => {
+    const cls = m.winner_id ? (m.winner_id === id ? ' w' : ' l') : '';
+    return `<div class="seat${cls}"><span class="n">${escapeHtml(seededName(id))}</span><span class="g">${seatGames(m, id)}</span></div>`;
+  };
+  document.getElementById('tiles').innerHTML = round.map(m => {
+    const mine = isMyMatch(m);
+    const done = m.winner_id || isDrawResult(m.result);
+    const foot = m.is_bye ? '<span>Free win</span>'
+      : done ? `<span>${isDrawResult(m.result) ? 'Draw' : 'Reported'}</span>`
+      : '<span>Playing</span>';
+    return `<div class="tile${mine ? ' mine' : ''}${m.is_bye ? ' bye' : ''}">
+      <div class="tile-top">${escapeHtml(tableHeading(m))}</div>
+      ${seat(m, m.player1_id)}
+      ${m.is_bye ? '<div class="seat"><span class="n muted">No opponent</span></div>' : seat(m, m.player2_id)}
+      <div class="tile-foot${done || m.is_bye ? ' ok' : ''}">${foot}${mine ? '<span>You</span>' : ''}</div>
+    </div>`;
+  }).join('');
 }
 
 // ── Confirmation modal ─────────────────────────────────────────────────────────

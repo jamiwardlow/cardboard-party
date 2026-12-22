@@ -2,9 +2,9 @@
 Regression test for the mobile keyboard-dismiss bug.
 
 When a user taps the "Add player by name" input on a mobile device, the browser
-opens the soft keyboard and fires a window resize event. layoutEventFlow() used
-to call replaceChildren() on the column containers, which detaches the focused
-input from the DOM and causes the browser to immediately dismiss the keyboard.
+opens the soft keyboard and fires a window resize event. The old masonry layout
+(since removed) re-dealt the section blocks on resize, detaching the focused
+input from the DOM, so the browser immediately dismissed the keyboard.
 
 This test verifies that after a resize event fires while the input is focused,
 the input retains focus.
@@ -53,7 +53,6 @@ def test_add_player_input_keeps_focus_after_resize(mobile_auth_page, e2e_server)
     # viewport and fires window resize. We fire that event directly.
     page.evaluate("() => window.dispatchEvent(new Event('resize'))")
 
-    # The resize handler has a 150ms debounce; wait long enough for it to fire.
     page.wait_for_timeout(400)
 
     focused_after = page.evaluate("() => document.activeElement?.id")
