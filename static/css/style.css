@@ -243,7 +243,7 @@ ul.about-text { padding-left: 1.25rem; }
 .yours .vs small { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
 .yours .vs small b { color: var(--text); }
 
-.mast { display: grid; grid-template-columns: 1fr auto; border: 2px solid var(--ink);
+.mast { display: grid; grid-template-columns: 1fr auto auto; border: 2px solid var(--ink);
         box-shadow: var(--keyline-md); background: var(--bg2); }
 .mast-main { padding: 26px 30px 22px; min-width: 0; }
 .mast h1 { font-family: var(--font-display); font-weight: 800; font-size: 3.6rem;

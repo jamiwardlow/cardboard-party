@@ -960,7 +960,7 @@ function renderRoundTimer() {
   const mins = state.round_timer_minutes || 0;
   const last = state.rounds[state.rounds.length - 1] || null;
   const started = !!state.round_started_at, mgr = canManage();
-  if (!mins || !last || roundFinished(last) || !(started || mgr)) {
+  if (pairingsHeld() || !mins || !last || roundFinished(last) || !(started || mgr)) {
     el.classList.add('hidden');
     return;
   }
