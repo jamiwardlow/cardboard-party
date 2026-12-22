@@ -1504,7 +1504,7 @@ function renderMatch(m, roundIdx, matchIdx) {
       const lbl = m.table ? (state.table_labels || {})[String(m.table)] : '';
       const text = m.table ? `Table ${m.table}${lbl ? ' · ' + escapeHtml(lbl) : ''}` : 'Table TBD';
       cell = canManage()
-        ? `<button class="btn btn-sm table-edit-btn${m.table ? '' : ' table-tbd'}" title="Set this match's table" onclick="editMatchTable(${roundIdx},${matchIdx})">${text}</button>`
+        ? `<button class="btn-link table-edit-btn${m.table ? '' : ' table-tbd'}" title="Set this match's table" onclick="editMatchTable(${roundIdx},${matchIdx})">${text}</button>`
         : (m.table ? `<span class="table-badge">${text}</span>` : '<span class="table-tbd">Table TBD</span>');
     }
     tableTd = `<td class="table-cell">${cell}</td>`;

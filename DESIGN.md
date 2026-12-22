@@ -109,7 +109,7 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--border` | #2C2734 | 1px hairline inside lists and tables |
 | `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock); also section labels and card titles |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
-| `--accent` (lime) | #9EEB4E | Primary ink: links, the default button fill, focus, open/success (a highlight, not a heading colour) |
+| `--accent` (lime) | #9EEB4E | Primary ink: links, the default button fill, focus, open/success. A highlight only: never headings, meta (game name, notes), tags, table numbers or avatar initials, which take `--text` or `--muted` |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, rank and stat numerals, waitlist, in-progress chips |
 | `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on lime. |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
@@ -256,7 +256,9 @@ Three tiers, sentence case, Space Grotesk 700, always square.
 - **Button:** dusty violet fill (`--keyline-ring`, #8A72AD), `--on-fill` text, for every other action.
   Quiet on purpose: an event page carries many of them, and bright fills there were tiring.
 - **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, lime on hover), for
-  navigation-like actions (Cancel, Back, Close, Share).
+  navigation-like actions (Cancel, Back, Close, Share) and the organiser's table-number chip on a pairing.
+  `.text-link` is the same cream text and underline in the body font, for names inside content (event
+  names in profile history, player names on /users).
 - **Frame:** a plain 2px ink border around the `--fill` background; no inner line.
 - **Hover:** lime (`--accent`) fill, black text, on every tier (hero, button, danger, Discord) and on the result buttons in the Enter result modal, which rest dusty violet like `.btn`. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
   `--text` outline. No lifts, no offset shadows.

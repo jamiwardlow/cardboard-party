@@ -159,7 +159,7 @@
   <tbody>
     {% for h in event_history %}
     <tr>
-      <td><a href="/events/{{ h.id }}" style="color:var(--accent)">{{ h.name }}</a></td>
+      <td><a href="/events/{{ h.id }}" class="text-link">{{ h.name }}</a></td>
       <td class="text-muted">{{ h.date }}</td>
       <td>
         {% if h.rank %}{{ h.rank }}<span class="text-muted">/{{ h.total }}</span>

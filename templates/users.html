@@ -24,7 +24,7 @@
     <tr>
       <td>
         {% if u.google_id %}
-        <a href="/players/{{ u.google_id }}" style="color:var(--accent)">{{ u.name or '—' }}</a>
+        <a href="/players/{{ u.google_id }}" class="text-link">{{ u.name or '—' }}</a>
         {% else %}{{ u.name or '—' }}{% endif %}
       </td>
       <td class="text-muted">{{ u.email or '—' }}</td>

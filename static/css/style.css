@@ -344,13 +344,14 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .btn:disabled      { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .btn-danger        { --fill: var(--bg2); color: var(--danger); }
 .btn-link          { background: none; border: 0; padding: 0.5rem 0.2rem; cursor: pointer;
-                     font-family: var(--font-label); font-weight: 500; font-size: 0.92rem;
-                     color: var(--text); text-decoration: underline; text-decoration-thickness: 2px;
+                     font-family: var(--font-label); font-weight: 500; font-size: 0.92rem; }
+/* .text-link: the same underline for links inside content (names in tables), in the body font. */
+.btn-link, .text-link { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px;
                      text-decoration-color: var(--keyline-ring); text-underline-offset: 4px; }
-.btn-link:hover    { color: var(--accent); text-decoration-color: var(--accent); }
+.btn-link:hover, .text-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 .action-row   { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-.role-tag     { color: var(--accent); font-weight: 600; font-size: 0.85rem; }
+.role-tag     { color: var(--text); font-weight: 600; font-size: 0.85rem; }
 
 /* ── Cards ────────────────────────────────────────────────────────────────── */
 .card-grid  { display: grid;
@@ -448,7 +449,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .test-badge { display: inline-block; font-size: 0.62rem; font-weight: 700; vertical-align: middle;
               text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink);
               background: var(--accent); border-radius: var(--radius-chip); padding: 0.05rem 0.35rem; }
-.card-game  { color: var(--accent); font-weight: 600; }
+.card-game  { color: var(--muted); font-weight: 600; }
 /* Form validation (create/edit) */
 .form-errors { background: var(--danger-bg); border: 2px solid var(--danger); color: var(--danger);
               border-radius: var(--radius); padding: 0.6rem 0.8rem; font-size: 0.85rem; }
@@ -491,7 +492,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .event-tags { margin-top: 0.5rem; }
 .tag-chip { font-size: 0.8rem; white-space: nowrap; color: var(--muted); background: var(--bg3);
               border-radius: var(--radius-pill); padding: 0.1rem 0.65rem; }
-.event-note { font-size: 0.85rem; color: var(--accent); margin: 0.5rem 0 0; }
+.event-note { font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0 0; }
 
 /* Round timer */
 /* Per-round action box + countdown, stacked below the "Round X" heading inside
@@ -579,14 +580,14 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .pairings td.p2   { grid-column: 3; text-align: right; }
 .pairings td.result { grid-column: 1 / -1; justify-self: stretch;
                       white-space: normal; padding-top: 0.35rem; text-align: center; }
-.table-badge { color: var(--accent); font-family: var(--font-mono); font-weight: 700;
+.table-badge { color: var(--text); font-family: var(--font-mono); font-weight: 700;
                font-size: 0.82rem; white-space: nowrap; }
 .table-tbd   { color: var(--muted); font-size: 0.8rem; }
 /* Organiser's editable table chip — looks like the badge, clickable to reassign.
    Roomier padding + margin than the static badge so it's an easy tap target and
    sits clear of the names on both desktop and mobile. */
 .table-edit-btn { font-family: var(--font-mono); font-weight: 700; font-size: 0.8rem;
-                  color: var(--accent); padding: 0.35rem 0.8rem; margin: 0.15rem 0 0.45rem; }
+                  min-height: 44px; padding: 0 0.2rem; margin: 0.15rem 0 0.45rem; }
 .table-edit-btn.table-tbd { color: var(--muted); font-weight: 400; }
 
 @media (max-width: 480px) {
@@ -772,7 +773,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .profile-avatar { width: 64px; height: 64px; border-radius: 50%;
                   object-fit: cover; border: 3px solid var(--accent); flex-shrink: 0; }
 .profile-avatar-fallback { display: flex; align-items: center; justify-content: center;
-                  background: var(--bg3); color: var(--accent); font-family: var(--font-body);
+                  background: var(--bg3); color: var(--text); font-family: var(--font-body);
                   font-size: 1.6rem; font-weight: 700; }
 .cropper-stage  { display: flex; justify-content: center; }
 #cropper-canvas { border-radius: 50%; background: var(--bg3); touch-action: none;
