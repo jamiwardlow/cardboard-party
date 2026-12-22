@@ -326,7 +326,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* Anything with a frame is clickable; anything without one is information.
    Three tiers: .btn-hero (yellow, one per view), .btn (dusty violet, every
    other action) and .btn-link (underlined text, no frame). A framed button is a
-   solid --fill inside a 2px black border; hover swaps --fill to yellow, press
+   solid --fill inside a 2px black border; hover swaps --fill to lime, press
    thickens the border inward. The button never moves. */
 .btn          { --fill: var(--keyline-ring);
                 display: inline-flex; align-items: center; justify-content: center;
@@ -336,7 +336,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                 background: var(--fill); color: var(--on-fill); cursor: pointer; text-decoration: none; line-height: 1;
                 transition: background 0.1s;
                 white-space: nowrap; }
-.btn:hover         { --fill: var(--yellow); color: var(--on-fill); }
+.btn:hover         { --fill: var(--accent); color: var(--on-fill); }
 .btn:active        { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn:focus-visible, .btn-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .btn-hero          { --fill: var(--yellow); }
@@ -890,7 +890,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .bot-door p { margin: 0; color: var(--muted); flex: 1; }
 .bot-door .btn { align-self: flex-start; }
 .bot-community { display: flex; align-items: center; gap: 0.8rem; }
-.btn-discord { --fill: #5865f2; color: #fff; }  /* brand colour; still turns yellow on hover */
+.btn-discord { --fill: #5865f2; color: #fff; }  /* brand colour; still turns lime on hover */
 .bot-flow > div { border-left: 3px solid var(--yellow); padding: 0.2rem 0 0.2rem 0.9rem; }
 .bot-flow b { display: block; }
 .bot-flow span, .bot-cmds span { color: var(--muted); font-size: 0.95rem; }

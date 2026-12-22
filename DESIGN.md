@@ -217,7 +217,7 @@ fill → black → violet → black. Nothing moves on hover or press.
 States:
 - **Rest:** the violet ring.
 - **Hover** (clickable surfaces only): the ring turns lime (`--keyline-*-hover`) and the fill goes to
-  `--bg3`. Buttons are the exception: they carry no violet ring (see Buttons) and fill yellow on hover.
+  `--bg3`. Buttons are the exception: they carry no violet ring (see Buttons) and fill lime on hover.
   A surface you can't click has no hover state.
 - **Press:** the band thickens in place (`--keyline-sm-active` 5px / 6.5px, `--keyline-md-active`
   6px / 8px). No translate.
@@ -258,7 +258,7 @@ Three tiers, sentence case, Space Grotesk 700, always square.
 - **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, lime on hover), for
   navigation-like actions (Cancel, Back, Close, Share).
 - **Frame:** a plain 2px ink border around the `--fill` background; no inner line.
-- **Hover:** `--yellow` fill, black text. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
+- **Hover:** lime (`--accent`) fill, black text, on every tier (hero, button, danger, Discord). Result buttons are already lime, so they keep the yellow hover. **Press:** the border thickens inward (`inset 0 0 0 1.5px var(--ink)`). **Focus:** 2px
   `--text` outline. No lifts, no offset shadows.
 - **Danger** is not a tier: a `--bg2` button with `--danger` text (dark red is unreadable on violet).
 - **Discord** keeps its brand fill.
