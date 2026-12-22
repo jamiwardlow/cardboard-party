@@ -95,3 +95,41 @@ def test_standings_ladder(page):
     assert page.locator('#standings-ladder .pill.dropped').count() == 1
     first = page.locator('#standings-ladder .rung').first.inner_text()
     assert 'Ana Ruiz' in first and '2-0-0' in first
+
+
+def test_player_sees_display_only_tiles(page):
+    assert page.locator('#tiles button.tile').count() == 0
+    assert not page.locator('#racts').is_visible()
+    assert not page.locator('#clock-restart').is_visible()
+
+
+def test_organiser_round_tools(playwright, app):
+    """#36: held pairings make Release the one hero; tiles open the right modal; the bye is inert."""
+    event = _event()
+    event.update(owner_id='test_uid', delay_pairings=True, pairings_released=False, round_started_at=None)
+    with patch('routes.events.get_event', side_effect=lambda eid: dict(event)), \
+         patch('routes.events.get_user_profile', return_value={}):
+        server = make_server('127.0.0.1', _free_port(), app)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f'http://127.0.0.1:{server.server_port}'
+        browser = playwright.chromium.launch()
+        try:
+            ctx = browser.new_context(viewport={'width': 1280, 'height': 900})
+            ctx.add_cookies([{'name': 'session', 'value': make_session_cookie(app), 'url': url}])
+            pg = ctx.new_page()
+            pg.goto(f'{url}/events/{TEST_EVENT_ID}')
+            pg.wait_for_selector('#tiles .tile')
+            assert pg.locator('#racts .btn-hero').inner_text() == 'Release pairings'
+            assert 'btn-hero' not in pg.locator('#yours-report').get_attribute('class')
+            assert pg.locator('#clock-label').text_content() == 'Round time'
+            assert pg.locator('#clock-start').is_visible()
+            assert pg.locator('#tiles button.tile').count() == 3
+            assert pg.locator('#tiles .tile.bye').evaluate('e => e.tagName') == 'DIV'
+            pg.locator('#tiles button.tile').nth(1).click()
+            assert pg.locator('#match-modal').is_visible()
+            assert pg.locator('#mm-title').inner_text().startswith('Table 2')
+            pg.locator('#mm-edit').click()
+            assert pg.locator('#result-modal').is_visible()
+        finally:
+            browser.close()
+            server.shutdown()
