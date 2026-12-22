@@ -1655,7 +1655,7 @@ function openPlayerDetails(playerId) {
     acts.push(`<button class="btn" onclick="pdRun('seat')">${seatLabel}</button>`);
   }
   if (state.tables_enabled && !p.dropped) {
-    const label = p.fixed_table ? `🪑 Fixed seat: Table ${p.fixed_table}` : '🪑 Set fixed seat';
+    const label = p.fixed_table ? `Fixed seat: Table ${p.fixed_table}` : 'Set fixed seat';
     acts.push(`<button class="btn" onclick="pdRun('fixed')">${label}</button>`);
   }
   if (!state.rounds.length) {

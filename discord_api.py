@@ -289,7 +289,7 @@ def _sync_event_role(event, role_id):
         time.sleep(0.15)                               # gentle on the rate limit
     mention = f'<@&{role_id}>'
     if forbidden:
-        msg = (f"⚠️ Couldn't fully assign {mention} — I need the **Manage Roles** "
+        msg = (f"Couldn't fully assign {mention} — I need the **Manage Roles** "
                f"permission and my role positioned above it.")
     else:
         no_link = sum(1 for p in event.get('players', [])
@@ -379,7 +379,7 @@ def dm_event_invite(target_id: str, event: dict, event_url: str, inviter_name: s
         {'type': 2, 'style': STYLE_GREY, 'label': "Don't invite me", 'custom_id': 'cbp_invite_optout'}]})
     verb = 'join the waitlist for' if state == 'full' else 'register for'
     inviter = f"**{inviter_name}**" + (f" (@{inviter_username})" if inviter_username else "")
-    content = f"🃏 {inviter} invited you to {verb} an event on Cardboard Party:"
+    content = f"{inviter} invited you to {verb} an event on Cardboard Party:"
     if message:
         # Quote the personal note so it reads as coming from the inviter (>>> spans
         # the rest of the message, so multi-line notes stay in the quote).
@@ -392,7 +392,7 @@ def dm_registration_confirmation(discord_id: str, event: dict, event_url: str):
     meta = ' · '.join(x for x in (event.get('event_type'), event.get('date'),
                                    fmt_time(event.get('start_time')),
                                    event.get('format')) if x)
-    desc = '✅ You\'re registered!' + (f'\n{meta}' if meta else '')
+    desc = 'You\'re registered!' + (f'\n{meta}' if meta else '')
     embed = _embed(desc, color=BRAND_GREEN, title=event.get('name', 'Event'), url=event_url)
     components = [{'type': 1, 'components': [
         {'type': 2, 'style': STYLE_LINK, 'label': 'View event', 'url': event_url},
@@ -447,7 +447,7 @@ def _pairings_embed(event: dict, round_num: int, end_unix=None):
                          f"{names.get(m.get('player2_id'), '?')}")
     if end_unix:
         # Discord renders <t:…:R> as a live, client-updating relative time.
-        lines.append(f"\n⏱ **Round ends** <t:{end_unix}:R>")
+        lines.append(f"\n**Round ends** <t:{end_unix}:R>")
     return _embed("\n".join(lines), color=BRAND_PURPLE,
                   title=f"{event.get('name', 'Event')} — {describe_round(round_num, rnd)} pairings")
 

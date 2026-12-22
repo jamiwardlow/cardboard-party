@@ -163,7 +163,7 @@ def _handle_command(body):
         return _invite_menu(body)
     if sub == 'help':
         return _help()
-    return _reply(f'🃏 Cardboard Party is connected! Try `/{COMMAND_NAME} register`, '
+    return _reply(f'Cardboard Party is connected! Try `/{COMMAND_NAME} register`, '
                   f'`/{COMMAND_NAME} report`, or `/{COMMAND_NAME} standings`.')
 
 
@@ -171,7 +171,7 @@ def _help():
     """An ephemeral list of what the bot can do."""
     c = COMMAND_NAME
     lines = [
-        '🃏 **Cardboard Party — bot commands**',
+        '**Cardboard Party — bot commands**',
         '',
         f'`/{c} register` — Register yourself for an event.',
         f'`/{c} drop` — Drop yourself from an event you registered for.',
@@ -386,8 +386,8 @@ def _handle_component(body):
         result, err = register_player_via_discord(
             eid, discord_id, name, _interaction_username(body), host_url=request.host_url)
         if err:
-            return _update(f'⚠️ {err}')
-        return _update(f"✅ Registered for **{result['event_name']}** as "
+            return _update(err)
+        return _update(f"Registered for **{result['event_name']}** as "
                        f"**{result['player']['name']}**. Report results here with `/{COMMAND_NAME} report`.",
                        f"{request.host_url.rstrip('/')}/events/{eid}")
 
@@ -398,8 +398,8 @@ def _handle_component(body):
         ename, err = withdraw_player_via_discord(
             val, discord_id, _interaction_username(body), name)
         if err:
-            return _update(f'⚠️ {err}')
-        return _update(f"✅ You've dropped from **{ename}**. Changed your mind? "
+            return _update(err)
+        return _update(f"You've dropped from **{ename}**. Changed your mind? "
                        f"Register again with `/{COMMAND_NAME} register`.",
                        f"{request.host_url.rstrip('/')}/events/{val}")
 
@@ -424,7 +424,7 @@ def _handle_component(body):
         name = set_event_discord_channel(val, channel_id, discord_id)
         if not name:
             return _update('That event no longer exists.')
-        return _update(f"✅ **{name}** pairings will post in this channel each round.")
+        return _update(f"**{name}** pairings will post in this channel each round.")
 
     if custom_id == 'cbp_announce_select':
         # Event chosen → ask for an optional note, then post on modal submit.
@@ -440,8 +440,8 @@ def _handle_component(body):
         result, err = register_player_via_discord(
             eid, discord_id, name, _interaction_username(body), host_url=request.host_url)
         if err:
-            return _reply(f'⚠️ {err}')
-        confirm = (f"✅ Registered for **{result['event_name']}** as "
+            return _reply(err)
+        confirm = (f"Registered for **{result['event_name']}** as "
                    f"**{result['player']['name']}**. Report results here with `/{COMMAND_NAME} report`.")
         # On a DM invitation, flip the card's Register button to Withdraw in place.
         # A shared announce card in a channel just gets an ephemeral confirmation.
@@ -455,7 +455,7 @@ def _handle_component(body):
         eid = custom_id.split(':', 1)[1]
         ename, err = withdraw_player_via_discord(eid, discord_id, _interaction_username(body), name)
         if err:
-            return _reply(f'⚠️ {err}')
+            return _reply(err)
         return jsonify({'type': UPDATE_MESSAGE, 'data': {
             'content': f"You've withdrawn from **{ename}**. Changed your mind? Tap Register.",
             'components': _invite_action_row(eid, registered=False)}})
@@ -465,8 +465,8 @@ def _handle_component(body):
         eid = custom_id.split(':', 1)[1]
         result, err = waitlist_player_via_discord(eid, discord_id, name, _interaction_username(body))
         if err:
-            return _reply(f'⚠️ {err}')
-        confirm = (f"✅ You're on the waitlist for **{result['event_name']}** "
+            return _reply(err)
+        confirm = (f"You're on the waitlist for **{result['event_name']}** "
                    f"(position {result['position']}). We'll let the organiser promote you "
                    "if a spot opens.")
         # On a DM card, flip Join → Leave Waitlist in place; a shared channel card
@@ -481,7 +481,7 @@ def _handle_component(body):
         eid = custom_id.split(':', 1)[1]
         ename, err = waitlist_leave_via_discord(eid, discord_id, _interaction_username(body), name)
         if err:
-            return _reply(f'⚠️ {err}')
+            return _reply(err)
         return jsonify({'type': UPDATE_MESSAGE, 'data': {
             'content': f"You've left the waitlist for **{ename}**. Changed your mind? Tap Join Waitlist.",
             'components': _waitlist_action_row(eid, on_waitlist=False)}})
@@ -534,8 +534,8 @@ def _handle_component(body):
         msg, err = report_result_via_discord(eid, ri, mi, discord_id, code, request.host_url,
                                              _interaction_username(body), name)
         if err:
-            return _update(f'⚠️ {err}')
-        return _reported(f'✅ {msg}', f"{request.host_url.rstrip('/')}/events/{eid}")
+            return _update(err)
+        return _reported(msg, f"{request.host_url.rstrip('/')}/events/{eid}")
 
     return _reply('That action is not available yet.')
 
@@ -555,7 +555,7 @@ def _handle_modal(body):
         if not posted:
             return _reply("I couldn't post here — check that I have permission to send "
                           "messages in this channel.")
-        return _reply(f"✅ Posted **{ename}** in this channel with a Register button. "
+        return _reply(f"Posted **{ename}** in this channel with a Register button. "
                       "It'll update automatically when registration fills or closes.")
 
     if custom_id.startswith('cbp_invite_modal:'):
@@ -563,7 +563,7 @@ def _handle_modal(body):
         msg, err = invite_player_via_discord(
             eid, discord_id, target_id, name, request.host_url, message,
             inviter_username=_interaction_username(body))
-        return _reply(f'⚠️ {err}' if err else f'✅ {msg}')
+        return _reply(err or msg)
 
     return _reply('That action is not available yet.')
 
