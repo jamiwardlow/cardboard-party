@@ -103,7 +103,9 @@ a { color: var(--accent); }
                 text-decoration: none; white-space: nowrap; letter-spacing: 0.01em;
                 color: var(--text);
                 text-shadow: 1.5px 0 #000, -1.5px 0 #000, 0 1.5px #000, 0 -1.5px #000,
-                             1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000; }
+                             1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000;
+                transition: color 0.12s; }
+.site-logo:hover { color: var(--accent); }  /* swords are currentColor, so they go green too */
 .nav-links a  { color: var(--muted); text-decoration: none; font-size: 0.9rem;
                 margin-right: 1rem; transition: color 0.12s; }
 .nav-links a:hover { color: var(--accent); }
@@ -1108,7 +1110,7 @@ h2, .mode-card strong, .event-comms summary, .round-header strong, .standings th
 .standings .rank-col, .stat-value { color: var(--yellow); }
 
 /* An <img> with ?v=asset_v, not a CSS background: static files cache for 30d and a bare URL keeps the old emblem. */
-.site-logo img { width: 1.35em; height: 1.35em; flex-shrink: 0; }
+.site-logo svg { width: 1.35em; height: 1.35em; flex-shrink: 0; }
 
 /* Printed sparkle field behind everything: sparse mixed stars and hearts, each tilted like scattered confetti, in the three
    inks, low enough in contrast that panels (solid --bg2) cover it. */
