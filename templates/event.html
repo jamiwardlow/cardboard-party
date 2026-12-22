@@ -173,49 +173,43 @@
   </section>
 
 
-  <section id="players" class="flow-block" data-section="players">
-    <h2 id="players-toggle" class="section-toggle" onclick="toggleSection('players')"
-        role="button" tabindex="0" aria-expanded="true">
-      Players <span id="player-count" class="badge"></span>
-      <span class="round-caret" aria-hidden="true">▾</span>
-    </h2>
-    <div id="players-body" class="section-body">
-      <p id="organizer-info" class="text-muted" style="font-size:0.85rem;margin:0 0 0.75rem"></p>
-      <div id="discord-role-controls" style="display:none;margin-bottom:0.7rem"></div>
-      <div id="player-actions" class="hidden">
-        <div class="inline-form">
-          <div class="autocomplete" style="flex:1 1 200px;min-width:0">
-            <input id="new-player-name" type="text" placeholder="Add player by name"
-                   autocomplete="off" oninput="onPlayerNameInput()"
-                   onblur="setTimeout(hidePlayerSuggestions, 150)" style="width:100%">
-            <ul id="player-suggestions" class="autocomplete-list hidden"></ul>
+  <details id="players" class="fold flow-block" data-section="players" open>
+    <summary><h2 class="sec">Players<small id="player-count"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
+    <div class="panel">
+      <p id="organizer-info" class="text-muted" style="font-size:0.85rem;margin:0;padding:12px 16px 0"></p>
+      <div id="player-actions" class="otools hidden">
+        <div id="discord-role-controls" class="dc" style="display:none"></div>
+        <div>
+          <form class="addp" onsubmit="event.preventDefault(); addPlayer()">
+            <div class="autocomplete">
+              <input id="new-player-name" type="text" placeholder="Add player by name"
+                     autocomplete="off" oninput="onPlayerNameInput()"
+                     onblur="setTimeout(hidePlayerSuggestions, 150)">
+              <ul id="player-suggestions" class="autocomplete-list hidden"></ul>
+            </div>
+            <button class="btn btn-sm" type="submit">Add</button>
+            <button class="link" type="button" id="btn-add-self" onclick="addSelf()">Add myself</button>
+          </form>
+          <div id="draft-seat-actions" class="hidden" style="margin-top:10px">
+            <button class="link" type="button" onclick="shuffleSeats()">Shuffle seats</button>
           </div>
-          <button class="btn btn-sm" onclick="addPlayer()">Add</button>
-          <button class="btn btn-sm" id="btn-add-self" onclick="addSelf()">+ Add myself</button>
-        </div>
-        <div id="draft-seat-actions" class="hidden" style="margin-top:0.5rem">
-          <button class="btn btn-sm" onclick="shuffleSeats()">Shuffle seats</button>
         </div>
       </div>
-      <input id="player-search" type="text" class="waitlist-search hidden"
+      <input id="player-search" type="text" class="plist-search hidden"
              placeholder="Search players — name or Discord" oninput="renderPlayers()">
-      <ul id="player-list" class="player-list"></ul>
+      <ul id="player-list" class="plist"></ul>
     </div>
-  </section>
+  </details>
 
 
-  <div id="waitlist-section" class="hidden flow-block" data-section="waitlist">
-    <h2 id="waitlist-toggle" class="section-toggle" onclick="toggleSection('waitlist')"
-        role="button" tabindex="0" aria-expanded="true">
-      Waitlist <span id="waitlist-count" class="badge">0</span>
-      <span class="round-caret" aria-hidden="true">▾</span>
-    </h2>
-    <div id="waitlist-body" class="section-body">
-      <input id="waitlist-search" type="text" class="waitlist-search"
+  <details id="waitlist-section" class="fold flow-block hidden" data-section="waitlist" open>
+    <summary><h2 class="sec">Waitlist<small id="waitlist-count">0</small></h2><span class="caret" aria-hidden="true">▾</span></summary>
+    <div class="panel">
+      <input id="waitlist-search" type="text" class="plist-search"
              placeholder="Search by name, email, or Discord" oninput="renderWaitlist()">
-      <ul id="waitlist-list" class="player-list"></ul>
+      <ul id="waitlist-list" class="plist"></ul>
     </div>
-  </div>
+  </details>
 
 
   {% if has_extra or has_comms %}
@@ -324,13 +318,12 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
 
 <!-- Player details modal (organiser actions for one player) -->
 <div id="player-details-modal" class="modal-backdrop hidden">
-  <div class="modal">
-    <h2 id="pd-title">Player</h2>
-    <p id="pd-discord" class="pd-discord"></p>
-    <div id="pd-actions" class="player-details-actions"></div>
-    <div class="modal-actions">
-      <button class="btn-link" onclick="closePlayerDetails()">Close</button>
-    </div>
+  <div class="panel pd" role="dialog" aria-labelledby="pd-title">
+    <button class="x" type="button" aria-label="Close" onclick="closePlayerDetails()">&times;</button>
+    <div class="pd-head" id="pd-head"></div>
+    <a class="link pd-prof hidden" id="pd-prof">View profile →</a>
+    <div id="pd-actions" class="pd-acts"></div>
+    <button class="link pd-drop hidden" type="button" id="pd-drop"></button>
   </div>
 </div>
 

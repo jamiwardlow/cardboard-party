@@ -49,16 +49,21 @@ def enrich_players_discord(event: dict) -> None:
     """Set each player's displayed `discord` to their account's handle (the source of
     truth), then show it only if it looks like a real handle — a single token. A
     value with a space is a display name typed into the old free-text field, not a
-    handle, so it's blanked. Mutates the response copy only; profiles read once/id."""
+    handle, so it's blanked. Also sets `picture`, the account's effective avatar
+    ('' for ghosts). Mutates the response copy only; profiles read once/id."""
     cache = {}
     for p in event.get('players', []):
         gid = p.get('google_id')
         handle = p.get('discord', '') or ''
+        prof = {}
         if gid:
             if gid not in cache:
-                cache[gid] = get_user_profile(gid).get('discord', '')
-            handle = cache[gid] or handle
+                cache[gid] = get_user_profile(gid)
+            prof = cache[gid]
+            handle = prof.get('discord', '') or handle
         p['discord'] = handle if (handle and ' ' not in handle) else ''
+        p['picture'] = (prof.get('avatar_url') or prof.get('google_picture')
+                        or prof.get('discord_picture') or '')
 
 
 def players_missing_discord_handle(event: dict) -> bool:

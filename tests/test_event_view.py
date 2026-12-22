@@ -65,3 +65,18 @@ def test_standings_carry_match_record_with_bye_as_win():
         view = build_event_view(event, current_user=None)
     rec = {s['id']: (s['wins'], s['losses'], s['draws']) for s in view['standings']}
     assert rec == {'a': (1, 0, 1), 'b': (0, 1, 0), 'c': (1, 0, 1)}
+
+
+def test_players_carry_effective_avatar_from_account():
+    """The Players list shows an avatar only when one exists: custom upload first,
+    then the provider picture; ghosts and picture-less accounts get none."""
+    profiles = {'g1': {'avatar_url': 'https://x/custom.jpg', 'google_picture': 'https://x/g.jpg'},
+                'g2': {'discord_picture': 'https://x/d.png'},
+                'g3': {}}
+    event = minimal_event(players=[
+        {'id': 'a', 'name': 'A', 'google_id': 'g1'}, {'id': 'b', 'name': 'B', 'google_id': 'g2'},
+        {'id': 'c', 'name': 'C', 'google_id': 'g3'}, {'id': 'd', 'name': 'Ghost'}])
+    with patch('event_view.get_user_profile', side_effect=lambda gid: profiles.get(gid, {})):
+        view = build_event_view(event, current_user=None)
+    pics = {p['id']: p.get('picture') for p in view['players']}
+    assert pics == {'a': 'https://x/custom.jpg', 'b': 'https://x/d.png', 'c': '', 'd': ''}

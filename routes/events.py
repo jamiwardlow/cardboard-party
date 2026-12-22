@@ -1593,7 +1593,8 @@ def api_discord_link(event_id):
     if not (did and guild_id and discord_api.is_user_guild_admin(guild_id, did)):
         return jsonify({'error': 'You can only connect a channel in a server you administer.'}), 403
     save_event(event_id, {'discord_channel_id': channel_id, 'discord_guild_id': guild_id,
-                          'discord_channel_name': str(data.get('channel_name', '')).strip()[:100]})
+                          'discord_channel_name': str(data.get('channel_name', '')).strip()[:100],
+                          'discord_guild_name': str(data.get('guild_name', '')).strip()[:100]})
     _log_action(event_id, 'discord', 'linked a Discord channel')
     return jsonify({'ok': True})
 
@@ -1609,7 +1610,7 @@ def api_discord_unlink(event_id):
     if gid and rid:
         discord_api.delete_guild_role(gid, rid)
     save_event(event_id, {'discord_channel_id': '', 'discord_guild_id': '',
-                          'discord_channel_name': '', 'discord_role_id': '',
+                          'discord_channel_name': '', 'discord_guild_name': '', 'discord_role_id': '',
                           'discord_role_name': '', 'discord_announce': None})
     _log_action(event_id, 'discord', 'disconnected Discord')
     return jsonify({'ok': True})
@@ -1879,7 +1880,7 @@ def player_profile(google_id):
         profile['name'] = saved['name']
     if saved.get('discord'):
         profile['discord'] = saved['discord']
-    # Effective avatar: custom upload if set, else the Google picture.
+    # Effective avatar: custom upload, else Google, else Discord picture.
     profile['picture'] = (saved.get('avatar_url') or saved.get('google_picture')
                           or saved.get('discord_picture') or '')
     profile['about'] = saved.get('about', '')

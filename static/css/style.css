@@ -307,6 +307,75 @@ details.fold > summary { list-style: none; display: flex; align-items: baseline;
 details.fold > summary::-webkit-details-marker { display: none; }
 details.fold .caret { color: var(--accent); font-size: 1.1rem; margin-left: 12px; transition: transform 0.12s; }
 details.fold:not([open]) .caret { transform: rotate(-90deg); }
+
+/* Players section (#35): plain list, organiser toolbar, check-in box, player modal. */
+.plist { list-style: none; margin: 0; padding: 4px 0; }
+.plist li { display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+            border-bottom: 1px solid var(--border); min-width: 0; }
+.plist li:last-child { border-bottom: 0; }
+.plist li:has(a.nm, button.nm):hover { background: var(--bg3); box-shadow: var(--keyline-sm-hover); }
+.plist li.empty { color: var(--muted); font-size: 0.88rem; }
+.plist .av { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
+             border: 2px solid var(--ink); }
+.plist .nm { font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden;
+             text-overflow: ellipsis; color: var(--text); background: none; border: 0; padding: 0;
+             font: inherit; font-weight: 600; cursor: pointer; text-align: left; min-width: 0; }
+span.nm { cursor: default; }
+.plist .nm:hover { color: var(--accent); }
+.plist span.nm:hover { color: var(--text); }
+.plist .hd { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.plist .hd.none { font-style: italic; opacity: 0.7; }
+.plist .sp { flex: 1; }
+.plist li.dr .nm { color: var(--muted); font-weight: 500; }
+.plist-search { display: block; width: calc(100% - 32px); margin: 12px 16px 4px; background: var(--bg);
+                color: var(--text); border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--border);
+                padding: 9px 12px; font: inherit; font-size: 0.85rem; }
+.plist-search:focus, .addp input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chk { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-label); font-weight: 700;
+       text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.62rem; color: var(--muted);
+       cursor: pointer; white-space: nowrap; background: none; border: 0; padding: 0; }
+.chk .box { width: 18px; height: 18px; border: 2px solid var(--accent); display: inline-flex;
+            align-items: center; justify-content: center; font-size: 0.75rem; color: var(--on-fill); }
+.chk.on { color: var(--accent); }
+.chk.on .box { background: var(--accent); }
+.otools { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; padding: 14px 16px;
+          border-bottom: 2px solid var(--ink); background: var(--bg3); margin: 5px 5px 0; }
+.dc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.dc .link { font-size: 0.85rem; }
+.dc-wide { flex-basis: 100%; }
+.dc-wide:empty { display: none; }
+#discord-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+#discord-announce { display: flex; }
+.dc-state { font-size: 0.82rem; color: var(--muted); }
+.dc-state b { color: var(--text); }
+.link.muted { color: var(--muted); }
+.pill.role { background: var(--violet-soft); color: var(--violet-text); }
+.addp { display: flex; gap: 10px; align-items: center; }
+.addp .autocomplete { flex: 1; min-width: 0; }
+.addp input { width: 100%; background: var(--bg); color: var(--text); border: 2px solid var(--ink);
+              box-shadow: inset 0 0 0 1px var(--border); padding: 9px 12px; font: inherit; font-size: 0.85rem; }
+.addp .link { white-space: nowrap; font-size: 0.85rem; margin-left: 10px; }
+.pd { width: 100%; max-width: 400px; padding: 22px 22px 20px; position: relative; }
+.pd .x { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--muted);
+         font-size: 1.3rem; cursor: pointer; }
+.pd .x:hover { color: var(--accent); }
+.pd-head { display: flex; align-items: center; gap: 14px; padding-right: 24px; min-width: 0; }
+.pd-head img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); object-fit: cover; flex-shrink: 0; }
+.pd-head h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; margin: 0;
+              line-height: 1; overflow-wrap: anywhere; }
+.pd-meta { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+.pd-meta:empty { display: none; }
+.pd-prof { display: inline-block; margin: 14px 0 0; font-size: 0.88rem; }
+.pd-acts { display: grid; gap: 8px; margin-top: 18px; }
+.pd-acts .btn { justify-content: flex-start; width: 100%; }
+.pd-drop { display: inline-block; margin-top: 16px; font-size: 0.88rem; color: var(--violet-text); }
+@media (max-width: 820px) {
+  .otools { grid-template-columns: 1fr; }
+  .addp { flex-wrap: wrap; }
+  .addp .link { flex-basis: 100%; margin-left: 0; text-align: left; }
+  .plist.org .hd { display: none; }
+  .plist li { gap: 10px; padding: 8px 12px; }
+}
 .ladder { list-style: none; margin: 0; padding: 0; }
 .rung { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center;
         padding: 9px 14px; border-bottom: 1px solid var(--border); }
@@ -534,14 +603,6 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                    border: 2px solid var(--ink); border-radius: var(--radius);
                    font-size: 0.9rem; font-family: var(--font-body); }
 .waitlist-search:focus { outline: none; border-color: var(--accent); }
-.waitlist-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0;
-                border-bottom: 1px solid var(--border); }
-.waitlist-row .wl-pos { flex: 0 0 1.6rem; text-align: right; color: var(--muted);
-                        font-family: var(--font-label); font-size: 0.7rem;
-                        font-variant-numeric: tabular-nums; }
-.waitlist-row .wl-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.waitlist-row .wl-meta { font-size: 0.75rem; color: var(--muted); }
-.waitlist-row .wl-actions { flex: 0 0 auto; display: flex; gap: 0.4rem; }
 .activity-log { list-style: none; padding: 0; margin: 0; }
 .activity-log li { display: flex; gap: 0.6rem; padding: 0.3rem 0; font-size: 0.85rem;
                    border-bottom: 1px solid var(--border); }
@@ -654,8 +715,6 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                           align-items: center; gap: 0.1rem 0;
                           padding: 0.55rem 1rem; border-bottom: 1px solid var(--border); }
 .pairings tr:last-child { border-bottom: none; }
-/* Organiser Discord panel (connect / announce / role controls) on the event page. */
-.discord-line { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; font-size: 0.9rem; }
 /* Server/channel dropdowns styled to match our pill buttons (purple border + soft fill). */
 .discord-select { padding: 0.3rem 0.7rem; font-size: 0.82rem; font-family: var(--font-body);
                   color: var(--text); background: var(--accent-soft);
@@ -698,26 +757,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .player-discord { font-size: 0.78rem; color: var(--muted); }
 /* Organisers have a Details button (which shows the handle); keep the row narrow on phones. */
 @media (max-width: 480px) { .player-discord.hide-mobile { display: none; } }
-.seat-badge { font-size: 0.72rem; font-weight: 600; font-family: var(--font-mono);
-              color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent);
-              border-radius: var(--radius-chip); padding: 0.05rem 0.5rem; margin-left: 0.25rem; }
 .dropped .player-name { text-decoration: line-through; color: var(--muted); }
-.drop-tag { font-family: var(--font-body); font-size: 0.68rem; text-transform: uppercase;
-            letter-spacing: 0.05em; color: var(--yellow); border: 1px solid var(--yellow);
-            background: var(--yellow-soft); border-radius: var(--radius-chip);
-            padding: 0.05rem 0.45rem; margin-left: 0.4rem; }
-.checkin-tag { font-size: 0.66rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
-            white-space: nowrap; border-radius: var(--radius-chip); padding: 0.05rem 0.5rem; }
-.checkin-tag.in  { color: var(--green); background: var(--green-soft); border: 1px solid var(--green); }
-.checkin-tag.out { color: var(--muted); background: var(--bg3); border: 1px solid var(--border); }
-.checkin-btn { flex-shrink: 0; }
-/* The "✓ Checked in" toggle reads as a confirmed/green state; click to undo. */
-.checkin-btn.checked { color: var(--green); border-color: var(--green);
-                       background: var(--green-soft); }
-.checkin-btn.checked:hover { border-color: var(--green); }
-.edit-name-btn { flex-shrink: 0; background: none; border: none; color: var(--muted);
-            padding: 0.1rem 0.35rem; font-size: 0.95rem; line-height: 1; cursor: pointer; }
-.edit-name-btn:hover { color: var(--text); }
 
 /* ── Add-player typeahead ─────────────────────────────────────────────────── */
 .autocomplete       { position: relative; }
@@ -1000,20 +1040,14 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .bot-dm-btns span { background: #4e5058; color: #fff; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 3px; }
 .bot-dm-btns span:first-child { background: #248046; }
 
-/* A player's pinned fixed-seat button reads as "set" with an accent outline. */
-.fixed-table-btn.has-fixed { border-color: var(--accent); color: var(--accent); }
-
 /* Player-details modal: stacked, full-width action buttons. */
 .pd-discord { color: var(--muted); font-size: 0.85rem; margin: 0.15rem 0 0; }
 .player-details-actions { display: flex; flex-direction: column; gap: 0.5rem;
                           margin: 0.75rem 0 1rem; }
 .player-details-actions .btn { width: 100%; justify-content: center; }
-.player-details-actions .pd-static { color: var(--muted); font-size: 0.9rem;
-                                     text-align: center; padding: 0.4rem 0; }
 
 /* Roomier tap targets on mobile for the player-details menu options — easier
-   to hit on a phone while running an event. (.checkin-btn/.player-details-btn
-   are .btn-sm, which now carries this sizing at every width.) */
+   to hit on a phone while running an event. */
 @media (max-width: 480px) {
   .player-details-actions { gap: 0.6rem; }
   .player-details-actions .btn { padding: 0.8rem 1rem; min-height: 3rem; font-size: 0.95rem; }
@@ -1178,7 +1212,7 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 /* Label face (Space Grotesk 700 caps) for app-authored chrome and numerals. Later in
    the file than each rule it touches, so it wins their font-weight. */
 h2, .mode-card strong, .round-header strong,
-.decklist-table th, .waitlist-row .wl-pos, .pairings td.vs,
+.decklist-table th, .pairings td.vs,
 .vs-label, .result-btn .score, .stat-value {
   font-weight: 700; }
 .stat-value { color: var(--accent); }

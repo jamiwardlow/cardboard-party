@@ -53,14 +53,13 @@ function _maybeAutoRegister() {
 // Standings is what's front-and-centre. Runs once (the user can re-expand).
 function applyStageCollapse() {
   if (eventStage() !== 'completed') return;
-  ['players', 'waitlist', 'activity'].forEach(name => {
-    const t = document.getElementById(name + '-toggle');
-    const b = document.getElementById(name + '-body');
-    if (!t || !b) return;
-    t.classList.add('collapsed');
-    b.classList.add('collapsed');
-    t.setAttribute('aria-expanded', 'false');
-  });
+  ['players', 'waitlist-section'].forEach(id => document.getElementById(id)?.removeAttribute('open'));
+  const t = document.getElementById('activity-toggle');
+  const b = document.getElementById('activity-body');
+  if (!t || !b) return;
+  t.classList.add('collapsed');
+  b.classList.add('collapsed');
+  t.setAttribute('aria-expanded', 'false');
 }
 
 async function deleteEvent() {
@@ -455,38 +454,41 @@ function renderDiscordRole() {
   if (!state.discord_channel_id) {
     // Not connected — offer the web channel picker (server → channel → Link).
     el.innerHTML = `
-      <div class="discord-line">
-        <button class="btn btn-sm" onclick="showChannelPicker()">Connect a Discord channel</button></div>
-      <div id="discord-picker" class="hidden" style="margin-top:0.5rem">
+      <button class="btn btn-sm" type="button" onclick="showChannelPicker()">Connect Discord</button>
+      <span class="dc-state">Post announcements and give players an event role.</span>
+      <div id="discord-picker" class="dc-wide hidden">
         <select id="dc-guild" class="discord-select" onchange="loadDiscordChannels()"><option value="">Select a server…</option></select>
-        <select id="dc-channel" class="discord-select" style="margin-left:0.4rem"><option value="">Select a channel…</option></select>
-        <button class="btn btn-sm" style="margin-left:0.4rem" onclick="linkDiscordChannel()">Link</button>
-        <span id="dc-msg" class="field-help" style="display:block;margin-top:0.35rem"></span>
-      </div>`;
+        <select id="dc-channel" class="discord-select"><option value="">Select a channel…</option></select>
+        <button class="btn btn-sm" type="button" onclick="linkDiscordChannel()">Link</button>
+      </div>
+      <span id="dc-msg" class="field-help dc-wide"></span>`;
     return;
   }
-  const chan = state.discord_channel_name ? '#' + state.discord_channel_name : 'a channel';
-  const roleBtns = state.discord_role_id
-    ? `<span class="role-tag">@${escapeHtml(state.discord_role_name || 'event role')}</span>
-       <button class="btn btn-sm" onclick="assignDiscordRole(true)">Re-sync role</button>
-       <button class="btn btn-sm btn-danger" onclick="removeDiscordRole()">Remove role</button>`
-    : `<button class="btn btn-sm" onclick="assignDiscordRole(false)">Create Discord role</button>`;
+  const chan = '#' + (state.discord_channel_name || 'channel');
+  const server = state.discord_guild_name ? ` on ${escapeHtml(state.discord_guild_name)}` : '';
+  const roleName = escapeHtml(state.discord_role_name || 'event role');
+  const role = state.discord_role_id
+    ? ` · role <span class="pill role">@${roleName}</span>` : '';
+  const roleLinks = state.discord_role_id
+    ? `<button class="link" type="button" onclick="assignDiscordRole(true)">Re-sync role</button>
+       <button class="link muted" type="button" onclick="removeDiscordRole()">Remove role</button>`
+    : `<button class="link" type="button" onclick="assignDiscordRole(false)">Create role</button>`;
   const roleCheckbox = state.discord_role_id
     ? `<label style="font-size:0.85rem;font-weight:400"><input type="checkbox" id="announce-mention">
-         @mention ${escapeHtml(state.discord_role_name || 'event role')}</label>`
+         @mention ${roleName}</label>`
     : '';
   el.innerHTML = `
-    <div class="discord-line"><strong>Discord:</strong> posting to ${escapeHtml(chan)}
-      <button class="btn btn-sm" onclick="showAnnounceForm()">Announce</button>
-      <button class="btn btn-sm btn-danger" onclick="unlinkDiscord()">Disconnect</button></div>
-    <div id="discord-announce" class="hidden" style="margin-top:0.5rem;max-width:420px;display:flex;flex-direction:column;gap:0.4rem">
+    <span class="dc-state"><b>${escapeHtml(chan)}</b>${server}${role}</span>
+    <button class="link" type="button" onclick="showAnnounceForm()">Post announcement</button>
+    ${roleLinks}
+    <button class="link muted" type="button" onclick="unlinkDiscord()">Disconnect</button>
+    <div id="discord-announce" class="dc-wide hidden" style="flex-direction:column;gap:0.4rem;max-width:420px">
       <textarea id="announce-msg" rows="2" placeholder="Optional message posted above the event card"
-                style="width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;font-family:inherit"></textarea>
+                style="width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);font-size:0.9rem;font-family:inherit"></textarea>
       ${roleCheckbox}
-      <div><button class="btn btn-sm" onclick="sendAnnounce()">Post announcement</button></div>
+      <div><button class="btn btn-sm" type="button" onclick="sendAnnounce()">Post</button></div>
     </div>
-    <div class="discord-line" style="margin-top:0.5rem">${roleBtns}</div>
-    <span id="dc-msg" class="field-help" style="display:block;margin-top:0.35rem"></span>`;
+    <span id="dc-msg" class="field-help dc-wide"></span>`;
 }
 
 async function showChannelPicker() {
@@ -529,9 +531,11 @@ async function linkDiscordChannel() {
   const channel_id = chSel.value;
   if (!channel_id) { document.getElementById('dc-msg').textContent = 'Choose a channel.'; return; }
   const channel_name = chSel.options[chSel.selectedIndex].dataset.name || '';
+  const gSel = document.getElementById('dc-guild');
+  const guild_name = gSel.options[gSel.selectedIndex].textContent || '';
   const res = await fetch(`/api/events/${EVENT_ID}/discord/link`, {
     method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ channel_id, guild_id: gid, channel_name }),
+    body: JSON.stringify({ channel_id, guild_id: gid, channel_name, guild_name }),
   });
   if (res.ok) await init();
   else { const e = await res.json().catch(() => ({})); document.getElementById('dc-msg').textContent = e.error || 'Link failed.'; }
@@ -1178,20 +1182,12 @@ function renderWaitlist() {
       (w.email || '').toLowerCase().includes(q) ||
       (w.discord || '').toLowerCase().includes(q)) : active;
   const body = document.getElementById('waitlist-list');
-  body.innerHTML = shown.map(w => {
-    // Compact row (avoids overlap on mobile): position + name, with the info and
-    // Promote/Remove actions tucked behind a Details button — like the roster.
-    const nameEl = w.google_id
-      ? `<a class="player-name" href="/players/${encodeURIComponent(w.google_id)}">${escapeHtml(w.name)}</a>`
-      : `<span class="player-name">${escapeHtml(w.name)}</span>`;
-    return `<li class="waitlist-row">
-      <span class="wl-pos">${active.indexOf(w) + 1}</span>
-      <span class="wl-info">${nameEl}</span>
-      <span class="wl-actions">
-        <button class="btn btn-sm player-details-btn" onclick="openWaitlistDetails('${w.id}')">Details</button>
-      </span>
-    </li>`;
-  }).join('') || '<p class="empty">No waitlisted players match your search.</p>';
+  body.innerHTML = shown.map(w => `<li>
+      <span class="hd">${active.indexOf(w) + 1}</span>
+      <button class="nm" type="button" onclick="openWaitlistDetails('${w.id}')">${escapeHtml(w.name)}</button>
+      ${w.discord ? `<span class="hd">${escapeHtml(atHandle(w.discord))}</span>` : ''}
+      <span class="sp"></span></li>`).join('')
+    || '<li class="empty">No waitlisted players match your search.</li>';
 }
 
 // Waitlist "Details" — info + Promote/Remove for one waitlisted player (mirrors
@@ -1511,11 +1507,21 @@ async function cutToTop(n) {
 
 // ── Players ────────────────────────────────────────────────────────────────────
 
+// '@handle' for a stored Discord handle ('' when none).
+function atHandle(h) { return h ? (h.startsWith('@') ? h : '@' + h) : ''; }
+
+// Avatar <img> only when the account has one — no placeholder (name sits flush left).
+function avatarImg(p) {
+  return p.picture ? `<img class="av" alt="" src="${escapeHtml(p.picture)}">` : '';
+}
+
 function renderPlayers() {
   const active = state.players.filter(p => !p.dropped);
-  document.getElementById('player-count').textContent = state.require_check_in
-    ? `${active.filter(p => p.checked_in).length}/${active.length} checked in`
-    : active.length;
+  const dropped = state.players.length - active.length;
+  document.getElementById('player-count').textContent =
+    (state.require_check_in && canManage()
+      ? `${active.filter(p => p.checked_in).length}/${active.length} checked in`
+      : `${active.length} playing`) + (dropped ? ` · ${dropped} dropped` : '');
   // Search box appears only for large rosters (> 20 players); it filters the list
   // by name or Discord handle without affecting the count above.
   const search = document.getElementById('player-search');
@@ -1526,82 +1532,72 @@ function renderPlayers() {
     ? state.players.filter(p => p.name.toLowerCase().includes(q)
                                 || (p.discord || '').toLowerCase().includes(q))
     : state.players;
-  document.getElementById('player-list').innerHTML = (shown.map(p => {
-    // Check-in stays inline as a single toggle: "Check in" → "✓ Checked in"
-    // (click again to undo). Non-managers see a read-only status tag.
-    let checkEl = '';
-    if (state.require_check_in && !p.dropped) {
-      if (canManage()) {
-        checkEl = p.checked_in
-          ? `<button class="btn btn-sm checkin-btn checked" title="Click to undo check-in" onclick="setCheckIn('${p.id}', false)">✓ Checked in</button>`
-          : `<button class="btn btn-sm checkin-btn" onclick="setCheckIn('${p.id}', true)">Check in</button>`;
-      } else {
-        checkEl = `<span class="checkin-tag ${p.checked_in ? 'in' : 'out'}">${p.checked_in ? 'checked in' : 'not checked in'}</span>`;
-      }
-    }
-    // Show the Discord handle inline on the row (organisers included) — a blank
-    // where a handle would be flags who won't get the bot's notifications.
-    const discord = p.discord
-      ? `<span class="player-discord${canManage() ? ' hide-mobile' : ''}">${escapeHtml(p.discord)}</span>` : '';
-    const isDraft = (state.format || '').toLowerCase() === 'draft';
-    const seatBadge = isDraft && p.seat ? `<span class="seat-badge">Seat ${p.seat}</span>` : '';
-    const profileLink = p.google_id
-      ? `<a class="player-name" href="/players/${encodeURIComponent(p.google_id)}">${escapeHtml(p.name)}</a>`
-      : `<span class="player-name">${escapeHtml(p.name)}</span>`;
-    const isMine = (myPlayer && myPlayer.id === p.id);
-    // Organisers get one "Player details" button (rename, decklist, fixed seat,
-    // drop) to keep the row compact — especially on mobile. A non-manager editing
-    // their own entry keeps just the inline rename pencil.
-    const detailsBtn = canManage()
-      ? `<button class="btn btn-sm player-details-btn" onclick="openPlayerDetails('${p.id}')">Details</button>`
+  const mgr = canManage();
+  const isDraft = (state.format || '').toLowerCase() === 'draft';
+  const list = document.getElementById('player-list');
+  list.classList.toggle('org', mgr);
+  list.innerHTML = (shown.map(p => {
+    // Organisers tap the name for the player modal; everyone else gets the profile link.
+    const name = mgr
+      ? `<button class="nm" type="button" onclick="openPlayerDetails('${p.id}')">${escapeHtml(p.name)}</button>`
+      : p.google_id
+        ? `<a class="nm" href="/players/${encodeURIComponent(p.google_id)}">${escapeHtml(p.name)}</a>`
+        : `<span class="nm">${escapeHtml(p.name)}</span>`;
+    // A missing handle is flagged for organisers: that player won't get bot notifications.
+    const hd = p.discord ? `<span class="hd">${escapeHtml(atHandle(p.discord))}</span>`
+             : (mgr ? '<span class="hd none">No Discord</span>' : '');
+    const seat = isDraft && p.seat ? `<span class="pill">Seat ${p.seat}</span>` : '';
+    const drop = p.dropped ? '<span class="pill dropped">Dropped</span>' : '';
+    const selfEdit = (!mgr && myPlayer && myPlayer.id === p.id)
+      ? `<button class="link" type="button" style="font-size:.8rem" onclick="renamePlayer('${p.id}')">Edit</button>` : '';
+    const chk = (mgr && state.require_check_in && !p.dropped)
+      ? `<button class="chk${p.checked_in ? ' on' : ''}" type="button" onclick="setCheckIn('${p.id}', ${!p.checked_in})">`
+        + `<span class="box">${p.checked_in ? '&#10003;' : ''}</span>${p.checked_in ? 'Checked in' : 'Check in'}</button>`
       : '';
-    const selfEditBtn = (!canManage() && isMine)
-      ? `<button class="btn btn-sm edit-name-btn" title="Edit display name" onclick="renamePlayer('${p.id}')">Edit</button>`
-      : '';
-    return `<li class="${p.dropped ? 'dropped' : ''}">
-      ${profileLink}${selfEditBtn}${discord}${seatBadge}${checkEl}${detailsBtn}
-    </li>`;
+    return `<li class="${p.dropped ? 'dr' : ''}">${avatarImg(p)}${name}${hd}${seat}${drop}${selfEdit}<span class="sp"></span>${chk}</li>`;
   }).join('')) || '<li class="empty">No players match your search.</li>';
 }
 
-// "Player details" modal — collapses the per-player organiser actions (rename,
-// decklist, fixed seat, drop/remove) so the roster row stays compact. Each action
-// closes the menu and runs the existing flow.
+// Player modal — opened by tapping a name (organisers). Each action closes the
+// modal and runs the existing flow.
 let pdPlayerId = null;
 function openPlayerDetails(playerId) {
   const p = state.players.find(x => x.id === playerId);
   if (!p) return;
   pdPlayerId = playerId;
-  document.getElementById('pd-title').textContent = p.name;
-  // textContent keeps the free-text handle safe without escaping.
-  const meta = document.getElementById('pd-discord');
-  meta.textContent = p.discord ? `Discord: ${p.discord}` : '';
-  meta.style.display = p.discord ? '' : 'none';
-  const acts = [`<button class="btn" onclick="pdRun('rename')">Edit display name</button>`];
+  const meta = [atHandle(p.discord)];
+  if (state.require_check_in && !p.dropped) meta.push(p.checked_in ? 'Checked in' : 'Not checked in');
+  if (p.dropped) meta.push('Dropped');
+  document.getElementById('pd-head').innerHTML = `${avatarImg(p)}
+    <div><h3 id="pd-title">${escapeHtml(p.name)}</h3>
+    <div class="pd-meta">${escapeHtml(meta.filter(Boolean).join(' · '))}</div></div>`;
+  const prof = document.getElementById('pd-prof');
+  prof.classList.toggle('hidden', !p.google_id);
+  if (p.google_id) prof.href = `/players/${encodeURIComponent(p.google_id)}`;
+  const acts = [`<button class="btn" type="button" onclick="pdRun('rename')">Edit display name</button>`];
   if (state.requires_decklists && !p.dropped) {
     if (!p.has_decklist) {
-      acts.push(`<button class="btn" onclick="pdRun('decklist')">Add decklist</button>`);
+      acts.push(`<button class="btn" type="button" onclick="pdRun('decklist')">Add decklist</button>`);
     } else {
       const flagged = p.decklist_status === 'errors' || p.decklist_status === 'warnings';
-      acts.push(`<button class="btn" onclick="pdRun('decklist')">${flagged ? 'View decklist — flagged' : 'View decklist'}</button>`);
+      acts.push(`<button class="btn" type="button" onclick="pdRun('decklist')">${flagged ? 'View decklist — flagged' : 'View decklist'}</button>`);
     }
   }
   if (isDraftPreRound1() && !p.dropped) {
     const seatLabel = p.seat ? `Set seat (currently ${p.seat})` : 'Set seat';
-    acts.push(`<button class="btn" onclick="pdRun('seat')">${seatLabel}</button>`);
+    acts.push(`<button class="btn" type="button" onclick="pdRun('seat')">${seatLabel}</button>`);
   }
   if (state.tables_enabled && !p.dropped) {
-    const label = p.fixed_table ? `Fixed seat: Table ${p.fixed_table}` : 'Set fixed seat';
-    acts.push(`<button class="btn" onclick="pdRun('fixed')">${label}</button>`);
-  }
-  if (!state.rounds.length) {
-    acts.push(`<button class="btn btn-danger" onclick="pdRun('remove')">Remove from event</button>`);
-  } else if (p.dropped) {
-    acts.push(`<button class="btn" onclick="pdRun('undrop')">Un-drop</button>`);
-  } else {
-    acts.push(`<button class="btn btn-danger" onclick="pdRun('drop')">Drop</button>`);
+    const label = p.fixed_table ? `Fixed seat: Table ${p.fixed_table}` : 'Fixed seat';
+    acts.push(`<button class="btn" type="button" onclick="pdRun('fixed')">${label}</button>`);
   }
   document.getElementById('pd-actions').innerHTML = acts.join('');
+  const [action, label] = !state.rounds.length ? ['remove', 'Remove from event']
+                        : p.dropped ? ['undrop', 'Un-drop'] : ['drop', 'Drop'];
+  const dropBtn = document.getElementById('pd-drop');
+  dropBtn.textContent = label;
+  dropBtn.onclick = () => pdRun(action);
+  dropBtn.classList.remove('hidden');
   document.getElementById('player-details-modal').classList.remove('hidden');
 }
 
