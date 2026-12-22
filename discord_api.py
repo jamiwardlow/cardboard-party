@@ -20,7 +20,7 @@ API = 'https://discord.com/api/v10'
 # (≈ our purple) and green from the available styles.
 BRAND_PURPLE = 0x9C57E7   # --violet
 BRAND_PINK = 0xF2E52E     # --yellow (attention: event full)
-BRAND_GREEN = 0x95E6BB    # --accent mint (open / success)
+BRAND_GREEN = 0x64D6AF    # --accent jade (open / success)
 
 # Button styles: 1 primary (blurple), 2 secondary (grey), 3 success (green),
 # 4 danger (red), 5 link.
