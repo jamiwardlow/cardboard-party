@@ -131,8 +131,7 @@ def test_organiser_round_tools(playwright, app):
             pg.wait_for_selector('#tiles .tile')
             assert pg.locator('#racts .btn-hero').inner_text() == 'Release pairings'
             assert 'btn-hero' not in pg.locator('#yours-report').get_attribute('class')
-            assert pg.locator('#clock-label').text_content() == 'Round time'
-            assert pg.locator('#clock-start').is_visible()
+            assert not pg.locator('#round-timer').is_visible()   # no clock until pairings are out
             assert pg.locator('#tiles button.tile').count() == 3
             assert pg.locator('#tiles .tile.bye').evaluate('e => e.tagName') == 'DIV'
             pg.locator('#tiles button.tile').nth(1).click()
