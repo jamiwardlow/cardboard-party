@@ -997,32 +997,57 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .bot-grid { display: grid; gap: 1.25rem;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .bot-hero { display: grid; gap: 2rem; align-items: center;
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            background: var(--bg2); border: 2px solid var(--ink); box-shadow: var(--keyline-md);
+            padding: 1.75rem; }
 @media (max-width: 820px) { .bot-hero { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .bot-hero { padding: 1rem 1rem 1.25rem; } }
 .bot-hero h1 { font-family: var(--font-display); font-weight: 800; line-height: 1.05;
                font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0 0 0.75rem; }
 .bot-hero p { font-size: 1.1rem; max-width: 34rem; margin: 0; }
-.bot-door { display: flex; flex-direction: column; gap: 0.6rem; }
+.bot-door { display: flex; flex-direction: column; gap: 0.5rem; }
+/* 275px min: below ~930px the doors go two-across rather than squeeze three. */
+.bot-doors { grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); }
 .bot-door h2 { margin: 0; }
 .bot-door p { margin: 0; color: var(--muted); flex: 1; }
 .bot-door .btn { align-self: flex-start; }
 .bot-community { display: flex; align-items: center; gap: 0.8rem; }
+.bot-community .discord-card-body { min-width: 0; }
+/* 0.9rem (root is 18px) keeps the server name on its card at three-across. */
+.bot-community .discord-card-name { font-size: 0.9rem; overflow-wrap: anywhere; }
 .btn-discord { --fill: #5865f2; color: #fff; }  /* brand colour; still turns matcha on hover */
-.bot-flow > div { border-left: 3px solid var(--yellow); padding: 0.2rem 0 0.2rem 0.9rem; }
+.bot-flow-panel h2 { margin-bottom: 1rem; }
+.bot-flow { counter-reset: step; }
+.bot-flow > div { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; }
+.bot-flow > div::before { counter-increment: step; content: counter(step); grid-row: span 2;
+  font-family: var(--font-label); font-size: 0.85rem; color: var(--on-fill); background: var(--green);
+  width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border: 2px solid var(--ink); }
 .bot-flow b { display: block; }
 .bot-flow span, .bot-cmds span { color: var(--muted); font-size: 0.95rem; }
 .bot-cmds { list-style: none; margin: 0; padding: 0; }
-.bot-cmds li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.75rem;
+/* 440px min: the panels stack until each is wide enough for the 12.5rem chip column. */
+.bot-cmd-grid { align-items: start;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+.bot-cmds li { display: grid; gap: 0.75rem;
                padding: 0.6rem 0; border-top: 1px solid var(--border); }
 .bot-cmds li:first-child { border-top: 0; }
 @media (max-width: 560px) { .bot-cmds li { grid-template-columns: 1fr; gap: 0.2rem; } }
-.bot-tip { margin-top: 1rem; background: var(--bg); border: 1px dashed var(--border);
+/* Two columns only above the phone breakpoint, or it beats the rule above. */
+@media (min-width: 561px) { .bot-cmds li { grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+                                           align-items: baseline; } }
+.bot-cmds code { justify-self: start; }
+.bot-tip { margin-top: 1rem; background: var(--bg); border: 1px solid var(--border);
            padding: 0.8rem 1rem; font-size: 0.92rem; color: var(--muted); }
 .bot-tip strong { color: var(--text); }
-.bot-tip summary { cursor: pointer; color: var(--accent); margin-top: 0.5rem; }
+.bot-tip summary { cursor: pointer; color: var(--accent); margin-top: 0.5rem; list-style: none;
+                   display: inline-flex; gap: 0.4rem; align-items: center; }
+.bot-tip summary::-webkit-details-marker { display: none; }
+.bot-tip summary::before { content: ""; width: 0.45rem; height: 0.45rem; border: solid var(--accent);
+  border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+.bot-tip details[open] summary::before { transform: rotate(45deg); }
 .bot-tip details p { margin: 0.4rem 0 0; }
 /* Static picture of a PartyBot pairing DM, in Discord's own dark colours. */
-.bot-dm { background: #313338; border: 2px solid var(--ink); box-shadow: var(--keyline-md);
+.bot-dm { background: #313338; border: 2px solid var(--ink);
           padding: 1rem; font-family: system-ui, sans-serif; color: #dbdee1; }
 .bot-dm-who { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
 .bot-dm-who b { color: #fff; }
