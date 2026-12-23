@@ -156,39 +156,21 @@
 </section>
 
 <section class="tabpanel" role="tabpanel" id="p-standings" aria-labelledby="t-standings" hidden>
-      <details class="fold" id="standings" open>
-        <summary><h2 class="sec">Standings<small id="standings-after"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
-        <div class="panel"><ol class="ladder" id="standings-ladder"></ol></div>
-      </details>
-    
+<div class="sgrid">
+<div>
+  <details class="fold" id="standings" open>
+    <summary><h2 class="sec">Standings<small id="standings-after"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
+    <div class="panel"><ol class="ladder" id="standings-ladder"></ol></div>
+  </details>
+
   <details id="players" class="fold flow-block" data-section="players" open>
     <summary><h2 class="sec">Players<small id="player-count"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
     <div class="panel">
-      <p id="organizer-info" class="text-muted" style="font-size:0.85rem;margin:0;padding:12px 16px 0"></p>
-      <div id="player-actions" class="otools hidden">
-        <div id="discord-role-controls" class="dc" style="display:none"></div>
-        <div>
-          <form class="addp" onsubmit="event.preventDefault(); addPlayer()">
-            <div class="autocomplete">
-              <input id="new-player-name" type="text" placeholder="Add player by name"
-                     autocomplete="off" oninput="onPlayerNameInput()"
-                     onblur="setTimeout(hidePlayerSuggestions, 150)">
-              <ul id="player-suggestions" class="autocomplete-list hidden"></ul>
-            </div>
-            <button class="btn btn-sm" type="submit">Add</button>
-            <button class="link" type="button" id="btn-add-self" onclick="addSelf()">Add myself</button>
-          </form>
-          <div id="draft-seat-actions" class="hidden" style="margin-top:10px">
-            <button class="link" type="button" onclick="shuffleSeats()">Shuffle seats</button>
-          </div>
-        </div>
-      </div>
       <input id="player-search" type="text" class="plist-search hidden"
              placeholder="Search players — name or Discord" oninput="renderPlayers()">
       <ul id="player-list" class="plist"></ul>
     </div>
   </details>
-
 
   <details id="waitlist-section" class="fold flow-block hidden" data-section="waitlist" open>
     <summary><h2 class="sec">Waitlist<small id="waitlist-count">0</small></h2><span class="caret" aria-hidden="true">▾</span></summary>
@@ -198,9 +180,31 @@
       <ul id="waitlist-list" class="plist"></ul>
     </div>
   </details>
+</div>
 
-
-{# waitlist is inside pw #}</section>
+<aside class="side">
+  <p id="organizer-info" class="panel"></p>
+  <div id="player-actions" class="panel hidden">
+    <h3>Add a player</h3>
+    <p>For people without an account. Tap a name in the list to edit, seat or drop them.</p>
+    <form class="addp" onsubmit="event.preventDefault(); addPlayer()">
+      <div class="autocomplete">
+        <input id="new-player-name" type="text" placeholder="Add player by name"
+               autocomplete="off" oninput="onPlayerNameInput()"
+               onblur="setTimeout(hidePlayerSuggestions, 150)">
+        <ul id="player-suggestions" class="autocomplete-list hidden"></ul>
+      </div>
+      <button class="btn btn-sm" type="submit">Add</button>
+      <button class="link" type="button" id="btn-add-self" onclick="addSelf()">Add myself</button>
+    </form>
+    <div id="draft-seat-actions" class="hidden" style="margin-top:10px">
+      <button class="link" type="button" onclick="shuffleSeats()">Shuffle seats</button>
+    </div>
+    <div id="discord-role-controls" class="dc" style="display:none"></div>
+  </div>
+</aside>
+</div>
+</section>
 
 <section class="tabpanel" role="tabpanel" id="p-info" aria-labelledby="t-info" hidden>
   {% if has_extra or has_comms %}

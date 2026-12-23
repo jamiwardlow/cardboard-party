@@ -120,6 +120,21 @@ def test_standings_ladder(page):
     assert 'Ana Ruiz' in first and '2-0-0' in first
 
 
+def test_player_standings_names_link_to_profiles(page):
+    """#39: players get profile links; ghosts are plain text; one name style in both lists."""
+    page.locator('#t-standings').click()
+    links = page.locator('#standings-ladder a.player-name')
+    assert links.count() == 1                       # only Ana has an account
+    assert links.first.get_attribute('href') == '/players/test_uid'
+    assert page.locator('#standings-ladder button.player-name').count() == 0
+    names = page.locator('#standings-ladder .player-name')
+    assert names.count() == 8                       # ghosts: plain text, same style
+    styles = names.evaluate_all(
+        'es => es.map(e => [getComputedStyle(e).fontWeight, getComputedStyle(e).textDecorationLine])')
+    assert set(map(tuple, styles)) == {('600', 'none')}
+    assert page.locator('#players').is_hidden()     # live: standings replace the roster
+
+
 def test_player_sees_no_round_tools(page):
     assert page.locator('#rlist .racts').count() == 0
     assert not page.locator('#clock-restart').is_visible()
@@ -150,6 +165,16 @@ def test_organizer_round_tools(playwright, app):
             assert not pg.locator('#round-timer').is_visible()   # no clock until pairings are out
             assert pg.locator(f'{LIVE} button.tile').count() == 3
             assert pg.locator(f'{LIVE} .tile.bye').evaluate('e => e.tagName') == 'DIV'
+            pg.locator('#t-standings').click()
+            names = pg.locator('#standings-ladder button.player-name')
+            assert names.count() == 8                   # every player, ghosts included
+            assert pg.locator('#standings-ladder a.player-name').count() == 0
+            assert names.first.evaluate('e => getComputedStyle(e).fontWeight') == '600'
+            names.nth(1).click()
+            assert pg.locator('#player-details-modal').is_visible()
+            pg.locator('#player-details-modal .x').click()
+            assert 'Tap a name' in pg.locator('#player-actions').inner_text()
+            pg.locator('#t-rounds').click()
             pg.locator(f'{LIVE} button.tile').nth(1).click()
             assert pg.locator('#match-modal').is_visible()
             assert pg.locator('#mm-title').inner_text().startswith('Table 2')

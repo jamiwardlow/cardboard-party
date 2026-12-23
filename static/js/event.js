@@ -239,6 +239,7 @@ function renderTabs() {
   document.getElementById('t-org').classList.toggle('hidden', !canManage());
   document.getElementById('rnext').classList.toggle('hidden', started || canManage());
   document.getElementById('standings').classList.toggle('hidden', !started);
+  document.getElementById('players').classList.toggle('hidden', started);
   if (!activeTab || !tabVisible(activeTab)) showTab(landingTab());
 }
 
@@ -1377,7 +1378,7 @@ function playerNameHtml(id, displayName) {
   const name = displayName !== undefined ? displayName : (p ? p.name : id);
   return p && p.google_id
     ? `<a class="player-name" href="/players/${encodeURIComponent(p.google_id)}">${escapeHtml(name)}</a>`
-    : escapeHtml(name);
+    : `<span class="player-name">${escapeHtml(name)}</span>`;
 }
 
 // ── Playoff bracket helpers ──────────────────────────────────────────────────
@@ -1743,10 +1744,14 @@ function renderStandings() {
   }
   const cut = state.structure === 'swiss_top_cut' ? (state.cut_size || state.planned_cut_size || 0) : 0;
   const pct = v => v == null ? '—' : (v * 100).toFixed(1);
+  // Organizers tap a name for the player modal; everyone else gets the profile link.
+  const name = s => canManage()
+    ? `<button class="player-name" type="button" onclick="openPlayerDetails('${s.id}')">${escapeHtml(s.name)}</button>`
+    : playerNameHtml(s.id, s.name);
   ladder.innerHTML = (standings || []).map((s, i) => `
     <li class="rung${i < cut ? ' top' : ''}${s.dropped ? ' out' : ''}">
       <span class="pos">${i + 1}</span>
-      <span class="nm"><span>${playerNameHtml(s.id, s.name)}<small>OMW ${pct(s.omw)} · GW ${pct(s.gw)}</small></span>${s.dropped ? '<span class="pill dropped">Dropped</span>' : ''}</span>
+      <span class="nm"><span>${name(s)}<small>OMW ${pct(s.omw)} · GW ${pct(s.gw)}</small></span>${s.dropped ? '<span class="pill dropped">Dropped</span>' : ''}</span>
       <span class="pts"><b>${s.points}</b><small>${s.wins ?? 0}-${s.losses ?? 0}-${s.draws ?? 0}</small></span>
     </li>${i === cut - 1 && standings.length > cut ? `<li class="cutline">Top ${cut} cut</li>` : ''}`).join('');
 }
