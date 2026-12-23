@@ -57,3 +57,21 @@ def test_bracket_loser_is_top_cut_not_champion(client):
                                  [_m('p0', 'p2', 'p2', stage='bracket')]])
     h = _history(client, [done])['done']
     assert h['top_cut'] == 2 and h['champion'] is False
+
+
+def test_finished_during_semifinals_is_not_champion(client):
+    # Organizer marked the event finished before the final was played.
+    semis = minimal_event(id='s', players=_players(8), status='finished', num_rounds=1,
+                          rounds=[[_m('p0', 'p1', 'p0'), _m('p2', 'p3', 'p2'),
+                                   _m('p4', 'p5', 'p4'), _m('p6', 'p7', 'p6')],
+                                  [_m('p0', 'p2', 'p0', stage='bracket'),
+                                   _m('p4', 'p6', 'p4', stage='bracket')]])
+    assert _history(client, [semis])['s']['champion'] is False
+
+
+def test_single_elim_draft_is_not_a_cut(client):
+    # Single-elim drafts tag round 1 as bracket: there is no Swiss part to cut from.
+    se = minimal_event(id='se', players=_players(4), structure='single_elim', num_rounds=2,
+                       rounds=[[_m('p0', 'p1', 'p0', 'bracket'), _m('p2', 'p3', 'p2', 'bracket')]])
+    h = _history(client, [se])['se']
+    assert h['top_cut'] == 0 and h['round'] == 1

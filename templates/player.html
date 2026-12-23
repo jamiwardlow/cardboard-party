@@ -182,7 +182,7 @@
         {%- if h.wins + h.losses + h.draws %}
         <div class="wlbar">{% if h.wins %}<i class="w" style="flex:{{ h.wins }}"></i>{% endif %}{% if h.losses %}<i class="l" style="flex:{{ h.losses }}"></i>{% endif %}{% if h.draws %}<i class="d" style="flex:{{ h.draws }}"></i>{% endif %}</div>
         {%- endif %}</td>
-      <td class="tb r hide-mobile">{% if h.omw is none %}—{% else %}{{ pct(h.omw) }} · {{ pct(h.gw) }} · {{ pct(h.ogw) }}{% endif %}</td>
+      <td class="tb r hide-mobile">{% if h.omw is none or not h.finished %}—{% else %}{{ pct(h.omw) }} · {{ pct(h.gw) }} · {{ pct(h.ogw) }}{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>

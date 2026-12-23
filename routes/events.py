@@ -666,6 +666,14 @@ def api_update_event(event_id):
     if ('best_of' in updates and updates['best_of'] != e.get('best_of', 3)
             and e.get('rounds')):
         return jsonify({'error': 'Match format cannot be changed after rounds have been paired'}), 400
+    if 'num_rounds' in updates:
+        # Lowering the round count ends the Swiss early, but never below what's
+        # already paired: that would leave an orphaned "Round 4 of 3".
+        paired = sum(1 for r in e.get('rounds') or [] if not is_bracket_round(r))
+        wanted = updates['num_rounds'] or default_num_rounds(len(e.get('players') or []))
+        if wanted < paired:
+            return jsonify({'error': f'{paired} rounds have already been paired; '
+                                     f'the number of rounds can\'t be set below {paired}'}), 400
     old_format = e.get('validation_format', 'none')
     old_policy = {k: e.get(k) for k in _PRINT_POLICY_KEYS}
     save_event(event_id, updates)
@@ -1856,18 +1864,22 @@ def player_profile(google_id):
         bracket = [r for r in rounds if is_bracket_round(r)]
         finished = event_complete(e)
         if bracket:
-            champion = finished and bracket[-1][0].get('winner_id') == player['id']
+            # Only a decided final (one match) names a champion.
+            final = bracket[-1]
+            champion = finished and len(final) == 1 and final[0].get('winner_id') == player['id']
         else:
             champion = finished and rank == 1
+        # Single-elim drafts are all bracket from round 1: no Swiss part, so no cut.
+        cut = bracket if rounds and not is_bracket_round(rounds[0]) else []
         event_history.append({
             'format': e.get('format', ''), 'type': e.get('event_type', ''),
             'finished': finished,
-            'round': len(rounds) - len(bracket),
+            'round': len(rounds) - len(cut),
             'num_rounds': e.get('num_rounds') or default_num_rounds(len(e['players'])),
             # Size of the cut the player made (8 for Top 8), 0 if they missed it.
-            'top_cut': len(bracket[0]) * 2 if any(
+            'top_cut': len(cut[0]) * 2 if any(
                 player['id'] in (m.get('player1_id'), m.get('player2_id'))
-                for r in bracket for m in r) else 0,
+                for r in cut for m in r) else 0,
             'champion': champion,
             'id': e['id'], 'name': e['name'], 'date': e.get('date', ''),
             'rank': rank, 'total': len(standings),
