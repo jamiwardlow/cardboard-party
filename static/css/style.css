@@ -116,6 +116,16 @@ a { color: var(--accent); }
 .avatar       { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
                 border: 2px solid var(--ink); }
 .user-name    { font-size: 0.88rem; color: var(--muted); }
+/* PartyBot ring chip (#41): a square badge, not a button. Dusty --keyline-ring
+   via --keyline-sm, matcha on hover like every other control. */
+.bot-chip     { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.75rem;
+                font-family: var(--font-label); font-size: 0.72rem; text-transform: uppercase;
+                letter-spacing: 0.05em; text-decoration: none; white-space: nowrap;
+                color: var(--text); background: var(--bg3); box-shadow: var(--keyline-sm);
+                transition: color 0.12s, box-shadow 0.12s; }
+.bot-chip:hover { color: var(--accent); box-shadow: var(--keyline-sm-hover); }
+.bot-chip svg { width: 16px; height: 12px; fill: currentColor; }
+.profile-signout { display: inline; margin: 0 0 0 0.5rem; }
 
 /* ── Main layout ──────────────────────────────────────────────────────────── */
 .page-main    { max-width: 1100px; margin: 0 auto;
@@ -930,6 +940,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
   :root { --page-pad: 1rem; }
   .two-col { grid-template-columns: 1fr; }
   .user-name { display: none; }
+  .bot-chip { padding: 0.45rem 0.6rem; }
+  .bot-chip-label { display: none; }
   .page-header { gap: 0.75rem; }
   .page-header h1 { font-size: 1.6rem; }
   .card-grid { grid-template-columns: 1fr; }
@@ -953,18 +965,16 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
   .tc-meta input[type="date"],
   .tc-meta input[type="time"] { width: auto; max-width: 100%; align-self: flex-start; }
 
-  /* Let the nav wrap to a second line rather than overflow (admins have extra
-     links: Organizers / Users / Settings + Webhooks + Sign out). */
+  /* Let the nav wrap to a second line rather than overflow: players and
+     signed-out visitors fit on one line at 375px, admins' Organizers / Users wrap. */
   .nav-inner   { flex-wrap: wrap; height: auto; min-height: 56px;
                  gap: 0.5rem 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
-  /* flex-basis:100% forces the logo onto its own line; everything else
-     (Decklists, admin links, sign-in/user) wraps to the line below it. */
   /* vw-scaled (not a fixed rem) because the label font is wide per
      character — a size that fits "CARDBOARD PARTY" at 700px would overflow
      narrower phones, and a clamp() max just moves the overflow to wherever
      the max kicks in. Scaling continuously keeps a margin at every width,
      including where --page-pad itself steps down below. */
-  .site-logo   { flex: 0 0 100%; font-size: min(1.8rem, 6.8vw); }
+  .site-logo   { font-size: min(1.8rem, 6.8vw); }
   .nav-links a { margin-right: 0.75rem; font-size: 0.85rem; }
   .nav-user    { gap: 0.5rem; }
 }
