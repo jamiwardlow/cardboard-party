@@ -57,3 +57,26 @@ def test_update_event_caps_entry_cost(auth_client):
     assert resp.status_code == 200
     saved = mock_save.call_args[0][1]
     assert len(saved['entry_cost']) == _MAX
+
+
+def _put_rounds(auth_client, n, rounds):
+    evt = minimal_event(rounds=rounds)
+    with patch('routes.events.get_event', return_value=evt), \
+         patch('routes.events.save_event') as mock_save, \
+         patch('routes.events.is_admin', return_value=False):
+        resp = auth_client.put('/api/events/evt1', json={'num_rounds': n})
+    return resp, mock_save
+
+
+def test_update_num_rounds_can_end_swiss_early(auth_client):
+    three = [[{'player1_id': 'a', 'player2_id': 'b', 'winner_id': 'a'}]] * 3
+    resp, mock_save = _put_rounds(auth_client, 3, three)
+    assert resp.status_code == 200
+    assert mock_save.call_args[0][1]['num_rounds'] == 3
+
+
+def test_update_num_rounds_refuses_below_paired(auth_client):
+    three = [[{'player1_id': 'a', 'player2_id': 'b', 'winner_id': None}]] * 3
+    resp, mock_save = _put_rounds(auth_client, 2, three)
+    assert resp.status_code == 400
+    mock_save.assert_not_called()
