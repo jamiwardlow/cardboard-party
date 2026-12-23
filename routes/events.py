@@ -1852,7 +1852,23 @@ def player_profile(google_id):
             player['id'], e.get('rounds', []), count_byes=True)
 
         standing = next((s for s in standings if s['id'] == player['id']), {})
+        rounds = e.get('rounds', [])
+        bracket = [r for r in rounds if is_bracket_round(r)]
+        finished = event_complete(e)
+        if bracket:
+            champion = finished and bracket[-1][0].get('winner_id') == player['id']
+        else:
+            champion = finished and rank == 1
         event_history.append({
+            'format': e.get('format', ''), 'type': e.get('event_type', ''),
+            'finished': finished,
+            'round': len(rounds) - len(bracket),
+            'num_rounds': e.get('num_rounds') or default_num_rounds(len(e['players'])),
+            # Size of the cut the player made (8 for Top 8), 0 if they missed it.
+            'top_cut': len(bracket[0]) * 2 if any(
+                player['id'] in (m.get('player1_id'), m.get('player2_id'))
+                for r in bracket for m in r) else 0,
+            'champion': champion,
             'id': e['id'], 'name': e['name'], 'date': e.get('date', ''),
             'rank': rank, 'total': len(standings),
             'wins': wins, 'losses': losses, 'draws': draws,

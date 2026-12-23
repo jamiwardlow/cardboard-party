@@ -1301,3 +1301,31 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 
 /* Dense lists sit on solid ground so the sparkle field never runs under a name. */
 .standings, .player-list { background: var(--bg); }
+
+/* Profile event history (#43). Its own class so event-page .standings is untouched. */
+table.hist { width: 100%; border-collapse: collapse; background: var(--bg); }
+.hist th { font-family: var(--font-label); text-transform: uppercase; font-size: 0.66rem; color: var(--muted);
+           text-align: left; padding: 0.5rem 0.75rem; border-bottom: 2px solid var(--border); letter-spacing: .04em; }
+.hist td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.9rem; }
+.hist tr.yr td { font-family: var(--font-label); font-size: 0.7rem; color: var(--yellow); text-transform: uppercase;
+                 padding-top: 1rem; letter-spacing: .06em; }
+.hist .date { font-family: var(--font-label); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.hist .ev a { font-weight: 600; }
+.hist .ev .meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.1rem; }
+.hist .fin { font-family: var(--font-label); color: var(--accent); font-size: 1rem; white-space: nowrap; }
+.hist .fin small { color: var(--muted); font-size: 0.72rem; }
+.hist .rec { white-space: nowrap; font-family: var(--font-label); }
+.hist .rec .wlbar { width: 84px; height: 4px; margin-top: 0.3rem; }
+.hist .tb { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+.hist .r { text-align: right; }
+.hist .ev .pill { display: inline-block; vertical-align: 2px; margin-left: 0.35rem; }
+.pill.champ { background: var(--yellow-soft); color: var(--yellow); }
+.pill.live { background: var(--green-soft); color: var(--green); }
+.pill.top { background: var(--violet-soft); color: var(--violet-text); }
+@media (max-width: 700px) {
+  .table-wrap table.hist { min-width: 0; }
+  .hist .hide-mobile, .hist .ev .meta .fmt { display: none; }
+  .hist .ev .pill { display: table; margin: 0.25rem 0 0; }
+  .hist .rec .wlbar { width: 100%; }
+  .hist td, .hist th { padding-left: 0.4rem; padding-right: 0.4rem; }
+}

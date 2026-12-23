@@ -145,25 +145,44 @@
 <div class="text-panel">
 <h2>Event history</h2>
 {% if event_history %}
+{% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+{# history is newest-first, so counting year changes counts distinct years #}
+{% set yc = namespace(last=None, n=0) %}
+{% for h in event_history %}{% if h.date[:4] != yc.last %}{% set yc.last = h.date[:4] %}{% set yc.n = yc.n + 1 %}{% endif %}{% endfor %}
+{% macro pct(v) %}{% if v is not none %}{{ "%.0f"|format(v * 100) }}{% else %}–{% endif %}{% endmacro %}
 <div class="table-wrap">
-<table class="standings">
+<table class="hist">
   <thead>
-    <tr><th>Event</th><th>Date</th><th>Finish</th><th>Record</th>
-        <th class="hide-mobile">OMW%</th><th class="hide-mobile">GW%</th><th class="hide-mobile">OGW%</th></tr>
+    <tr><th class="hide-mobile">Date</th><th>Event</th><th>Finish</th><th>Record</th>
+        <th class="hide-mobile r">OMW · GW · OGW</th></tr>
   </thead>
   <tbody>
+    {% set ns = namespace(year=None) %}
     {% for h in event_history %}
+    {% set yr = h.date[:4] %}
+    {% if yc.n > 1 and yr != ns.year %}{% set ns.year = yr %}
+    <tr class="yr"><td colspan="5">{{ yr or 'Undated' }}</td></tr>
+    {% endif %}
     <tr>
-      <td><a href="/events/{{ h.id }}" class="text-link">{{ h.name }}</a></td>
-      <td class="text-muted">{{ h.date }}</td>
-      <td>
-        {% if h.rank %}{{ h.rank }}<span class="text-muted">/{{ h.total }}</span>
-        {% else %}—{% endif %}
+      <td class="date hide-mobile">{% if h.date[5:7] and h.date[5:7]|int in range(1, 13) %}{{ months[h.date[5:7]|int - 1] }} {{ h.date[8:10] }}{% endif %}</td>
+      <td class="ev">
+        <a href="/events/{{ h.id }}" class="text-link">{{ h.name }}</a>
+        {%- if not h.finished %}<span class="pill live">In progress</span>
+        {%- elif h.champion %}<span class="pill champ">Champion</span>
+        {%- elif h.top_cut %}<span class="pill top">Top {{ h.top_cut }}</span>{% endif %}
+        <div class="meta"><span class="fmt">{% for x in [h.format, h.type] if x %}{{ x }} · {% endfor %}</span>
+          {%- if h.finished %}{{ h.total }} players{% else %}Round {{ h.round }} of {{ h.num_rounds }}{% endif %}</div>
       </td>
-      <td>{{ h.wins }}–{{ h.losses }}{% if h.draws %}–{{ h.draws }}{% endif %}</td>
-      <td class="hide-mobile">{% if h.omw is not none %}{{ "%.1f"|format(h.omw * 100) }}%{% else %}—{% endif %}</td>
-      <td class="hide-mobile">{% if h.gw is not none %}{{ "%.1f"|format(h.gw * 100) }}%{% else %}—{% endif %}</td>
-      <td class="hide-mobile">{% if h.ogw is not none %}{{ "%.1f"|format(h.ogw * 100) }}%{% else %}—{% endif %}</td>
+      <td class="fin">
+        {%- if h.finished and h.rank -%}
+          {{ h.rank }}{% if h.rank % 100 in [11, 12, 13] %}th{% else %}{{ {1: 'st', 2: 'nd', 3: 'rd'}.get(h.rank % 10, 'th') }}{% endif %} <small>/{{ h.total }}</small>
+        {%- else %}—{% endif -%}
+      </td>
+      <td class="rec"><span class="num">{{ h.wins }}–{{ h.losses }}–{{ h.draws }}</span>
+        {%- if h.wins + h.losses + h.draws %}
+        <div class="wlbar">{% if h.wins %}<i class="w" style="flex:{{ h.wins }}"></i>{% endif %}{% if h.losses %}<i class="l" style="flex:{{ h.losses }}"></i>{% endif %}{% if h.draws %}<i class="d" style="flex:{{ h.draws }}"></i>{% endif %}</div>
+        {%- endif %}</td>
+      <td class="tb r hide-mobile">{% if h.omw is none %}—{% else %}{{ pct(h.omw) }} · {{ pct(h.gw) }} · {{ pct(h.ogw) }}{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
