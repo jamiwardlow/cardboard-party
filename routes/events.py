@@ -33,7 +33,7 @@ import time
 import uuid
 
 logger = logging.getLogger(__name__)
-from event_state import (MAX_TABLE, NO_DECKLIST_FORMATS, now_iso, slugify, assign_draft_seat,
+from event_state import (MAX_TABLE, profile_summary, NO_DECKLIST_FORMATS, now_iso, slugify, assign_draft_seat,
                          self_registration_blocked,
                          is_bracket_round, swiss_complete, event_complete,
                          auto_check_in, make_player_entry, pairings_held_back, entry_code_ok)
@@ -1897,9 +1897,7 @@ def player_profile(google_id):
         google_id=google_id,
         discord_enabled=discord_login_enabled(),
         event_history=event_history,
-        total_wins=sum(h['wins'] for h in event_history),
-        total_losses=sum(h['losses'] for h in event_history),
-        total_draws=sum(h['draws'] for h in event_history),
+        summary=profile_summary(event_history),
     )
 
 

@@ -923,15 +923,25 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .profile-discord { font-size: 0.88rem; color: var(--muted); }
 .profile-about  { color: var(--text); font-size: 0.92rem; line-height: 1.6;
                   white-space: pre-wrap; max-width: 600px; margin: 0.75rem 0 0; }
-.stat-grid      { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-                  gap: 1rem; margin-bottom: 1.5rem; }
-.stat-card      { background: var(--bg2); border: 2px solid var(--ink);
-                  border-radius: var(--radius); padding: 1rem; text-align: center;
-                  box-shadow: var(--keyline-sm); }
-.stat-value     { font-family: var(--font-label); font-size: 1.2rem; font-weight: 400;
-                  color: var(--accent); }
-.stat-label     { font-size: 0.74rem; color: var(--muted); text-transform: uppercase;
-                  letter-spacing: 0.06em; margin-top: 0.3rem; }
+.scoreboard { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg2);
+              border: 2px solid var(--ink); box-shadow: var(--keyline-sm); margin-bottom: 1.5rem; }
+.scoreboard > div { padding: 1rem 1.2rem; border-left: 1px solid var(--border); min-width: 0; }
+.scoreboard > div:first-child { border-left: 0; }
+.scoreboard .lbl { font-family: var(--font-label); text-transform: uppercase; font-size: 0.66rem;
+                   color: var(--muted); letter-spacing: .05em; }
+.scoreboard .v { font-family: var(--font-label); font-weight: 700; font-size: 1.7rem; color: var(--accent);
+                 line-height: 1.1; margin-top: 0.25rem; }
+.scoreboard .v small { font-size: 0.9rem; color: var(--muted); }
+.scoreboard .sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+.wlbar { display: flex; height: 6px; margin-top: 0.5rem; gap: 2px; }
+.wlbar i { display: block; }
+.wlbar .w { background: var(--accent); } .wlbar .l { background: var(--danger); } .wlbar .d { background: var(--muted); }
+@media (max-width: 700px) {
+  .scoreboard { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .scoreboard .v { font-size: 1.4rem; white-space: nowrap; }
+  .scoreboard > div:nth-child(odd) { border-left: 0; }
+  .scoreboard > div:nth-child(n+3) { border-top: 1px solid var(--border); }
+}
 
 /* Wide tables scroll horizontally inside their own box instead of pushing the
    whole page wider than the viewport. */
@@ -1261,9 +1271,8 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
    the file than each rule it touches, so it wins their font-weight. */
 h2, .mode-card strong,
 .decklist-table th,
-.vs-label, .result-btn .score, .stat-value {
+.vs-label, .result-btn .score {
   font-weight: 700; }
-.stat-value { color: var(--accent); }
 
 /* An <img> with ?v=asset_v, not a CSS background: static files cache for 30d and a bare URL keeps the old emblem. */
 .site-logo svg { width: 1.35em; height: 1.35em; flex-shrink: 0; }

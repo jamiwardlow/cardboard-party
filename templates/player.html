@@ -122,33 +122,25 @@
   </div>
 </div>
 
-<div class="stat-grid">
-  <div class="stat-card">
-    <div class="stat-value">{{ event_history | length }}</div>
-    <div class="stat-label">Events</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-value">{{ total_wins }}</div>
-    <div class="stat-label">Wins</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-value">{{ total_losses }}</div>
-    <div class="stat-label">Losses</div>
-  </div>
-  {% if total_draws %}
-  <div class="stat-card">
-    <div class="stat-value">{{ total_draws }}</div>
-    <div class="stat-label">Draws</div>
-  </div>
+{% if summary %}
+<div class="scoreboard">
+  <div><div class="lbl">Events</div><div class="v">{{ summary.events }}</div>
+    {% if summary.since %}<div class="sub">since {{ summary.since }}</div>{% endif %}</div>
+  <div><div class="lbl">Record</div>
+    <div class="v">{{ summary.wins }}–{{ summary.losses }}{% if summary.draws %}–{{ summary.draws }}{% endif %}</div>
+    {% if summary.matches %}<div class="wlbar">{% if summary.wins %}<i class="w" style="flex:{{ summary.wins }}"></i>{% endif %}{% if summary.losses %}<i class="l" style="flex:{{ summary.losses }}"></i>{% endif %}{% if summary.draws %}<i class="d" style="flex:{{ summary.draws }}"></i>{% endif %}</div>{% endif %}</div>
+  {% if summary.win_rate is not none %}
+  <div><div class="lbl">Win rate</div><div class="v">{{ summary.win_rate }}<small>%</small></div>
+    <div class="sub">{{ summary.matches }} match{{ 'es' if summary.matches != 1 }}</div></div>
   {% endif %}
-  {% set total_matches = total_wins + total_losses + total_draws %}
-  {% if total_matches > 0 %}
-  <div class="stat-card">
-    <div class="stat-value">{{ "%.0f"|format(total_wins / total_matches * 100) }}%</div>
-    <div class="stat-label">Win rate</div>
-  </div>
+  {% if summary.best_rank %}
+  {% set r = summary.best_rank %}
+  <div><div class="lbl">Best finish</div>
+    <div class="v">{{ r }}<small>{{ 'th' if 10 <= r % 100 <= 20 else {1:'st',2:'nd',3:'rd'}.get(r % 10, 'th') }}</small></div>
+    <div class="sub">{% if summary.best_count > 1 %}×{{ summary.best_count }} · {% endif %}{{ summary.best_event }}</div></div>
   {% endif %}
 </div>
+{% endif %}
 
 <div class="text-panel">
 <h2>Event history</h2>

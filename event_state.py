@@ -172,3 +172,28 @@ def entry_code_ok(event: dict, supplied) -> bool:
     """True if the event has no entry code or `supplied` matches it (constant-time)."""
     code = event.get('entry_code')
     return not code or hmac.compare_digest(str(supplied or '').strip().encode(), str(code).encode())
+
+
+def profile_summary(event_history):
+    """Numbers for the profile scoreboard strip, or None with no history.
+    Best finish = lowest rank; ties counted; named by the most recent event at that rank."""
+    if not event_history:
+        return None
+    wins, losses, draws = (sum(x[k] for x in event_history) for k in ('wins', 'losses', 'draws'))
+    matches = wins + losses + draws
+    dates = sorted(x['date'] for x in event_history if x['date'])
+    try:
+        since = datetime.date.fromisoformat(dates[0][:10]).strftime('%b %Y') if dates else ''
+    except ValueError:
+        since = ''
+    ranks = [x for x in event_history if x['rank']]
+    best = min((x['rank'] for x in ranks), default=None)
+    top = sorted((x for x in ranks if x['rank'] == best), key=lambda x: x['date'])
+    return {
+        'events': len(event_history), 'wins': wins, 'losses': losses, 'draws': draws,
+        'matches': matches,
+        'win_rate': round(wins / matches * 100) if matches else None,
+        'since': since,
+        'best_rank': best, 'best_count': len(top),
+        'best_event': top[-1]['name'] if top else '',
+    }
