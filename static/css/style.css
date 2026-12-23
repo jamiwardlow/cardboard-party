@@ -943,6 +943,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
   .user-name { display: none; }
   .bot-chip { padding: 0.45rem 0.6rem; }
   .bot-chip-label { display: none; }
+  .nav-user .avatar { width: 40px; height: 40px; }  /* name is hidden here, so the avatar is the whole tap target; matches the chip */
   .page-header { gap: 0.75rem; }
   .page-header h1 { font-size: 1.6rem; }
   .card-grid { grid-template-columns: 1fr; }
