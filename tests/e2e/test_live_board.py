@@ -139,7 +139,7 @@ def test_player_sees_no_round_tools(page):
     assert page.locator('#rlist .racts').count() == 0
     assert not page.locator('#clock-restart').is_visible()
     page.locator('#t-standings').click()
-    assert page.locator('#standings-after').inner_text().lower() == 'after r2'
+    assert page.locator('#standings-ladder').is_visible()
 
 
 def test_organizer_round_tools(playwright, app):

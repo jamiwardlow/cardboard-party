@@ -563,6 +563,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 
 .events-list-heading { font-size: 1.15rem; }
 .round-actions-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+#cut-controls { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
 /* All-events search + sort controls (location). */
 .events-controls { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;
@@ -899,7 +900,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .banner-champion { background: var(--text); color: var(--on-fill); font-weight: 800;
                    font-size: 1.2rem; line-height: 1.15; text-align: center;
                    justify-content: center; border: 0; box-shadow: none;
-                   padding: 0.55rem 3rem 0.7rem; clip-path: var(--ribbon); }
+                   padding: 0.55rem 3rem 0.7rem; clip-path: var(--ribbon);
+                   margin: 18px 0 0; /* matches .etabs margin-top below it */ }
 /* Blackletter for the whole line: the word Champion, the seed number and the name. */
 .banner-champion .champ-label { font-family: var(--font-display); font-size: 1.6rem; margin-right: 0.35rem; }
 
