@@ -6,7 +6,7 @@ const MOXFIELD_IMPORT = true;
 let state        = null;
 let me           = null;
 let myPlayer     = null;
-let decklistOrgPlayerId = null;  // non-null when organiser is editing a player's decklist
+let decklistOrgPlayerId = null;  // non-null when organizer is editing a player's decklist
 let editingRound = null;
 let pendingResult = null;
 let viewRound = null;      // round index the board shows; null = the latest round
@@ -369,7 +369,7 @@ function renderStatus() {
 // ── Owner controls ─────────────────────────────────────────────────────────────
 
 function renderOwnerActions() {
-  // Duplicate is available to any signed-in user, not just the organiser.
+  // Duplicate is available to any signed-in user, not just the organizer.
   document.getElementById('btn-duplicate').classList.toggle('hidden', !me.signed_in);
   const dlBtn = document.getElementById('btn-decklists');
   if (dlBtn && canManage()) {
@@ -446,7 +446,7 @@ function renderOwnerActions() {
   renderDiscordRole();
 }
 
-// Organiser control to give all members a Discord role (only when the event is
+// Organizer control to give all members a Discord role (only when the event is
 // linked to a Discord channel).
 function renderDiscordRole() {
   const el = document.getElementById('discord-role-controls');
@@ -619,12 +619,12 @@ function renderBanners() {
   waitlistBanner.classList.add('hidden');
 
   // Already a participant (Google account or guest) — show the participant
-  // banner even to managers, so an organiser who registered can still withdraw.
+  // banner even to managers, so an organizer who registered can still withdraw.
   if (myPlayer && !myPlayer.dropped) {
     playerBanner.classList.remove('hidden');
     const isGuest = !myPlayer.google_id && guestToken;
     // Self-service drops may be turned off, or the drop deadline may have passed —
-    // in either case hide Withdraw and tell the player to reach the organiser.
+    // in either case hide Withdraw and tell the player to reach the organizer.
     const dropBlocked = state.self_service_drop_enabled === false
       ? "Self-service drops are off for this event — contact the organizer to drop."
       : (state.unenroll_end && new Date().toISOString().slice(0, 10) > state.unenroll_end)
@@ -657,7 +657,7 @@ function renderBanners() {
     if (dropBlocked) bannerMsg += ' ' + dropBlocked;
     msgEl.textContent = bannerMsg;
     // Guests have no Google session, so they can't use the Withdraw endpoint;
-    // offer the private link instead (organiser can drop them if needed).
+    // offer the private link instead (organizer can drop them if needed).
     document.getElementById('withdraw-btn').style.display   = (isGuest || dropBlocked) ? 'none' : '';
     document.getElementById('guest-link-btn').style.display = isGuest ? '' : 'none';
     renderDecklistButton();
@@ -912,7 +912,7 @@ function closeDecklistModal() {
   document.getElementById('decklist-modal').classList.add('hidden');
 }
 
-// Organiser: view/edit a specific player's decklist.
+// Organizer: view/edit a specific player's decklist.
 async function openPlayerDecklist(playerId) {
   const res = await fetch(`/api/events/${EVENT_ID}/players/${playerId}/decklist`);
   if (!res.ok) { const e = await res.json().catch(() => ({})); alertDialog(e.error || 'Could not load that decklist.'); return; }
@@ -937,7 +937,7 @@ async function openPlayerDecklist(playerId) {
 function selfRegBlockedReason() {
   if (state.registration !== 'open') return 'Registration is closed.';
   if (state.registration_type === 'invite_only')
-    return 'This event is by invitation — contact the organiser to be added.';
+    return 'This event is by invitation — contact the organizer to be added.';
   const today = new Date().toISOString().slice(0, 10);
   if (state.registration_start && today < state.registration_start)
     return `Registration opens on ${state.registration_start}.`;
@@ -946,11 +946,11 @@ function selfRegBlockedReason() {
   return null;
 }
 
-// Round-timer widget. A timer no longer auto-starts on pairing: the organiser
+// Round-timer widget. A timer no longer auto-starts on pairing: the organizer
 // starts it with the Start-timer button, after which it counts down live.
 let roundTimerInterval = null;
 // Drives the masthead clock (and the "left" text on the Your match card). Players
-// see it once the timer starts; organisers also see it before, showing the round
+// see it once the timer starts; organizers also see it before, showing the round
 // length and a Start timer button (a quiet Restart link while it runs).
 function renderRoundTimer() {
   if (roundTimerInterval) { clearInterval(roundTimerInterval); roundTimerInterval = null; }
@@ -1013,8 +1013,8 @@ function renderIdBanner() {
   }
 }
 
-// Organiser-only alert: when two players fixed to different tables are paired,
-// assign_tables seats the match at the lower table — flag it so the organiser can
+// Organizer-only alert: when two players fixed to different tables are paired,
+// assign_tables seats the match at the lower table — flag it so the organizer can
 // physically adjust or manually move the match (the banner clears if they move it
 // to a neutral table). Persists while the clash stands, for the latest round.
 function renderSeatConflicts() {
@@ -1167,7 +1167,7 @@ async function removeWaitlist(wid, name) {
   else alertDialog(d.error || 'Could not remove that player.');
 }
 
-// Organiser-only waitlist roster: active queue (oldest first) with promote/remove.
+// Organizer-only waitlist roster: active queue (oldest first) with promote/remove.
 function renderWaitlist() {
   const section = document.getElementById('waitlist-section');
   const activity = document.getElementById('activity-section');
@@ -1176,7 +1176,7 @@ function renderWaitlist() {
   if (activity) activity.classList.remove('hidden');
   const active = (state.waitlist || []).filter(w => w.status === 'waitlisted')
                     .sort((a, b) => (a.joined_at || '').localeCompare(b.joined_at || ''));
-  // Nothing waiting → no section at all (organisers only see it when it matters).
+  // Nothing waiting → no section at all (organizers only see it when it matters).
   if (!active.length) { section.classList.add('hidden'); return; }
   section.classList.remove('hidden');
   document.getElementById('waitlist-count').textContent = active.length;
@@ -1239,7 +1239,7 @@ function toggleActivity() {
   if (open && !activityLoaded) loadActivityLog();
 }
 
-// Organiser-only activity log (lazy-loaded the first time the section opens, then
+// Organizer-only activity log (lazy-loaded the first time the section opens, then
 // filtered client-side by the search box).
 let activityLoaded = false;
 let activityEntries = [];
@@ -1273,7 +1273,7 @@ function renderActivityLog() {
 // ── Rounds & matches ───────────────────────────────────────────────────────────
 
 function renderRounds() {
-  // Before round 1: organisers get the "Pair round 1" button here; players see
+  // Before round 1: organizers get the "Pair round 1" button here; players see
   // a note only while round 1's pairings are held back. After that the rail and
   // live board cover every round.
   document.getElementById('rounds').classList.toggle('hidden',
@@ -1393,13 +1393,13 @@ function renderPlayers() {
   const list = document.getElementById('player-list');
   list.classList.toggle('org', mgr);
   list.innerHTML = (shown.map(p => {
-    // Organisers tap the name for the player modal; everyone else gets the profile link.
+    // Organizers tap the name for the player modal; everyone else gets the profile link.
     const name = mgr
       ? `<button class="nm" type="button" onclick="openPlayerDetails('${p.id}')">${escapeHtml(p.name)}</button>`
       : p.google_id
         ? `<a class="nm" href="/players/${encodeURIComponent(p.google_id)}">${escapeHtml(p.name)}</a>`
         : `<span class="nm">${escapeHtml(p.name)}</span>`;
-    // A missing handle is flagged for organisers: that player won't get bot notifications.
+    // A missing handle is flagged for organizers: that player won't get bot notifications.
     const hd = p.discord ? `<span class="hd">${escapeHtml(atHandle(p.discord))}</span>`
              : (mgr ? '<span class="hd none">No Discord</span>' : '');
     const seat = isDraft && p.seat ? `<span class="pill">Seat ${p.seat}</span>` : '';
@@ -1414,7 +1414,7 @@ function renderPlayers() {
   }).join('')) || '<li class="empty">No players match your search.</li>';
 }
 
-// Player modal — opened by tapping a name (organisers). Each action closes the
+// Player modal — opened by tapping a name (organizers). Each action closes the
 // modal and runs the existing flow.
 let pdPlayerId = null;
 function openPlayerDetails(playerId) {
@@ -1534,7 +1534,7 @@ async function shuffleSeats() {
   else { const e = await res.json().catch(() => ({})); alertDialog(e.error || 'Failed to shuffle seats.'); }
 }
 
-// Organiser edits a single match's table. Prompts, then sends; a duplicate table
+// Organizer edits a single match's table. Prompts, then sends; a duplicate table
 // (409) prompts a confirm to override.
 async function editMatchTable(roundIdx, matchIdx) {
   const m = state.rounds[roundIdx][matchIdx];
@@ -1743,7 +1743,7 @@ function renderYourMatch() {
     `<small>${table}${state.standings_hidden ? '' : ctx}<span id="yours-time"></span></small>`;
   const rep = document.getElementById('yours-report');
   rep.onclick = () => openResultModal(i, mi);
-  // One yellow hero per view: an organiser who is also playing gets Release
+  // One yellow hero per view: an organizer who is also playing gets Release
   // pairings as the hero while pairings are held, so Report drops to plain.
   rep.classList.toggle('btn-hero', !(canManage() && pairingsHeld()));
   renderRoundTimer();   // refill the card's "left" text straight away
@@ -1944,7 +1944,7 @@ function resolvePromptOk() {
   resolvePrompt(document.getElementById('prompt-modal-input').value);
 }
 
-// ── Match modal (organiser: a reported match) ──────────────────────────────────
+// ── Match modal (organizer: a reported match) ──────────────────────────────────
 
 function openMatchModal(ri, mi) {
   const m = state.rounds[ri][mi];

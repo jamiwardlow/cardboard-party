@@ -278,7 +278,7 @@ def list_event_log(event_id: str, limit: int = 200) -> list[dict]:
 
 def promote_waitlist_entry(event_id: str, wid: str, build_player, promoter: dict, now: str):
     """Promote a waitlisted entry into the players list, transactionally so two
-    organisers can't both fill the last seat. `build_player(record, index)` returns
+    organizers can't both fill the last seat. `build_player(record, index)` returns
     the new player dict. Returns one of:
       ('ok', player) | ('full', None) | ('gone', None) | ('missing', None)
     ('missing' = no such still-waitlisted entry; 'gone' = event deleted)."""

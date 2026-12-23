@@ -113,7 +113,7 @@ def test_player_sees_display_only_tiles(page):
     assert not page.locator('#clock-restart').is_visible()
 
 
-def test_organiser_round_tools(playwright, app):
+def test_organizer_round_tools(playwright, app):
     """#36: held pairings make Release the one hero; tiles open the right modal; the bye is inert."""
     event = _event()
     event.update(owner_id='test_uid', delay_pairings=True, pairings_released=False, round_started_at=None)

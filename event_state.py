@@ -52,11 +52,11 @@ def is_full(event: dict) -> bool:
 def self_registration_blocked(event: dict) -> str | None:
     """Why a player can't self-register right now, or None if they can. Covers the
     manual open/closed toggle, invite-only type, and the scheduled date window.
-    (Organisers adding players bypass this — it gates self-service only.)"""
+    (Organizers adding players bypass this — it gates self-service only.)"""
     if event.get('registration') != 'open':
         return 'Registration is closed'
     if event.get('registration_type') == 'invite_only':
-        return 'This event is by invitation — contact the organiser to be added'
+        return 'This event is by invitation — contact the organizer to be added'
     today = datetime.date.today().isoformat()
     start = event.get('registration_start')
     end   = event.get('registration_end')
@@ -109,7 +109,7 @@ def event_complete(event: dict) -> bool:
 
 
 def auto_check_in(event: dict) -> bool:
-    """True when an organiser-added player should be auto-checked-in: either
+    """True when an organizer-added player should be auto-checked-in: either
     check-in isn't required for this event, or rounds have already started."""
     return not event.get('require_check_in') or bool(event.get('rounds'))
 
@@ -118,7 +118,7 @@ def make_player_entry(name: str, event: dict, *, google_id=None, discord: str = 
                       discord_id=None, guest_token=None,
                       checked_in: bool = False) -> dict:
     """Build a new player dict with a generated id and draft seat (if applicable).
-    Use auto_check_in(event) as checked_in for organiser-added players."""
+    Use auto_check_in(event) as checked_in for organizer-added players."""
     player = {
         'id':         slugify(name) + '_' + uuid.uuid4().hex[:8],
         'name':       name,

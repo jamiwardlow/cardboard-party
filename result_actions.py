@@ -53,7 +53,7 @@ def record_result(event, round_idx, match_idx, winner_id, result, base_url='',
 
 
 def edit_result(event, round_idx, match_idx, winner_id, result, base_url=''):
-    """Organiser overwrite. Same rules as record; players' cards are refreshed too."""
+    """Organizer overwrite. Same rules as record; players' cards are refreshed too."""
     match, err = _checked(event, round_idx, match_idx, winner_id, result, 'edit')
     if err:
         return None, err

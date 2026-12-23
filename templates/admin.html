@@ -3,17 +3,17 @@
 
 {% block content %}
 <div class="page-header">
-  <h1>Organisers</h1>
+  <h1>Organizers</h1>
 </div>
 
 <div class="text-panel narrow">
 <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;max-width:520px">
-  Global organisers can manage any event. Event creators can always manage
+  Global organizers can manage any event. Event creators can always manage
   their own events regardless of this list.
 </p>
 
 <div style="max-width:520px">
-  <h2>Current organisers</h2>
+  <h2>Current organizers</h2>
   <ul id="admin-list" class="player-list">
     {% for a in admins %}
     <li>
@@ -30,9 +30,9 @@
     {% endfor %}
   </ul>
 
-  <h2>Add organiser</h2>
+  <h2>Add organizer</h2>
   <p style="color:var(--muted);font-size:0.85rem;margin-bottom:0.75rem">
-    Enter their Google account email. They'll get organiser access the next
+    Enter their Google account email. They'll get organizer access the next
     time they sign in.
   </p>
   <div class="inline-form">
@@ -56,20 +56,20 @@ async function addAdmin() {
   });
   if (res.ok) {
     msg.style.color = 'var(--accent)';
-    msg.textContent = `✓ ${email} will have organiser access on their next sign-in.`;
+    msg.textContent = `✓ ${email} will have organizer access on their next sign-in.`;
     document.getElementById('new-admin-email').value = '';
   } else {
     const e = await res.json();
     msg.style.color = 'var(--danger)';
-    msg.textContent = e.error || 'Failed to add organiser.';
+    msg.textContent = e.error || 'Failed to add organizer.';
   }
 }
 
 async function removeAdmin(id, name) {
-  if (!confirm(`Remove ${name} as an organiser?`)) return;
+  if (!confirm(`Remove ${name} as an organizer?`)) return;
   const res = await fetch(`/api/admins/${encodeURIComponent(id)}`, { method: 'DELETE' });
   if (res.ok) location.reload();
-  else alert('Failed to remove organiser.');
+  else alert('Failed to remove organizer.');
 }
 </script>
 {% endblock %}

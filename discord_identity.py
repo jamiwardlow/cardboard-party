@@ -42,7 +42,7 @@ def find_profile_for_discord(discord_id: str, username: str, display: str = '') 
 
 def google_id_for_discord(discord_id: str):
     """The Google account (if any) linked to a Discord numeric ID — so we can also
-    match players who registered on the web/were added by an organiser but have a
+    match players who registered on the web/were added by an organizer but have a
     linked Discord. Returns the google_id or None."""
     prof = find_profile_for_discord(discord_id, '')   # '' = match by discord_id only
     return prof.get('google_id') if prof else None
@@ -53,7 +53,7 @@ def resolve_discord_identity(discord_id: str, username: str = '', display: str =
     (by a stored numeric discord_id, or by the profile's saved handle matching the
     interaction's verified username) and the set of normalised handle candidates.
     Passing the verified username lets players who only have a Discord *handle* on
-    file — registered on the web or added by the organiser, never linked by numeric
+    file — registered on the web or added by the organizer, never linked by numeric
     ID — still be matched (e.g. for /report). `display` is accepted for
     backward-compatible call signatures but not used for matching — see
     find_profile_for_discord for why (it's spoofable; username isn't)."""

@@ -19,7 +19,7 @@ def _discord_match_ctx(e: dict, round_idx: int, match_idx: int, discord_id: str,
     """Context for a Discord user's match in event `e`, or None if it's not their
     open (unreported, non-bye) match. Shared by the report picker and reporting.
     `gid` is the Google account linked to this Discord user (if known) and
-    `handles` the verified handle candidates, so a web/organiser-added player who's
+    `handles` the verified handle candidates, so a web/organizer-added player who's
     linked their Discord OR just has a matching handle on file is also matched."""
     rounds = e.get('rounds', [])
     if not (0 <= round_idx < len(rounds)):

@@ -129,7 +129,7 @@ a { color: var(--accent); }
 .mox-row { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; }
 .mox-row input { flex: 1; padding: 0.4rem 0.6rem; border: 2px solid var(--ink);
                  border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 0.9rem; }
-/* Read-only decklist display (organiser view / after deadline) — a static text
+/* Read-only decklist display (organizer view / after deadline) — a static text
    block, deliberately not styled like an editable field. */
 .decklist-view { white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.9rem;
                  line-height: 1.5; color: var(--text); background: var(--bg2);
@@ -260,7 +260,7 @@ ul.about-text { padding-left: 1.25rem; }
 .clock .t { font-family: var(--font-label); font-weight: 700; font-size: 3.2rem;
             font-variant-numeric: tabular-nums; line-height: 1.1; }
 .clock .r { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; }
-/* Organiser clock control: Start timer before the round clock runs, a quiet Restart after. */
+/* Organizer clock control: Start timer before the round clock runs, a quiet Restart after. */
 .clock .btn { margin-top: 10px; }
 .clock .clk-link { margin-top: 8px; font-size: 0.82rem; color: var(--on-fill); }
 
@@ -310,11 +310,11 @@ h2.sec small { font-family: var(--font-label); font-size: 0.66rem; color: var(--
 .tile-foot.ok { color: var(--accent); }
 .tile.mine { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--ink); }
 .tile.bye { background: var(--bg); }
-/* Organiser tiles are buttons: tap to enter or edit the result. */
+/* Organizer tiles are buttons: tap to enter or edit the result. */
 button.tile { font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; width: 100%; }
 button.tile:hover { background: var(--bg3); box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3.5px var(--ink); }
 .tile-foot .go { color: var(--accent); }
-/* Organiser round actions under the live board heading: one hero, then text links. */
+/* Organizer round actions under the live board heading: one hero, then text links. */
 .racts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: -2px 0 14px; font-size: 0.88rem; }
 .racts .btn { padding: 7px 12px; }
 .racts .link { text-decoration: underline; }
@@ -325,7 +325,7 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold .caret { color: var(--accent); font-size: 1.1rem; margin-left: 12px; transition: transform 0.12s; }
 details.fold:not([open]) .caret { transform: rotate(-90deg); }
 
-/* Players section (#35): plain list, organiser toolbar, check-in box, player modal. */
+/* Players section (#35): plain list, organizer toolbar, check-in box, player modal. */
 .plist { list-style: none; margin: 0; padding: 4px 0; }
 .plist li { display: flex; align-items: center; gap: 12px; padding: 8px 16px;
             border-bottom: 1px solid var(--border); min-width: 0; }
@@ -623,7 +623,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .mode-simple label.cap-field { padding-top: 0; margin-top: 0; border-top: none; }
 .modal .field-group.group-divider { border-top: 1px solid var(--border); margin-top: 0.5rem; padding-top: 0.95rem; }
 .modal .field-group.group-divider > .field-label { font-size: 1rem; }
-/* Waitlist roster (organiser view) + activity log */
+/* Waitlist roster (organizer view) + activity log */
 /* Search boxes (waitlist / activity / players) — matched to the add-player input. */
 .waitlist-search { width: 100%; padding: 0.38rem 0.6rem; margin-bottom: 0.6rem;
                    background: var(--bg); color: var(--text);
@@ -721,7 +721,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .player-list li:last-child { border-bottom: none; }
 .player-name    { flex: 1; color: var(--text); }
 .player-discord { font-size: 0.78rem; color: var(--muted); }
-/* Organisers have a Details button (which shows the handle); keep the row narrow on phones. */
+/* Organizers have a Details button (which shows the handle); keep the row narrow on phones. */
 @media (max-width: 480px) { .player-discord.hide-mobile { display: none; } }
 .dropped .player-name { text-decoration: line-through; color: var(--muted); }
 
@@ -788,7 +788,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                       margin-bottom: 0.65rem; }
 .pairing-row select { flex: 1; min-width: 0; }
 /* The "vs" is the pairing sheet's one iconic beat everywhere it appears —
-   organiser edit rows included, not just the read-only table and result modal. */
+   organizer edit rows included, not just the read-only table and result modal. */
 .vs-label { color: var(--muted); font-family: var(--font-label); font-size: 0.6rem; flex-shrink: 0; }
 .row-remove         { flex-shrink: 0; padding: 0.3rem 0.55rem; color: var(--on-fill); line-height: 1; }
 .row-remove:hover   { color: var(--on-fill); }
@@ -904,7 +904,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
   .tc-meta input[type="time"] { width: auto; max-width: 100%; align-self: flex-start; }
 
   /* Let the nav wrap to a second line rather than overflow (admins have extra
-     links: Organisers / Users / Settings + Webhooks + Sign out). */
+     links: Organizers / Users / Settings + Webhooks + Sign out). */
   .nav-inner   { flex-wrap: wrap; height: auto; min-height: 56px;
                  gap: 0.5rem 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
   /* flex-basis:100% forces the logo onto its own line; everything else

@@ -186,7 +186,7 @@ calls to a JSON API.
   the reporter via `discord_identity` before touching a match.
 - **`player_lifecycle.py`** — transport-free player lifecycle; owns the full check, waitlist
   fallback and waitlist-entry shape. Self-service (`register_player`, `unregister_player`,
-  `join_waitlist`, `leave_waitlist`) load + save by event id; organiser (`add_player`,
+  `join_waitlist`, `leave_waitlist`) load + save by event id; organizer (`add_player`,
   `remove_player`, `set_fixed_table`, `set_seat`, `shuffle_seats`) take an already-loaded event
   and do not persist — the caller saves. All return `(result, None)` or `(None, error_str)`.
   Transport-specific side effects (DMs, announcements, logging) stay with the caller.
@@ -234,7 +234,7 @@ on read (`_flatten_rounds`/`_unflatten_rounds` in `db.py`, transparent through
 ### Player identity is twofold
 
 `players[].id` is a per-event slug, used only within that event's matches/standings.
-`players[].google_id` links to a real account (`None` for organiser-added "ghost"
+`players[].google_id` links to a real account (`None` for organizer-added "ghost"
 players) and is what cross-event identity (profiles, history) keys on — `users/<google_id>`
 is the source of truth for display name/Discord handle; per-event entries are just
 registration-time snapshots.
@@ -242,7 +242,7 @@ registration-time snapshots.
 ### Permission model
 
 `_can_manage(event)` = global admin, the event's `owner_id`, or listed in
-`co_organizer_ids` — used for organiser actions (pairing, editing results/pairings,
+`co_organizer_ids` — used for organizer actions (pairing, editing results/pairings,
 adding/dropping players). Registered players may report results for **their own**
 matches only (matched by `google_id`). Anyone can view events and standings.
 
@@ -257,7 +257,7 @@ swap the entry for their real Google ID.
 
 When an event hits its player cap, new registrants are added to `event.waitlist` (a
 list of waitlist-entry dicts with `id`, `status`, `name`, `google_id`, `discord_id`,
-etc.). Promotion to `players` is done by the organiser and is transactional in
+etc.). Promotion to `players` is done by the organizer and is transactional in
 `db.promote_waitlist_entry` to prevent double-promotion.
 
 ### Event types

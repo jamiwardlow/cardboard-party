@@ -50,7 +50,7 @@ def registerable_for_discord(owner_gid: str = None, include_full: bool = False,
                               limit: int = 25) -> list[dict]:
     """Events open for Discord self-registration.
 
-    `owner_gid` (Google ID) restricts to events owned by that organiser.
+    `owner_gid` (Google ID) restricts to events owned by that organizer.
     Full events are excluded unless `include_full=True` (used for announce/invite
     pickers where a waitlist button is still valid). Soonest first.
     """
@@ -70,9 +70,9 @@ def registerable_for_discord(owner_gid: str = None, include_full: bool = False,
 
 
 def linkable_for_discord(owner_gid: str = None, limit: int = 25) -> list[dict]:
-    """Non-test events an organiser can link to a Discord channel; newest first.
+    """Non-test events an organizer can link to a Discord channel; newest first.
 
-    `owner_gid` restricts to events owned by that organiser.
+    `owner_gid` restricts to events owned by that organizer.
     """
     out = [e for e in list_events()
            if not e.get('test_mode')

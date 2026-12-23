@@ -1,5 +1,5 @@
 """
-Tests for the organiser half of player_lifecycle.py — organiser player-management mutations.
+Tests for the organizer half of player_lifecycle.py — organizer player-management mutations.
 
 All tests call functions directly against a plain dict (no Flask, no mocks).
 """

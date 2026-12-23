@@ -15,7 +15,7 @@ def _events():
         waitlist=[{'id': 'w1', 'google_id': 'other', 'status': 'waitlisted'}],
     )
     owned_alone = minimal_event(id='owned2', owner_id=ME, co_organizer_ids=[], players=[])
-    co_organised = minimal_event(
+    co_organized = minimal_event(
         id='coorg', owner_id='boss', co_organizer_ids=[ME, 'co3'], players=[],
         waitlist=[{'id': 'w2', 'google_id': ME, 'status': 'waitlisted'},
                   {'id': 'w3', 'google_id': 'other', 'status': 'waitlisted'}],
@@ -25,7 +25,7 @@ def _events():
         {'id': 'o_2', 'name': 'Other', 'google_id': 'other', 'dropped': False}])
     untouched = minimal_event(id='other', owner_id='boss', players=[
         {'id': 'o_1', 'name': 'Other', 'google_id': 'other', 'dropped': False}])
-    return [owned_with_coorg, owned_alone, co_organised, not_started, untouched]
+    return [owned_with_coorg, owned_alone, co_organized, not_started, untouched]
 
 
 def _delete(auth_client, body, admins=()):
@@ -72,18 +72,18 @@ def test_entry_removed_from_event_not_yet_started(auth_client):
     assert [p['id'] for p in saves['upcoming']['players']] == ['o_2']
 
 
-def test_owned_event_passes_to_first_real_co_organiser(auth_client):
+def test_owned_event_passes_to_first_real_co_organizer(auth_client):
     _, saves, *_ = _delete(auth_client, {'confirm': 'DELETE'})
     assert saves['owned1']['owner_id'] == 'co1'
     assert saves['owned1']['co_organizer_ids'] == ['pending:x@y.z', 'co2']
 
 
-def test_owned_event_without_co_organiser_is_left_to_admins(auth_client):
+def test_owned_event_without_co_organizer_is_left_to_admins(auth_client):
     _, saves, *_ = _delete(auth_client, {'confirm': 'DELETE'})
     assert saves['owned2']['owner_id'] == 'deleted-account'
 
 
-def test_removed_as_co_organiser_and_from_waitlists(auth_client):
+def test_removed_as_co_organizer_and_from_waitlists(auth_client):
     _, saves, *_ = _delete(auth_client, {'confirm': 'DELETE'})
     assert saves['coorg']['co_organizer_ids'] == ['co3']
     assert [w['id'] for w in saves['coorg']['waitlist']] == ['w3']

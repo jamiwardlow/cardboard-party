@@ -33,7 +33,7 @@ def redact_players(event: dict) -> None:
 
     Also strip discord_id — it's only used server-side to match a player to the
     Discord user reporting, and there's no need to expose the player↔Discord
-    mapping in public payloads. Decklists are private (owner + organiser only), so
+    mapping in public payloads. Decklists are private (owner + organizer only), so
     the content is replaced with a `has_decklist` flag for status badges."""
     for p in event.get('players', []):
         p.pop('guest_token', None)

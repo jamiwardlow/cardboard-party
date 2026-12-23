@@ -353,7 +353,7 @@ def decklists_page(event_id):
 @events_bp.route('/events/<event_id>/submit-tcdecks')
 @login_required
 def submit_tcdecks_page(event_id):
-    """Organiser: review + relay form that POSTs event results to tcdecks.net."""
+    """Organizer: review + relay form that POSTs event results to tcdecks.net."""
     e = get_event(event_id)
     if not e:
         return 'Event not found', 404
@@ -391,7 +391,7 @@ def submit_tcdecks_page(event_id):
 @events_bp.route('/events/<event_id>/submit-mtgtop8')
 @login_required
 def submit_mtgtop8_page(event_id):
-    """Organiser: review + relay form that POSTs event results to mtgtop8.com."""
+    """Organizer: review + relay form that POSTs event results to mtgtop8.com."""
     e = get_event(event_id)
     if not e:
         return 'Event not found', 404
@@ -435,7 +435,7 @@ def submit_mtgtop8_page(event_id):
 @events_bp.route('/events/<event_id>/submit-mtggoldfish')
 @login_required
 def submit_mtggoldfish_page(event_id):
-    """Organiser: review + relay form that POSTs event results to mtggoldfish.com."""
+    """Organizer: review + relay form that POSTs event results to mtggoldfish.com."""
     e = get_event(event_id)
     if not e:
         return 'Event not found', 404
@@ -541,7 +541,7 @@ def users_page():
         for p in e.get('players', []):
             gid = p.get('google_id')
             if not gid:
-                continue  # organiser-added ghost player, no account
+                continue  # organizer-added ghost player, no account
             counts[gid] = counts.get(gid, 0) + 1
             entry = directory.setdefault(gid, {
                 'google_id': gid, 'name': '', 'email': '', 'discord': '', 'events': 0,
@@ -572,7 +572,7 @@ _LIST_FIELDS = ('id', 'name', 'game', 'event_type', 'format', 'date',
 @events_bp.route('/api/events', methods=['GET'])
 def api_list_events():
     # Test-mode events stay out of public discovery — only their owner (and global
-    # admins) see them listed, so organisers can rehearse setup without publishing
+    # admins) see them listed, so organizers can rehearse setup without publishing
     # fake events to players.
     user  = get_current_user()
     uid   = user['id'] if user else None
@@ -784,7 +784,7 @@ def api_leave_waitlist(event_id):
 @events_bp.route('/api/events/<event_id>/waitlist/<wid>/promote', methods=['POST'])
 @login_required
 def api_promote_waitlist(event_id, wid):
-    """Promote a waitlisted player into the event. Transactional so two organisers
+    """Promote a waitlisted player into the event. Transactional so two organizers
     can't overfill the last seat; refuses when the event is already at capacity."""
     e = get_event(event_id)
     if not e:
@@ -817,7 +817,7 @@ def api_promote_waitlist(event_id, wid):
 @events_bp.route('/api/events/<event_id>/waitlist/<wid>/remove', methods=['POST'])
 @login_required
 def api_remove_waitlist(event_id, wid):
-    """Organiser removes a waitlisted player (status → removed, kept for history)."""
+    """Organizer removes a waitlisted player (status → removed, kept for history)."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -838,7 +838,7 @@ def api_remove_waitlist(event_id, wid):
 @events_bp.route('/api/events/<event_id>/log', methods=['GET'])
 @login_required
 def api_event_log(event_id):
-    """The event's activity log (organiser/admin only)."""
+    """The event's activity log (organizer/admin only)."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -898,7 +898,7 @@ def api_guest_whoami(event_id):
     return jsonify({'player_id': p['id'], 'name': p['name']})
 
 
-# ── API: organiser player management ──────────────────────────────────────────
+# ── API: organizer player management ──────────────────────────────────────────
 
 @events_bp.route('/api/events/<event_id>/players', methods=['POST'])
 @login_required
@@ -912,7 +912,7 @@ def api_add_player(event_id):
     name = data.get('name', '').strip()
     if not name:
         return jsonify({'error': 'Name required'}), 400
-    # Attach a google_id when adding an existing user: 'self' for the organiser,
+    # Attach a google_id when adding an existing user: 'self' for the organizer,
     # or a google_id picked from the player search. Linking lets that person see
     # the event on their profile and report their own results.
     google_id = None
@@ -1047,7 +1047,7 @@ def api_rename_player(event_id, player_id):
 @events_bp.route('/api/events/<event_id>/players/<player_id>/fixed-table', methods=['POST'])
 @login_required
 def api_set_fixed_table(event_id, player_id):
-    """Organiser pins (or clears) a player's fixed seat, so they keep the same
+    """Organizer pins (or clears) a player's fixed seat, so they keep the same
     table every round (e.g. a mobility accommodation). Pass {table: <n>} to set,
     or {table: null} / {table: 0} to clear. Applies from the next pairing."""
     e = get_event(event_id)
@@ -1069,7 +1069,7 @@ def api_set_fixed_table(event_id, player_id):
 @events_bp.route('/api/events/<event_id>/players/<player_id>/seat', methods=['POST'])
 @login_required
 def api_set_seat(event_id, player_id):
-    """Organiser sets (or clears) a player's draft pod seat number."""
+    """Organizer sets (or clears) a player's draft pod seat number."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1086,7 +1086,7 @@ def api_set_seat(event_id, player_id):
 @events_bp.route('/api/events/<event_id>/seats/shuffle', methods=['POST'])
 @login_required
 def api_shuffle_seats(event_id):
-    """Organiser randomly reassigns seat numbers 1..N to all active draft players."""
+    """Organizer randomly reassigns seat numbers 1..N to all active draft players."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1101,7 +1101,7 @@ def api_shuffle_seats(event_id):
 @events_bp.route('/api/events/<event_id>/players/<player_id>/checkin', methods=['POST'])
 @login_required
 def api_check_in(event_id, player_id):
-    """Organiser marks a player checked in (or not) for attendance gating."""
+    """Organizer marks a player checked in (or not) for attendance gating."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1146,7 +1146,7 @@ def api_cut_to_top(event_id):
 @events_bp.route('/api/events/<event_id>/timer', methods=['POST'])
 @login_required
 def api_restart_timer(event_id):
-    """Restart the round timer from now (organiser action)."""
+    """Restart the round timer from now (organizer action)."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1220,7 +1220,7 @@ def api_import_moxfield(event_id):
 @limiter.limit('10 per minute')
 @login_required
 def api_organizer_import_moxfield(event_id, player_id):
-    """Organiser: import a Moxfield deck URL for a specific player."""
+    """Organizer: import a Moxfield deck URL for a specific player."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1277,7 +1277,7 @@ def api_player_decklist(event_id, player_id):
 @events_bp.route('/api/events/<event_id>/players/<player_id>/decklist-name', methods=['POST'])
 @login_required
 def api_set_decklist_name(event_id, player_id):
-    """Organiser sets/edits the deck name on a player's submitted decklist."""
+    """Organizer sets/edits the deck name on a player's submitted decklist."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1297,7 +1297,7 @@ def api_set_decklist_name(event_id, player_id):
 @events_bp.route('/api/events/<event_id>/players/<player_id>/proxy-override', methods=['POST'])
 @login_required
 def api_proxy_override(event_id, player_id):
-    """Organiser overrides proxy validation for a player's decklist (e.g. accepts an
+    """Organizer overrides proxy validation for a player's decklist (e.g. accepts an
     over-limit count), recording a required note. Pass {override: false} to clear."""
     e = get_event(event_id)
     if not e:
@@ -1501,7 +1501,7 @@ def api_remove_co_organizer(event_id, co_org_id):
 @login_required
 def api_discord_role(event_id):
     """Create (or re-sync) a Discord role for this event and assign it to every
-    non-dropped player with a linked Discord ID — so the organiser can @mention all
+    non-dropped player with a linked Discord ID — so the organizer can @mention all
     members. DELETE removes the role. Needs the event linked to a Discord channel and
     the bot to have Manage Roles."""
     e = get_event(event_id)
@@ -1546,8 +1546,8 @@ def api_discord_role(event_id):
 @events_bp.route('/api/events/<event_id>/discord/guilds', methods=['GET'])
 @login_required
 def api_discord_guilds(event_id):
-    """Servers the bot is in *and* the organiser administers, for the web channel
-    picker. Needs the organiser's Discord linked so we know their Discord user id."""
+    """Servers the bot is in *and* the organizer administers, for the web channel
+    picker. Needs the organizer's Discord linked so we know their Discord user id."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1562,8 +1562,8 @@ def api_discord_guilds(event_id):
 @events_bp.route('/api/events/<event_id>/discord/channels', methods=['GET'])
 @login_required
 def api_discord_channels(event_id):
-    """Text channels in the chosen server (organiser-only, and only a server the
-    organiser administers)."""
+    """Text channels in the chosen server (organizer-only, and only a server the
+    organizer administers)."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1672,7 +1672,7 @@ def api_edit_pairings(event_id, round_num):
                  methods=['POST'])
 @login_required
 def api_set_match_table(event_id, round_num, match_idx):
-    """Organiser sets (or clears) a single match's table — for venue/coverage needs,
+    """Organizer sets (or clears) a single match's table — for venue/coverage needs,
     allowed any time during the event (even after results). Warns with 409 if the
     table is already used by another match in the same round; resend with
     {override: true} to assign it anyway. Byes are never seated. The change shows up
@@ -1703,7 +1703,7 @@ def api_set_match_table(event_id, round_num, match_idx):
             return jsonify({'error': f'Table must be between 1 and {MAX_TABLE}'}), 400
         table = n
     # Warn (don't block) if another match in this round is already on that table —
-    # the organiser can override with an explicit confirm.
+    # the organizer can override with an explicit confirm.
     if table is not None and not data.get('override'):
         names = {p['id']: p['name'] for p in e['players']}
         for j, other in enumerate(rnd):
@@ -1902,12 +1902,12 @@ def player_profile(google_id):
     )
 
 
-# ── Result editing (organiser only) ───────────────────────────────────────────
+# ── Result editing (organizer only) ───────────────────────────────────────────
 
 @events_bp.route('/api/events/<event_id>/rounds/<int:round_num>/results/<int:match_index>', methods=['PUT'])
 @login_required
 def api_edit_result(event_id, round_num, match_index):
-    """Organiser overwrites an already-recorded result."""
+    """Organizer overwrites an already-recorded result."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1939,7 +1939,7 @@ def api_edit_result(event_id, round_num, match_index):
 @events_bp.route('/api/events/<event_id>/rounds/<int:round_num>/results/<int:match_index>', methods=['DELETE'])
 @login_required
 def api_delete_result(event_id, round_num, match_index):
-    """Organiser clears a recorded result so the match can be re-paired."""
+    """Organizer clears a recorded result so the match can be re-paired."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404
@@ -1993,8 +1993,8 @@ def _delete_profile(profile_id: str) -> dict:
     """Delete an account (#30). In an event that has started, the account's entry is
     unlinked, not deleted: it stays as a named non-account player (google_id → None,
     Discord identity cleared) so standings and pairings are preserved. Before round 1
-    the entry is simply removed, freeing the seat. The account also leaves co-organiser
-    lists and waitlists; an event it owns passes to its first real co-organiser, else
+    the entry is simply removed, freeing the seat. The account also leaves co-organizer
+    lists and waitlists; an event it owns passes to its first real co-organizer, else
     is orphaned to admins (DELETED_OWNER). Avatar object, admin entry and profile go."""
     unlinked = 0
     for e in list_events():
@@ -2213,7 +2213,7 @@ def api_delete_avatar():
 @events_bp.route('/api/events/<event_id>/submit-mtgdecks', methods=['POST'])
 @login_required
 def api_submit_mtgdecks(event_id):
-    """Organiser: push completed event results and decklists to MTGDecks.net."""
+    """Organizer: push completed event results and decklists to MTGDecks.net."""
     e = get_event(event_id)
     if not e:
         return jsonify({'error': 'Not found'}), 404

@@ -24,7 +24,7 @@
   </label>
   <label{% if not adv %} class="ee-adv hidden"{% endif %}>Brand text
     <input id="ee-brand-text" type="text" maxlength="300"
-           placeholder="Optional — series, organiser, sponsor, or community"
+           placeholder="Optional — series, organizer, sponsor, or community"
            value="{{ event.brand_text | default('') | e }}">
   </label>
   <div class="field-group{% if not adv %} ee-adv hidden{% endif %}">
@@ -138,7 +138,7 @@
            value="{{ event.prize_deadline_days | default('') }}">
   </label>
   <label{% if not adv %} class="ee-adv hidden"{% endif %}>Contact
-    <textarea id="ee-contact" rows="2" placeholder="Optional — how to reach the organiser with questions">{{ event.contact | default('') | e }}</textarea>
+    <textarea id="ee-contact" rows="2" placeholder="Optional — how to reach the organizer with questions">{{ event.contact | default('') | e }}</textarea>
   </label>
   {%- set event_fmt_lower = (event.format or '')|lower -%}
   {%- set dl_visible = adv and event_fmt_lower and event_fmt_lower not in no_decklist_formats -%}

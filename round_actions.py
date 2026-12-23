@@ -23,10 +23,10 @@ def auto_starts_timer(event: dict) -> bool:
 
 def _new_round_updates(event: dict) -> dict:
     """Fields to set whenever a new round is created: reset the round timer and,
-    where delivery is delayed, re-hide pairings/standings until the organiser
+    where delivery is delayed, re-hide pairings/standings until the organizer
     releases them.
 
-    Advanced events wait for the organiser's Start-timer button unless they opt in
+    Advanced events wait for the organizer's Start-timer button unless they opt in
     via `auto_start_timer`; simple events always auto-start. The timer then starts the moment pairings go live: now
     if they post immediately, or on release if delayed (see api_release_delivery),
     so the clock never runs while players can't yet see their pairings."""
@@ -43,7 +43,7 @@ def _new_round_updates(event: dict) -> dict:
 def _deliver_pairings(event: dict, round_num: int, base_url: str):
     """Announce a round's pairings to the linked Discord channel and DM each player.
     Withheld when 'Delay pairings' is on — a freshly paired round is then unreleased,
-    so delivery waits until the organiser releases it (see api_release_delivery),
+    so delivery waits until the organizer releases it (see api_release_delivery),
     keeping Discord in step with the web view that already hides delayed pairings."""
     if event.get('delay_pairings'):
         return

@@ -176,7 +176,7 @@ def assign_tables(matches: list[dict], players: list[dict], settings: dict) -> l
             m['table'] = None
             continue
         # Honour a fixed seat. If BOTH players are fixed to different tables, the
-        # lower-numbered table wins (venue priority) — the organiser is alerted to
+        # lower-numbered table wins (venue priority) — the organizer is alerted to
         # the clash in the UI and can override it manually.
         ft1, ft2 = fixed.get(m.get('player1_id')), fixed.get(m.get('player2_id'))
         ft = min(ft1, ft2) if (ft1 and ft2) else (ft1 or ft2)
@@ -201,7 +201,7 @@ def _pairing_state(rnd: list) -> dict:
 
 def apply_pairing_edit(current_round: list, new_pairings: list, players: list[dict],
                        event: dict) -> tuple:
-    """Validate and apply an organiser's edit to one round's pairings.
+    """Validate and apply an organizer's edit to one round's pairings.
 
     Locks matches that already have a result (the client's proposed pairing for
     that pair is discarded and the original match dict restored regardless of
@@ -625,7 +625,7 @@ def pair_draft_r1(players: list[dict], bracket: bool = False,
 
 # ── Single-elimination playoff bracket ──────────────────────────────────────────
 #
-# After Swiss, the organiser may "cut to top N" (4, 8, or 16): the top N players
+# After Swiss, the organizer may "cut to top N" (4, 8, or 16): the top N players
 # by standings are seeded into a single-elimination bracket. Bracket matches are
 # ordinary match dicts tagged with stage == 'bracket' and appended to `rounds`,
 # so the rest of the app treats them like any other round.

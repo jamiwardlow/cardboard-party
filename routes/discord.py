@@ -467,7 +467,7 @@ def _handle_component(body):
         if err:
             return _reply(err)
         confirm = (f"You're on the waitlist for **{result['event_name']}** "
-                   f"(position {result['position']}). We'll let the organiser promote you "
+                   f"(position {result['position']}). We'll let the organizer promote you "
                    "if a spot opens.")
         # On a DM card, flip Join → Leave Waitlist in place; a shared channel card
         # just gets an ephemeral confirmation.

@@ -1,5 +1,5 @@
 """
-api_delete_result lets an organiser clear a recorded result so the match
+api_delete_result lets an organizer clear a recorded result so the match
 becomes editable again (unlocked in the edit-pairings modal).
 """
 

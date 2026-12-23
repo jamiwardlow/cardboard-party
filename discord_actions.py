@@ -304,7 +304,7 @@ def invite_player_via_discord(event_id: str, inviter_id: str, target_id: str,
 
 
 def discord_linkable_events(limit: int = 25, owner_discord_id: str = None):
-    """Non-test events an organiser might link to a Discord channel (for the
+    """Non-test events an organizer might link to a Discord channel (for the
     /cbp link picker), restricted to events that Discord user owns. Most recent first."""
     owner_gid = google_id_for_discord(owner_discord_id) if owner_discord_id else None
     return event_queries.linkable_for_discord(owner_gid=owner_gid, limit=limit)

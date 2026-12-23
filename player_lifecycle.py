@@ -1,12 +1,12 @@
 """
 Transport-free player lifecycle — register, unregister, join/leave waitlist,
-plus organiser add/remove/pin-table/seat/shuffle. Owns the full check, the
+plus organizer add/remove/pin-table/seat/shuffle. Owns the full check, the
 waitlist fallback and the waitlist-entry shape.
 
 Two call styles, both returning (result, None) or (None, error_str):
   * self-service (register_player, unregister_player, join/leave_waitlist) load
     and persist the event by id;
-  * organiser (add_player, remove_player, set_fixed_table, set_seat,
+  * organizer (add_player, remove_player, set_fixed_table, set_seat,
     shuffle_seats) take the caller's already-loaded event, mutate it in place and
     leave persistence to the caller.
 Transport-specific side effects (DMs, logging, refresh_event_announcement) are the
@@ -99,10 +99,10 @@ def unregister_player(event_id: str, *, player_id: str = None,
     if not player:
         return None, 'Not registered for this event.'
     if not e.get('self_service_drop_enabled', True):
-        return None, 'Self-service drops are disabled — contact the organiser.'
+        return None, 'Self-service drops are disabled — contact the organizer.'
     unenroll_end = e.get('unenroll_end')
     if unenroll_end and datetime.date.today().isoformat() > unenroll_end:
-        return None, 'The drop deadline has passed — contact the organiser.'
+        return None, 'The drop deadline has passed — contact the organizer.'
     if e['rounds']:
         set_player_dropped(event_id, player['id'], True)
     else:
@@ -170,7 +170,7 @@ def leave_waitlist(event_id: str, *, google_id: str = None,
     return True, None
 
 
-# ── Organiser mutations (take a loaded event; caller saves) ──
+# ── Organizer mutations (take a loaded event; caller saves) ──
 
 
 def add_player(event: dict, *, name: str, google_id=None, discord: str = '',

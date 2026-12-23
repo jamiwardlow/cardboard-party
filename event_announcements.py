@@ -27,7 +27,7 @@ def announce_event_to_channel(event_id: str, channel_id: str, base_url: str, mes
                               mention_role_id: str = None):
     """Post an event card (Register button + details link) to a channel and
     remember the message so its status can be kept current. `message` is an
-    optional organiser note posted above the card; `mention_role_id` pings that
+    optional organizer note posted above the card; `mention_role_id` pings that
     role above the card. Returns (event_name, posted) — posted is False if the
     event is gone or the post failed (e.g. missing channel permission)."""
     e = get_event(event_id)

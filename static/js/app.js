@@ -27,7 +27,7 @@ function fmtDate(iso) {
 }
 
 // ── Table assignments ───────────────────────────────────────────────────────
-// Organisers type table ranges/labels as free text ("13, 21-24", "1:Feature
+// Organizers type table ranges/labels as free text ("13, 21-24", "1:Feature
 // Match"); these convert to/from the structured forms the API stores. Shared by
 // the create form (index.html) and the edit modal (event.html).
 

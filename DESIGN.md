@@ -270,7 +270,7 @@ Three tiers, sentence case, Space Grotesk 700, always square.
 - **Button:** dusty violet fill (`--keyline-ring`, #8A72AD), `--on-fill` text, for every other action.
   Quiet on purpose: an event page carries many of them, and bright fills there were tiring.
 - **Link:** underlined text, no frame (2px `--keyline-ring` underline, 4px offset, matcha on hover), for
-  navigation-like actions (Cancel, Back, Close, Share) and the organiser's table-number chip on a pairing.
+  navigation-like actions (Cancel, Back, Close, Share) and the organizer's table-number chip on a pairing.
   `.text-link` is the same cream text and underline in the body font, for names inside content (event
   names in profile history, player names on /users).
 - **Frame:** a plain 2px ink border around the `--fill` background; no inner line.

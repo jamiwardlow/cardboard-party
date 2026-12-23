@@ -457,7 +457,7 @@ def announce_round(event: dict, round_num: int, base_url: str = ''):
     with a button players tap to report their own result and a 'View on the web'
     link. Remembers the message so the timer can be added to it later. Best-effort.
     Includes the live countdown when the timer's already running (auto-start);
-    otherwise there's no timer line until the organiser starts it (see
+    otherwise there's no timer line until the organizer starts it (see
     update_round_pairings)."""
     channel_id = event.get('discord_channel_id')
     rounds = event.get('rounds', [])
@@ -473,7 +473,7 @@ def announce_round(event: dict, round_num: int, base_url: str = ''):
 
 def update_round_pairings(event: dict, base_url: str = ''):
     """Re-render the latest round's pairings post to show the live timer countdown
-    (called when the organiser starts or restarts the round timer). Best-effort
+    (called when the organizer starts or restarts the round timer). Best-effort
     no-op if there's no stored pairings message for the current round."""
     p = event.get('discord_pairings') or {}
     rounds = event.get('rounds', [])
@@ -510,7 +510,7 @@ _DRAW_RESULTS = ('draw', '0-0-3')
 
 def _player_discord_id(p):
     """A player's Discord ID — from the entry (bot-registered players), else from
-    their linked account's profile (web/organiser-added players who've linked a
+    their linked account's profile (web/organizer-added players who've linked a
     Discord). Returns None if we have no numeric Discord ID for them."""
     if p.get('discord_id'):
         return p['discord_id']
@@ -723,7 +723,7 @@ def _dm_round_pairings(event: dict, round_num: int, base_url: str):
 def update_pairing_dm_for_match(event: dict, round_num: int, match_idx: int, base_url: str = ''):
     """Re-edit the two players' pairing DMs for one match so they show the current
     table (preserving the match's reported state). Threaded + best-effort; no-op if
-    we have no stored DMs for this round or it's a bye. Called when an organiser
+    we have no stored DMs for this round or it's a bye. Called when an organizer
     changes a match's table after pairings have been DM'd."""
     info = event.get('discord_pairing_dms') or {}
     if info.get('round_num') != round_num:
