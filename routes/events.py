@@ -301,6 +301,7 @@ def event_detail(event_id):
     if not event:
         return 'Event not found', 404
     return render_template('event.html', user=get_current_user(), event=event,
+                           can_manage=_can_manage(event),
                            app_store_id=os.environ.get('APP_STORE_ID', ''))
 
 @events_bp.route('/events/new')

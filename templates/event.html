@@ -134,7 +134,7 @@
   <button type="button" role="tab" id="t-rounds" aria-controls="p-rounds" aria-selected="false" tabindex="-1">Rounds</button>
   <button type="button" role="tab" id="t-standings" aria-controls="p-standings" aria-selected="false" tabindex="-1"><span id="t-standings-label">Players</span><span class="count" id="t-standings-count"></span></button>
   {% if has_extra or has_comms %}<button type="button" role="tab" id="t-info" aria-controls="p-info" aria-selected="false" tabindex="-1">Info</button>{% endif %}
-  <button type="button" role="tab" id="t-org" class="org hidden" aria-controls="p-org" aria-selected="false" tabindex="-1">Organizer</button>
+  {% if can_manage %}<button type="button" role="tab" id="t-org" class="org" aria-controls="p-org" aria-selected="false" tabindex="-1">Organizer</button>{% endif %}
 </div>
 
 <section class="tabpanel" role="tabpanel" id="p-rounds" aria-labelledby="t-rounds" hidden>
@@ -200,7 +200,6 @@
     <div id="draft-seat-actions" class="hidden" style="margin-top:10px">
       <button class="link" type="button" onclick="shuffleSeats()">Shuffle seats</button>
     </div>
-    <div id="discord-role-controls" class="dc" style="display:none"></div>
   </div>
 </aside>
 </div>
@@ -262,29 +261,47 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
 
 </section>
 
-<section class="tabpanel" role="tabpanel" id="p-org" aria-labelledby="t-org" hidden>
-  <div id="owner-actions" class="hidden action-row" style="margin-top:0.9rem">
-    <a class="btn btn-sm" href="/events/{{ event.id }}/edit">Edit event</a>
-    <button class="btn btn-sm" onclick="openCoOrgModal()">Co-organizers</button>
-    {% if event.requires_decklists %}<a class="btn btn-sm" id="btn-decklists" href="/events/{{ event.id }}/decklists">Decklists</a>{% endif %}
-    <button class="btn btn-sm" id="btn-toggle-reg" onclick="toggleRegistration()"></button>
-    <button class="btn btn-sm hidden" id="btn-release-standings" onclick="releaseDelivery('standings')">Release standings</button>
-    <button class="btn btn-sm btn-danger" id="btn-delete-event" onclick="deleteEvent()">Delete event</button>
+{# Organizer panel: rendered only for organizers (absent, not hidden, for everyone else). #}
+{% if can_manage %}
+<section class="tabpanel" role="tabpanel" id="p-org" aria-labelledby="t-org" hidden><div class="ogrid">
+  <div class="panel ocard"><h3>Event</h3>
+    <p>Name, date, format, rounds, cap, location and description.</p>
+    <div class="row"><a class="btn" href="/events/{{ event.id }}/edit">Edit event</a><button class="link" type="button" onclick="duplicateEvent()">Duplicate event</button></div>
   </div>
-
-  <div id="activity-section" class="hidden flow-block" data-section="activity">
-    <h2 id="activity-toggle" class="section-toggle collapsed" onclick="toggleActivity()"
-        role="button" tabindex="0" aria-expanded="false">
-      Activity log
-      <span class="round-caret" aria-hidden="true">▾</span>
-    </h2>
-    <div id="activity-body" class="section-body collapsed">
-      <input id="activity-search" type="text" class="waitlist-search"
-             placeholder="Search activity — name or action" oninput="renderActivityLog()">
-      <ul id="activity-list" class="activity-log"></ul>
-    </div>
+  <div class="panel ocard"><h3>Registration</h3>
+    <div class="state"><span class="dot" id="reg-dot"></span><span id="reg-state"></span></div>
+    <div class="row"><button class="btn btn-sm" type="button" id="btn-toggle-reg" onclick="toggleRegistration()"></button><button class="link hidden" type="button" id="btn-release-standings" onclick="releaseDelivery('standings')">Release standings</button></div>
   </div>
-</section>
+  <div class="panel ocard"><h3>Discord</h3><div id="discord-role-controls" class="dc"></div></div>
+  <div class="panel ocard"><h3>Co-organizers</h3>
+    <ul class="colist" id="co-org-list"></ul>
+    <form class="addp" onsubmit="event.preventDefault(); addCoOrganizer()">
+      <div class="autocomplete">
+        <input id="co-org-input" type="text" placeholder="Add by name, email or Discord"
+               autocomplete="off" oninput="onCoOrgInput()" onblur="setTimeout(hideCoOrgSuggestions,150)">
+        <ul id="co-org-suggestions" class="autocomplete-list hidden"></ul>
+      </div>
+      <button class="btn btn-sm" type="submit">Add</button>
+    </form>
+    <p id="co-org-msg" class="field-help"></p>
+  </div>
+  {% if event.requires_decklists %}
+  <div class="panel ocard"><h3>Decklists</h3>
+    <div class="state"><span id="decklist-state"></span></div>
+    <div class="row"><a class="btn btn-sm" id="btn-decklists" href="/events/{{ event.id }}/decklists">Open decklists →</a></div>
+  </div>
+  {% endif %}
+  <div class="panel ocard" id="activity-section"><h3>Activity</h3>
+    <input id="activity-search" type="text" class="waitlist-search hidden"
+           placeholder="Search activity — name or action" oninput="renderActivityLog()">
+    <ul id="activity-list" class="log"></ul>
+    <button class="link" type="button" id="activity-more" style="margin-top:10px" onclick="toggleFullLog()">Full log →</button>
+  </div>
+  <div class="panel ocard danger wide"><h3>Delete event</h3>
+    <div class="row"><p style="margin:0;flex:1">Removes the event, its rounds and results for everyone. This can't be undone.</p><button class="btn btn-danger btn-sm" type="button" id="btn-delete-event" onclick="deleteEvent()">Delete event</button></div>
+  </div>
+</div></section>
+{% endif %}
 
 </div>{# .event-layout #}
 
@@ -298,28 +315,6 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <div class="modal-actions">
       <button class="btn-link" onclick="closeEditModal()">Cancel</button>
       <button class="btn" onclick="saveEditedPairings()">Save pairings</button>
-    </div>
-  </div>
-</div>
-
-<!-- Co-organizers modal -->
-<div id="co-org-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeCoOrgModal()">
-  <div class="modal">
-    <h2>Co-organizers</h2>
-    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem">Co-organizers have the same management powers as the primary organizer.</p>
-    <div id="co-org-list" style="margin-bottom:0.75rem"></div>
-    <div style="display:flex;gap:0.5rem;align-items:stretch">
-      <div class="autocomplete" style="flex:1;min-width:0">
-        <input id="co-org-input" type="text" placeholder="Name, email, or Discord handle"
-               autocomplete="off" oninput="onCoOrgInput()" onblur="setTimeout(hideCoOrgSuggestions,150)"
-               onkeydown="if(event.key==='Enter')addCoOrganizer()" style="width:100%">
-        <ul id="co-org-suggestions" class="autocomplete-list hidden"></ul>
-      </div>
-      <button class="btn" onclick="addCoOrganizer()">Add</button>
-    </div>
-    <p id="co-org-msg" style="font-size:0.85rem;margin-top:0.4rem;min-height:1.2em"></p>
-    <div class="modal-actions">
-      <button class="btn-link" onclick="closeCoOrgModal()">Close</button>
     </div>
   </div>
 </div>

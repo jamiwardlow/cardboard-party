@@ -53,12 +53,6 @@ function _maybeAutoRegister() {
 function applyStageCollapse() {
   if (eventStage() !== 'completed') return;
   ['players', 'waitlist-section'].forEach(id => document.getElementById(id)?.removeAttribute('open'));
-  const t = document.getElementById('activity-toggle');
-  const b = document.getElementById('activity-body');
-  if (!t || !b) return;
-  t.classList.add('collapsed');
-  b.classList.add('collapsed');
-  t.setAttribute('aria-expanded', 'false');
 }
 
 async function deleteEvent() {
@@ -236,7 +230,6 @@ function renderTabs() {
   const started = state.rounds.length > 0;
   document.getElementById('t-standings-label').textContent = started ? 'Standings' : 'Players';
   document.getElementById('t-standings-count').textContent = started ? '' : state.players.filter(p => !p.dropped).length;
-  document.getElementById('t-org').classList.toggle('hidden', !canManage());
   document.getElementById('rnext').classList.toggle('hidden', started || canManage());
   document.getElementById('standings').classList.toggle('hidden', !started);
   document.getElementById('players').classList.toggle('hidden', started);
@@ -303,32 +296,17 @@ function renderOrganizer() {
 
 let coOrgPickedId = null, coOrgSearchTimer = null;
 
-function openCoOrgModal() {
-  coOrgPickedId = null;
-  document.getElementById('co-org-input').value = '';
-  document.getElementById('co-org-msg').textContent = '';
-  renderCoOrgList();
-  document.getElementById('co-org-modal').classList.remove('hidden');
-  document.getElementById('co-org-input').focus();
-}
-function closeCoOrgModal() {
-  document.getElementById('co-org-modal').classList.add('hidden');
-  hideCoOrgSuggestions();
-}
+// Co-organizers card (Organizer tab): owner first, then co-organizers and
+// pending-by-email invites, each removable.
 function renderCoOrgList() {
   const el = document.getElementById('co-org-list');
-  const list = state.co_organizers || [];
-  if (!list.length) {
-    el.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;margin:0 0 0.5rem">No co-organizers yet.</p>';
-    return;
-  }
-  el.innerHTML = '<ul style="list-style:none;padding:0;margin:0 0 0.5rem;display:flex;flex-direction:column;gap:0.4rem">'
-    + list.map(c =>
-        `<li style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
-          <span>${escapeHtml(c.name)}${c.pending ? ' <span style="color:var(--muted);font-size:0.8rem">(pending sign-in)</span>' : ''}</span>
-          <button class="btn btn-sm btn-danger" data-coid="${escapeHtml(c.id)}" onclick="removeCoOrganizer(this.dataset.coid)">Remove</button>
-        </li>`).join('')
-    + '</ul>';
+  if (!el) return;
+  el.innerHTML = `<li>${escapeHtml(state.owner_name || 'Unknown')} <small>owner</small><span class="sp"></span></li>`
+    + (state.co_organizers || []).map(c =>
+        `<li>${c.pending ? `<small>${escapeHtml(c.name)} · invited, not signed in yet</small>` : escapeHtml(c.name)}
+          <span class="sp"></span>
+          <button class="link muted" type="button" data-coid="${escapeHtml(c.id)}" onclick="removeCoOrganizer(this.dataset.coid)">Remove</button>
+        </li>`).join('');
 }
 function onCoOrgInput() {
   coOrgPickedId = null;
@@ -419,17 +397,27 @@ function renderStatus() {
 // ── Owner controls ─────────────────────────────────────────────────────────────
 
 function renderOwnerActions() {
-  // Duplicate is available to any signed-in user, not just the organizer.
-  document.getElementById('btn-duplicate').classList.toggle('hidden', !me.signed_in);
-  const dlBtn = document.getElementById('btn-decklists');
-  if (dlBtn && canManage()) {
-    const active    = state.players.filter(p => !p.dropped);
-    const submitted = active.filter(p => p.has_decklist).length;
-    dlBtn.textContent = `Decklists (${submitted}/${active.length})`;
-  }
+  // Duplicate is available to any signed-in user; organizers find it on the
+  // Organizer tab's Event card instead.
+  document.getElementById('btn-duplicate').classList.toggle('hidden', !me.signed_in || canManage());
   if (!canManage()) return;
-  document.getElementById('owner-actions').classList.remove('hidden');
   document.getElementById('player-actions').classList.remove('hidden');
+  renderCoOrgList();
+  if (!activityLoaded) loadActivityLog();
+
+  const active = state.players.filter(p => !p.dropped);
+  const dlState = document.getElementById('decklist-state');
+  if (dlState) {
+    const submitted = active.filter(p => p.has_decklist).length;
+    const review = active.filter(p => p.decklist_status === 'errors' || p.decklist_status === 'warnings').length;
+    dlState.textContent = `${submitted} of ${active.length} submitted`
+      + (review ? ` · ${review} need${review === 1 ? 's' : ''} review` : '');
+  }
+  const open = state.registration === 'open';
+  document.getElementById('reg-dot').style.background = open ? '' : 'var(--muted)';
+  document.getElementById('reg-state').innerHTML = `<b>${open ? 'Open' : 'Closed'}</b> · `
+    + (state.registration_cap ? `${active.length} of ${state.registration_cap}` : `${active.length} registered`)
+    + (open && state.registration_end ? ` · closes ${escapeHtml(state.registration_end)}` : '');
   document.getElementById('draft-seat-actions').classList.toggle('hidden', !isDraftPreRound1());
 
   // Neutral action button — the current state is conveyed by the status pill,
@@ -489,7 +477,7 @@ function renderOwnerActions() {
   }
 
 
-  // Standings release stays in the standings section; pairings release is on the
+  // Standings release lives in the Organizer tab's Registration card; pairings release is on the
   // latest round's racts row (see renderBoard).
   document.getElementById('btn-release-standings').classList.toggle(
     'hidden', !(state.delay_standings && state.standings_released === false && state.rounds.length));
@@ -1221,10 +1209,8 @@ async function removeWaitlist(wid, name) {
 // Organizer-only waitlist roster: active queue (oldest first) with promote/remove.
 function renderWaitlist() {
   const section = document.getElementById('waitlist-section');
-  const activity = document.getElementById('activity-section');
   if (!section) return;
-  if (!canManage()) { section.classList.add('hidden'); if (activity) activity.classList.add('hidden'); return; }
-  if (activity) activity.classList.remove('hidden');
+  if (!canManage()) { section.classList.add('hidden'); return; }
   const active = (state.waitlist || []).filter(w => w.status === 'waitlisted')
                     .sort((a, b) => (a.joined_at || '').localeCompare(b.joined_at || ''));
   // Nothing waiting → no section at all (organizers only see it when it matters).
@@ -1283,41 +1269,50 @@ function fmtJoined(iso) {
 }
 function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
 
-// Toggle the activity section, loading its entries the first time it's opened.
-function toggleActivity() {
-  toggleSection('activity');
-  const open = !document.getElementById('activity-body').classList.contains('collapsed');
-  if (open && !activityLoaded) loadActivityLog();
+// Activity card: the latest few entries; "Full log" shows all of them with a
+// search box (filtered client-side).
+const ACTIVITY_PREVIEW = 5;
+let activityFull = false;
+function toggleFullLog() {
+  activityFull = !activityFull;
+  document.getElementById('activity-search').classList.toggle('hidden', !activityFull);
+  document.getElementById('activity-more').textContent = activityFull ? 'Latest only' : 'Full log →';
+  renderActivityLog();
 }
 
-// Organizer-only activity log (lazy-loaded the first time the section opens, then
-// filtered client-side by the search box).
+function fmtLogTime(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : `${d.toLocaleDateString([], {month: 'short', day: 'numeric'})} ${d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`;
+}
+
+// Organizer-only activity log, loaded once on first render.
 let activityLoaded = false;
 let activityEntries = [];
 async function loadActivityLog() {
   if (!canManage()) return;
-  const res = await fetch(`/api/events/${EVENT_ID}/log`);
-  if (!res.ok) return;
-  activityEntries = await res.json();
   activityLoaded = true;
+  const res = await fetch(`/api/events/${EVENT_ID}/log`);
+  if (!res.ok) { activityLoaded = false; return; }
+  activityEntries = await res.json();
   renderActivityLog();
 }
 
 function renderActivityLog() {
   const list = document.getElementById('activity-list');
   if (!list) return;
-  const q = (document.getElementById('activity-search').value || '').trim().toLowerCase();
-  const shown = q
+  const q = activityFull ? (document.getElementById('activity-search').value || '').trim().toLowerCase() : '';
+  const shown = !activityFull ? activityEntries.slice(0, ACTIVITY_PREVIEW) : q
     ? activityEntries.filter(en => `${en.actor_name || ''} ${en.detail || ''} ${en.action || ''}`
         .toLowerCase().includes(q))
     : activityEntries;
+  document.getElementById('activity-more').classList.toggle('hidden', activityEntries.length <= ACTIVITY_PREVIEW);
   if (!activityEntries.length) {
     list.innerHTML = '<li class="empty">No activity recorded yet.</li>';
     return;
   }
   list.innerHTML = shown.length
-    ? shown.map(en => `<li><span class="act-when">${escapeHtml(fmtJoined(en.at).replace(/^joined /, ''))}</span>
-        <span class="act-text">${escapeHtml(en.actor_name || 'Someone')}: ${escapeHtml(en.detail || en.action)}</span></li>`).join('')
+    ? shown.map(en => `<li><time>${escapeHtml(fmtLogTime(en.at))}</time>
+        <span>${escapeHtml(en.actor_name || 'Someone')}: ${escapeHtml(en.detail || en.action)}</span></li>`).join('')
     : '<li class="empty">No activity matches your search.</li>';
 }
 
@@ -1340,15 +1335,6 @@ function isDrawResult(r) { return r === 'draw' || r === '0-0-3'; }
 // A round is finished once every match has a result (byes count as done).
 function roundFinished(round) {
   return round.every(m => m.is_bye || m.winner_id || isDrawResult(m.result));
-}
-
-// Collapse/expand the Players and Standings sections (header click toggles).
-function toggleSection(name) {
-  const header = document.getElementById(name + '-toggle');
-  const body   = document.getElementById(name + '-body');
-  const collapsed = body.classList.toggle('collapsed');
-  header.classList.toggle('collapsed', collapsed);
-  header.setAttribute('aria-expanded', String(!collapsed));
 }
 
 // A non-bye match the signed-in player is in (for floating it to the top and
