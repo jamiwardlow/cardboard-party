@@ -197,18 +197,68 @@ function render() {
   for (const fn of [renderStatus, renderOrganizer, renderOwnerActions, renderBanners,
                     renderIdBanner, renderSeatConflicts, renderRounds, renderRoundTimer,
                     renderYourMatch, renderMastCount, renderRail, renderBoard,
-                    renderPlayers, renderWaitlist, renderStandings, renderStage]) {
+                    renderPlayers, renderWaitlist, renderStandings, renderTabs]) {
     try { fn(); } catch (err) { console.error(`render: ${fn.name} failed`, err); }
   }
 }
 
-// ── Page stage ─────────────────────────────────────────────────────────────────
-// #event-flow is one column; CSS reorders its sections by data-stage
-// (not started → players first; completed → standings first).
-function renderStage() {
-  const flow = document.getElementById('event-flow');
-  if (flow) flow.dataset.stage = eventStage();
+// ── Tabs ───────────────────────────────────────────────────────────────────────
+// Rounds / Standings (Players before start) / Info / Organizer. Landing tab: Rounds
+// for everyone once live and for organizers before start; Info for players before
+// start. A URL hash (#rounds, #info, …) overrides it.
+const TAB_IDS = ['rounds', 'standings', 'info', 'org'];
+let activeTab = null;
+
+function tabVisible(id) {
+  const t = document.getElementById('t-' + id);
+  return !!t && !t.classList.contains('hidden');
 }
+
+function showTab(id, fromClick) {
+  activeTab = id;
+  for (const k of TAB_IDS) {
+    const t = document.getElementById('t-' + k), p = document.getElementById('p-' + k);
+    if (!t || !p) continue;
+    t.setAttribute('aria-selected', k === id);
+    t.tabIndex = k === id ? 0 : -1;
+    p.hidden = k !== id;
+  }
+  if (fromClick) history.replaceState(null, '', '#' + id);
+}
+
+function landingTab() {
+  const hash = location.hash.slice(1);
+  if (TAB_IDS.includes(hash) && tabVisible(hash)) return hash;
+  if (!state.rounds.length && !canManage() && tabVisible('info')) return 'info';
+  return 'rounds';
+}
+
+function renderTabs() {
+  const started = state.rounds.length > 0;
+  document.getElementById('t-standings-label').textContent = started ? 'Standings' : 'Players';
+  document.getElementById('t-standings-count').textContent = started ? '' : state.players.filter(p => !p.dropped).length;
+  document.getElementById('t-org').classList.toggle('hidden', !canManage());
+  document.getElementById('rnext').classList.toggle('hidden', started || canManage());
+  document.getElementById('standings').classList.toggle('hidden', !started);
+  if (!activeTab || !tabVisible(activeTab)) showTab(landingTab());
+}
+
+const etabs = document.getElementById('etabs');
+etabs.addEventListener('click', e => {
+  const t = e.target.closest('[role=tab]');
+  if (t) showTab(t.id.slice(2), true);
+});
+etabs.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tabs = TAB_IDS.filter(tabVisible);
+  const next = tabs[(tabs.indexOf(activeTab) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  showTab(next, true);
+  document.getElementById('t-' + next).focus();
+});
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (TAB_IDS.includes(h) && tabVisible(h)) showTab(h);
+});
 
 // The current player's final placing as an ordinal ('1st', '2nd', …), from their
 // rank in the standings, or null if they're not ranked / standings aren't out.
@@ -652,10 +702,11 @@ function renderBanners() {
       return;
     }
     let bannerMsg = isGuest
-      ? "You're in! Save your private link to report results from another device."
-      : "You're registered for this event.";
+      ? " Save your private link to report results from another device."
+      : state.rounds.length ? " Report your results from the board." : " You'll be paired when the organizer starts the event.";
     if (dropBlocked) bannerMsg += ' ' + dropBlocked;
-    msgEl.textContent = bannerMsg;
+    const lead = isGuest ? "You're in." : state.rounds.length ? "You're playing." : "You're registered.";
+    msgEl.innerHTML = `<b>${lead}</b>${escapeHtml(bannerMsg)}`;
     // Guests have no Google session, so they can't use the Withdraw endpoint;
     // offer the private link instead (organizer can drop them if needed).
     document.getElementById('withdraw-btn').style.display   = (isGuest || dropBlocked) ? 'none' : '';
@@ -1079,7 +1130,7 @@ async function submitRegister() {
     const i = state.players.findIndex(p => p.id === myPlayer.id);
     if (i >= 0) state.players[i] = myPlayer; else state.players.push(myPlayer);
     render();
-    burstConfetti(document.querySelector('.banner-player') || document.querySelector('.mast h1'), "You're registered!");
+    burstConfetti(document.getElementById('player-banner') || document.querySelector('.mast h1'), "You're registered!");
   } else { const e = await res.json(); alertDialog(e.error || 'Registration failed.'); }
 }
 
@@ -1649,7 +1700,7 @@ async function addSelf() {
     const d = await res.json().catch(() => ({}));
     if (d.waitlisted) alertDialog("Event is full — you've been added to the waitlist.");
     await init();
-    if (!d.waitlisted) burstConfetti(document.querySelector('.banner-player') || document.querySelector('.mast h1'), "You're registered!");
+    if (!d.waitlisted) burstConfetti(document.getElementById('player-banner') || document.querySelector('.mast h1'), "You're registered!");
   }
   else { const e = await res.json(); alertDialog(e.error || 'Failed to add yourself.'); }
 }
@@ -1759,12 +1810,6 @@ function renderMastCount() {
 const reportedCount = round =>
   round.filter(m => m.is_bye || m.winner_id || isDrawResult(m.result)).length;
 
-document.getElementById('tabs').addEventListener('click', e => {
-  const a = e.target.closest('a');
-  if (!a) return;
-  e.currentTarget.querySelectorAll('a').forEach(t => t.classList.toggle('on', t === a));
-});
-
 // The round the live board and standings show: a past round picked on the rail,
 // else the latest.
 function viewedRound() {
@@ -1782,15 +1827,6 @@ function showRound(i) {
 function renderRail() {
   const rail = document.getElementById('rail');
   rail.classList.toggle('hidden', !state.rounds.length);
-  document.querySelectorAll('#tabs [data-tab="live"], #tabs [data-tab="standings"]')
-    .forEach(a => a.classList.toggle('hidden', !state.rounds.length));
-  const tabs = document.getElementById('tabs');
-  const shown = tabs.querySelectorAll('a:not(.hidden)');
-  tabs.classList.toggle('hidden', shown.length < 2);
-  if (shown.length && !tabs.querySelector('a.on:not(.hidden)')) {
-    tabs.querySelectorAll('a').forEach(a => a.classList.remove('on'));
-    shown[0].classList.add('on');
-  }
   if (!state.rounds.length) return;
   const swiss = state.rounds.filter(r => !isBracketRound(r)).length;
   const planned = Math.max(state.num_rounds || 0, swiss);
@@ -1803,15 +1839,12 @@ function renderRail() {
   });
   for (let n = swiss + 1; n <= planned; n++)
     stops.push({ cls: 'later', label: `Round ${n}`, b: n === swiss + 1 ? 'Next' : `After R${n - 1}` });
-  const cut = state.structure === 'swiss_top_cut' && state.planned_cut_size;
-  if (cut && !state.rounds.some(isBracketRound))
-    stops.push({ cls: 'later', label: `Top ${cut}`, b: `After R${planned}` });
   rail.style.gridTemplateColumns = `repeat(${stops.length}, 1fr)`;
   const sel = viewedRound();
   rail.innerHTML = stops.map(s => {
     const inner = `<span class="label">${escapeHtml(s.label)}</span><b>${s.b}</b>`;
     return s.i == null ? `<div class="stop ${s.cls}">${inner}</div>`
-      : `<a class="stop ${s.cls}${s.i === sel ? ' sel' : ''}" href="#live" onclick="showRound(${s.i})"`
+      : `<a class="stop ${s.cls}${s.i === sel ? ' sel' : ''}" href="#rounds" onclick="showRound(${s.i});return false"`
         + `${s.i === sel ? ' aria-current="true"' : ''}>${inner}</a>`;
   }).join('');
 }

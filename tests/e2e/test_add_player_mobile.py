@@ -35,6 +35,9 @@ def test_add_player_input_keeps_focus_after_resize(mobile_auth_page, e2e_server)
     page = mobile_auth_page
     page.goto(f'{e2e_server}/events/{TEST_EVENT_ID}')
 
+    page.wait_for_selector('#t-standings:not(.hidden)')
+    page.locator('#t-standings').click()  # the player list lives on this tab
+
     # Wait for the organizer toolbar to be visible (JS has initialized).
     page.wait_for_function(
         "() => !document.getElementById('player-actions').classList.contains('hidden')",

@@ -202,22 +202,19 @@ ul.about-text { padding-left: 1.25rem; }
 .event-layout    { display: flex; flex-direction: column; }
 
 .event-info      { min-width: 0; }
-/* One column below the board; CSS reorders it by stage (renderStage sets data-stage):
-   not started → players first, completed → standings first. */
-#event-flow { display: flex; flex-direction: column; gap: 1.4rem; margin-top: 1rem; }
-#event-flow[data-stage="notstarted"] #players,
-#event-flow[data-stage="notstarted"] #waitlist-section { order: -1; }
-#event-flow[data-stage="completed"] .board-standings { order: -1; }
+/* Tab panels: one column; the flex gap owns spacing. */
+.tabpanel { display: flex; flex-direction: column; gap: 1.4rem; margin-top: 18px; }
+.tabpanel[hidden] { display: none; }
 .flow-block { margin: 0; }                          /* the flex gap owns spacing */
 .flow-block > :first-child { margin-top: 0; }
-#event-flow .event-description { max-width: none; }
+.tabpanel .event-description { max-width: none; }
 /* Solid surfaces: no text on the sparkle field. Each section's header bar sits
    directly on its body panel; the Description block is one panel of its own. */
-#event-flow .section-toggle, #event-flow .section-head { margin-bottom: 0; }
-#event-flow .section-head { padding: 0.6rem 1rem; background: var(--bg3);
+.tabpanel .section-toggle, .tabpanel .section-head { margin-bottom: 0; }
+.tabpanel .section-head { padding: 0.6rem 1rem; background: var(--bg3);
                             border: 2px solid var(--ink); }
-#event-flow .rounds-heading { padding-left: 0; }
-#event-flow .section-body, #rounds-container {
+.tabpanel .rounds-heading { padding-left: 0; }
+.tabpanel .section-body, #rounds-container {
   background: var(--bg2); border: 2px solid var(--ink); border-top: 0; padding: 0.9rem 1rem 1rem; }
 #rounds-container > :last-child { margin-bottom: 0; }
 .event-extra { background: var(--bg2); border: 2px solid var(--ink); padding: 0.9rem 1rem 1rem; }
@@ -245,6 +242,18 @@ ul.about-text { padding-left: 1.25rem; }
 
 .mast { display: grid; grid-template-columns: 1fr auto auto; border: 2px solid var(--ink);
         box-shadow: var(--keyline-md); background: var(--bg2); }
+.ehead { background: var(--bg2); border: 2px solid var(--ink); box-shadow: var(--keyline-md); padding: 5px; }
+.ehead .mast { border: 0; box-shadow: none; background: none; grid-template-columns: 1fr auto; }
+.ehead .clock { border-left: 2px solid var(--ink); }
+.ehead .note { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 10px 30px;
+               border-top: 2px solid var(--ink); background: var(--bg); font-size: 0.9rem; }
+.ehead .note.hidden { display: none; }
+.ehead .note b { color: var(--text); }
+.ehead .note > span { margin-right: auto; }
+.rnext { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 12px 18px;
+         border: 2px dashed var(--border); background: var(--bg); color: var(--muted); font-size: 0.88rem; }
+.rnext.hidden { display: none; }
+.rnext b { font-family: var(--font-display); font-size: 1.3rem; color: var(--text); font-weight: 800; }
 .mast-main { padding: 26px 30px 22px; min-width: 0; }
 .mast h1 { font-family: var(--font-display); font-weight: 800; font-size: 3.6rem;
            line-height: 0.92; margin: 8px 0 14px; overflow-wrap: anywhere; }
@@ -281,13 +290,20 @@ ul.about-text { padding-left: 1.25rem; }
 /* The round the board is showing, when it isn't the live one. */
 .rail .sel { background: var(--bg3); box-shadow: inset 0 -4px 0 var(--violet-text); }
 
-.tabs { display: flex; gap: 26px; margin: 28px 0 18px; border-bottom: 2px solid var(--ink); }
-.tabs a { font-family: var(--font-label); font-weight: 700; text-transform: uppercase;
-          letter-spacing: 0.06em; font-size: 0.8rem; color: var(--muted); text-decoration: none;
-          padding-bottom: 10px; margin-bottom: -2px; border-bottom: 3px solid transparent; }
-.tabs a:hover, .tabs a.on { color: var(--text); border-bottom-color: var(--accent); }
+.etabs { display: flex; gap: 4px; margin-top: 18px; background: var(--bg); border: 2px solid var(--ink); }
+.etabs button { flex: 0 0 auto; font-family: var(--font-label); font-weight: 700; text-transform: uppercase;
+                letter-spacing: 0.06em; font-size: 0.8rem; color: var(--muted); background: none; border: 0;
+                padding: 14px 22px 12px; cursor: pointer; box-shadow: inset 0 -4px 0 transparent; }
+.etabs button:hover, .etabs button[aria-selected="true"] { color: var(--text); background: var(--bg3); }
+.etabs button[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--accent); }
+.etabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.etabs .count { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.etabs .count:empty { display: none; }
+.etabs .org { margin-left: auto; }
+.etabs .org.hidden { display: none; }
+.etabs .org:hover, .etabs .org[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--violet-text); }
 
-.board { display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; align-items: start; }
+.board { display: grid; grid-template-columns: 1fr; gap: 26px; align-items: start; }
 .board > * { min-width: 0; }
 h2.sec { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; margin: 0 0 12px;
           text-transform: none; letter-spacing: normal; }
@@ -442,7 +458,14 @@ span.nm { cursor: default; }
   .rail .stop b { font-size: 0.72rem; }
   .board, .yours, .info { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tabs { gap: 18px; overflow-x: auto; }
+  .ehead .mast { grid-template-columns: 1fr; }
+  .ehead .clock { border-left: 0; }
+  .ehead .note { padding: 10px 20px; }
+  .etabs { gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .etabs button { flex: 1 0 auto; padding: 13px 12px 11px; font-size: 0.72rem; letter-spacing: 0.04em; }
+  .etabs .org { margin-left: 0; }
+  .etabs .count { display: none; }
+  .info > .panel { grid-column: auto; }
 }
 
 /* "Add to calendar" disclosure menu (native <details>). */
@@ -1132,7 +1155,7 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 .loading, .empty { color: var(--muted); font-size: 0.9rem; padding: 1rem 1.25rem;
                    background: var(--bg2); border: 2px solid var(--ink); grid-column: 1 / -1; }
 /* Already inside a panel (event sections, list rows, table cells): no second box. */
-#event-flow .loading, #event-flow .empty, .text-panel .empty, li.empty, td.empty
+.tabpanel .loading, .tabpanel .empty, .text-panel .empty, li.empty, td.empty
                  { background: none; border: 0; padding: 1rem 0; }
 .hidden { display: none !important; }
 .text-muted { color: var(--muted); }

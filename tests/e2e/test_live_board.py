@@ -82,7 +82,7 @@ def test_clock_rail_and_board(page):
     assert page.locator('#round-timer').is_visible()
     assert page.locator('#clock-round').inner_text() == 'Round 3'
     stops = page.locator('#rail .stop b').all_inner_texts()
-    assert stops == ['Done', 'Done', 'Live · 2/4', 'Next', 'After R4']
+    assert stops == ['Done', 'Done', 'Live · 2/4', 'Next']
     assert page.locator('#tiles .tile').count() == 4
     mine = page.locator('#tiles .tile.mine')
     assert 'Table 1' in mine.text_content() and 'You' in mine.text_content()
@@ -99,11 +99,12 @@ def test_standings_ladder(page):
 
 def test_past_round_stop_shows_that_round(page):
     """A played rail stop switches the board and ladder to that round; planned stops aren't links."""
-    assert page.locator('#rail .stop.later').evaluate_all('es => es.map(e => e.tagName)') == ['DIV', 'DIV']
+    assert page.locator('#rail .stop.later').evaluate_all('es => es.map(e => e.tagName)') == ['DIV']
     page.locator('#rail a.stop').first.click()
     assert page.locator('#board-title').inner_text().startswith('Round 1')
-    assert page.locator('#standings-after').inner_text() .lower() == 'after round 1'
     assert page.locator('#rail .stop.sel').count() == 1
+    page.locator('#t-standings').click()
+    assert page.locator('#standings-after').inner_text() .lower() == 'after round 1'
     first = page.locator('#standings-ladder .rung').first.inner_text()
     assert '1-0-0' in first
 
@@ -142,3 +143,12 @@ def test_organizer_round_tools(playwright, app):
         finally:
             browser.close()
             server.shutdown()
+
+
+def test_landing_tab_and_hash(page):
+    """Organizer/player live → Rounds; a hash overrides; clicking a tab rewrites it."""
+    assert page.locator('#t-rounds').get_attribute('aria-selected') == 'true'
+    assert page.locator('#p-rounds').is_visible() and page.locator('#p-standings').is_hidden()
+    page.locator('#t-standings').click()
+    assert page.evaluate('location.hash') == '#standings'
+    assert page.locator('#p-standings').is_visible()

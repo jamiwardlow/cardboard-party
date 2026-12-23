@@ -32,7 +32,8 @@
   <button class="btn btn-hero" id="yours-report">Report result</button>
 </div>
 
-<section class="mast">
+<section class="ehead">
+<div class="mast">
   <div class="mast-main">
     <div class="kicker">{{ event.format }} · {{ event.event_type or 'One-day' }}{% if event.structure == 'swiss_top_cut' %} · Swiss + Top {{ event.planned_cut_size or 8 }}{% elif event.structure == 'swiss' %} · Swiss{% elif event.structure == 'custom' %} · Custom structure{% endif %}{% if event.game %} · {{ event.game }}{% endif %}{% if event.test_mode %} <span class="test-badge">TEST</span>{% endif %}</div>
     <h1>{{ event.name }}</h1>
@@ -44,7 +45,7 @@
     <div class="mast-actions">
       <a href="#" class="link" id="btn-share" onclick="shareEvent(this);return false;">Share</a>
       <details class="cal-menu">
-        <summary class="btn btn-sm">Add to calendar</summary>
+        <summary class="link">Add to calendar</summary>
         <div class="cal-menu-pop">
           <a href="#" onclick="addToGoogleCal();return false;">Google Calendar</a>
           <a href="#" onclick="downloadIcs();return false;">Apple / Outlook (.ics)</a>
@@ -68,9 +69,15 @@
     <button class="btn hidden" type="button" id="clock-start" onclick="startTimer()">Start timer</button>
     <button class="link clk-link hidden" type="button" id="clock-restart" onclick="startTimer()">Restart timer</button>
   </div>
+</div>
+<!-- Player note (registered / playing): player-only, filled by renderBanners -->
+<div id="player-banner" class="note hidden">
+  <span id="player-banner-msg"><b>You're registered.</b></span>
+  <button class="btn btn-sm" id="btn-decklist" style="display:none" onclick="openMyDecklist()">Submit decklist</button>
+  <button class="link" id="withdraw-btn" onclick="unregister()">Withdraw</button>
+  <button class="btn btn-sm" id="guest-link-btn" style="display:none" onclick="copyGuestLink(this)">Copy my private link</button>
+</div>
 </section>
-
-<nav id="rail" class="rail hidden" aria-label="Rounds"></nav>
 
 <!-- Registration banner (signed-in non-players) -->
 <div id="register-banner" class="banner hidden">
@@ -100,14 +107,6 @@
   <button class="btn btn-sm btn-danger" onclick="leaveWaitlist()">Leave Waitlist</button>
 </div>
 
-<!-- Registered player banner -->
-<div id="player-banner" class="banner banner-player hidden">
-  <span id="player-banner-msg">You're registered for this event.</span>
-  <button class="btn btn-sm" id="btn-decklist" style="display:none" onclick="openMyDecklist()">Submit decklist</button>
-  <button class="btn btn-sm btn-danger" id="withdraw-btn" onclick="unregister()">Withdraw</button>
-  <button class="btn btn-sm" id="guest-link-btn" style="display:none" onclick="copyGuestLink(this)">Copy my private link</button>
-</div>
-
 <!-- "You can ID into the cut" banner (final Swiss round, top-cut events) -->
 <div id="id-banner" class="banner hidden" style="background:var(--green-soft);border:1px solid rgba(74,222,128,0.35)">
   <span id="id-banner-msg"></span>
@@ -128,39 +127,24 @@
 {% set has_drop = event.drop_policy_text or event.refund_policy_text or event.refund_window_end or event.unenroll_end or event.self_service_drop_enabled == False %}
 {% set has_comms = event.schedule or event.rules or event.prizes or event.contact or event.prize_deadline_days or has_print or has_drop or (event.closed_decklists and event.requires_decklists) %}
 {% set has_extra = event.tags or event.requires_decklists or event.description or event.entry_cost or event.payment_url %}
-<div class="event-info">
-  <span id="reg-status" style="margin-top:0.5rem"></span>
-  <div id="owner-actions" class="hidden action-row" style="margin-top:0.9rem">
-    <a class="btn btn-sm" href="/events/{{ event.id }}/edit">Edit event</a>
-    <button class="btn btn-sm" onclick="openCoOrgModal()">Co-organizers</button>
-    {% if event.requires_decklists %}<a class="btn btn-sm" id="btn-decklists" href="/events/{{ event.id }}/decklists">Decklists</a>{% endif %}
-    <button class="btn btn-sm" id="btn-toggle-reg" onclick="toggleRegistration()"></button>
-    <button class="btn btn-sm hidden" id="btn-release-standings" onclick="releaseDelivery('standings')">Release standings</button>
-    <button class="btn btn-sm btn-danger" id="btn-delete-event" onclick="deleteEvent()">Delete event</button>
-  </div>
+<div class="event-info"><span id="reg-status" style="margin-top:0.5rem"></span></div>
+
+{# Tabs: renderTabs (event.js) picks the landing tab, wires the hash and arrow keys. #}
+<div class="etabs" id="etabs" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" id="t-rounds" aria-controls="p-rounds" aria-selected="false" tabindex="-1">Rounds</button>
+  <button type="button" role="tab" id="t-standings" aria-controls="p-standings" aria-selected="false" tabindex="-1"><span id="t-standings-label">Players</span><span class="count" id="t-standings-count"></span></button>
+  {% if has_extra or has_comms %}<button type="button" role="tab" id="t-info" aria-controls="p-info" aria-selected="false" tabindex="-1">Info</button>{% endif %}
+  <button type="button" role="tab" id="t-org" class="org hidden" aria-controls="p-org" aria-selected="false" tabindex="-1">Organizer</button>
 </div>
 
-<nav class="tabs" id="tabs" aria-label="Sections">
-  <a href="#live" data-tab="live">Live</a>
-  <a href="#standings" data-tab="standings">Standings</a>
-  <a href="#players" data-tab="players">Players</a>
-  {% if has_extra or has_comms %}<a href="#info" data-tab="info">Info</a>{% endif %}
-</nav>
-
-{# One column of sections. JS sets data-stage (notstarted / inprogress / completed) and
-   CSS reorders by it: not started → players first; completed → standings first. #}
-<div class="event-flow" id="event-flow">
-  <section id="live" class="board flow-block hidden" data-section="live">
+<section class="tabpanel" role="tabpanel" id="p-rounds" aria-labelledby="t-rounds" hidden>
+  <nav id="rail" class="rail hidden" aria-label="Rounds"></nav>
+  <div id="rnext" class="rnext hidden"><b>Round 1</b> Pairings appear here when the organizer starts the event.</div>
+<section id="live" class="board flow-block hidden" data-section="live">
     <div class="board-live">
       <h2 class="sec" id="board-title"></h2>
       <div class="racts hidden" id="racts"></div>
       <div class="tiles" id="tiles"></div>
-    </div>
-    <div class="board-standings">
-      <details class="fold" id="standings" open>
-        <summary><h2 class="sec">Standings<small id="standings-after"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
-        <div class="panel"><ol class="ladder" id="standings-ladder"></ol></div>
-      </details>
     </div>
   </section>
 
@@ -176,6 +160,14 @@
   </section>
 
 
+</section>
+
+<section class="tabpanel" role="tabpanel" id="p-standings" aria-labelledby="t-standings" hidden>
+      <details class="fold" id="standings" open>
+        <summary><h2 class="sec">Standings<small id="standings-after"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
+        <div class="panel"><ol class="ladder" id="standings-ladder"></ol></div>
+      </details>
+    
   <details id="players" class="fold flow-block" data-section="players" open>
     <summary><h2 class="sec">Players<small id="player-count"></small></h2><span class="caret" aria-hidden="true">▾</span></summary>
     <div class="panel">
@@ -215,6 +207,9 @@
   </details>
 
 
+{# waitlist is inside pw #}</section>
+
+<section class="tabpanel" role="tabpanel" id="p-info" aria-labelledby="t-info" hidden>
   {% if has_extra or has_comms %}
   <div class="info flow-block" id="info" data-section="info">
   {% if has_extra %}
@@ -268,6 +263,18 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
   </div>
   {% endif %}
 
+</section>
+
+<section class="tabpanel" role="tabpanel" id="p-org" aria-labelledby="t-org" hidden>
+  <div id="owner-actions" class="hidden action-row" style="margin-top:0.9rem">
+    <a class="btn btn-sm" href="/events/{{ event.id }}/edit">Edit event</a>
+    <button class="btn btn-sm" onclick="openCoOrgModal()">Co-organizers</button>
+    {% if event.requires_decklists %}<a class="btn btn-sm" id="btn-decklists" href="/events/{{ event.id }}/decklists">Decklists</a>{% endif %}
+    <button class="btn btn-sm" id="btn-toggle-reg" onclick="toggleRegistration()"></button>
+    <button class="btn btn-sm hidden" id="btn-release-standings" onclick="releaseDelivery('standings')">Release standings</button>
+    <button class="btn btn-sm btn-danger" id="btn-delete-event" onclick="deleteEvent()">Delete event</button>
+  </div>
+
   <div id="activity-section" class="hidden flow-block" data-section="activity">
     <h2 id="activity-toggle" class="section-toggle collapsed" onclick="toggleActivity()"
         role="button" tabindex="0" aria-expanded="false">
@@ -280,7 +287,8 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
       <ul id="activity-list" class="activity-log"></ul>
     </div>
   </div>
-</div>{# .event-flow #}
+</section>
+
 </div>{# .event-layout #}
 
 <!-- Edit pairings modal -->
