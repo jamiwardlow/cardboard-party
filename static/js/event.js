@@ -1721,8 +1721,6 @@ async function repairRound(roundNum) {
 
 function renderStandings() {
   const ladder = document.getElementById('standings-ladder');
-  const swissDone = state.rounds.filter(r => !isBracketRound(r) && roundFinished(r)).length;
-  document.getElementById('standings-after').textContent = swissDone ? `after R${swissDone}` : '';
   const standings = state.standings;
   if (state.standings_hidden) {
     ladder.innerHTML = `<li class="rung empty">Standings haven't been posted yet — check back soon.</li>`;
@@ -1937,6 +1935,7 @@ function openMatchModal(ri, mi) {
   const m = state.rounds[ri][mi];
   document.getElementById('mm-kicker').textContent = roundLabel(ri);
   document.getElementById('mm-table').textContent = tableHeading(m);
+  document.getElementById('mm-title').classList.toggle('hidden', tableHeading(m) === 'Match');
   document.getElementById('mm-res').innerHTML = seatRow(m, m.player1_id) + seatRow(m, m.player2_id);
   const run = fn => () => { closeMatchModal(); fn(); };
   const tbl = document.getElementById('mm-change-table');
@@ -1967,7 +1966,7 @@ function openResultModal(roundIdx, matchIdx, isEdit = false) {
 
   // Update modal title for edits
   document.querySelector('#result-modal h2').textContent =
-    `${tableHeading(match)} · ${isEdit ? 'Edit result' : 'Enter result'}`;
+    [tableHeading(match), isEdit ? 'Edit result' : 'Enter result'].filter(h => h !== 'Match').join(' · ');
 
   const bo = (state.best_of || 3);
   const outcomes = bo === 1
@@ -2149,6 +2148,10 @@ function renderEditRows() {
         <button type="button" class="btn btn-sm row-remove" title="Remove this pairing"
                 onclick="removeEditRow(${i})">Remove</button>
       </div>`).join('');
+  // Every real match has a result: nothing here can change until one is deleted.
+  const allLocked = editRows.some(r => r.locked) && editRows.every(r => r.locked || r.p2 === '__bye__');
+  document.getElementById('edit-locked-note').classList.toggle('hidden', !allLocked);
+  document.getElementById('edit-add-row').classList.toggle('hidden', allLocked);
   editNote(buildEditedPairings().note);   // live: self-pairing, dupes, still-to-assign, …
 }
 
