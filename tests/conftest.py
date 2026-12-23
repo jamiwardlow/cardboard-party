@@ -9,6 +9,17 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def _no_real_firestore(monkeypatch):
+    # Popping GOOGLE_CLOUD_PROJECT isn't enough: firestore.Client() falls back to
+    # the gcloud default project, which on a dev machine is prod. A test that
+    # patched the wrong import path once wrote fixture data to prod (events/evt1).
+    import db
+    def _blocked():
+        raise RuntimeError('Test reached real Firestore: patch the db call it makes')
+    monkeypatch.setattr(db, 'get_db', _blocked)
+
+
+@pytest.fixture(autouse=True)
 def _no_firestore_nav_check(monkeypatch):
     # The inject_globals context processor calls has_public_decklists() on every
     # render, which scans Firestore. CI has no credentials, so stub it out.
