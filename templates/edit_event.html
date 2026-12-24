@@ -5,6 +5,10 @@
 <div class="modal" style="max-height:none;overflow-y:visible;width:min(520px,100%);margin:1.5rem auto 3rem;">
   <h2>Edit event</h2>
 
+  <p style="font-size:0.88rem;margin-bottom:0.75rem">
+    <a href="/events/{{ event.id }}">← {{ event.name | e }}</a>
+  </p>
+
   {%- set adv = event.advanced -%}
   {% if not adv %}
   <div id="ee-upgrade-row" style="margin-bottom:0.5rem">
