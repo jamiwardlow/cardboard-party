@@ -229,7 +229,7 @@ ul.about-text { padding-left: 1.25rem; }
 #rounds-container > :last-child { margin-bottom: 0; }
 /* Organizer before round 1: no Rounds panel, just the hero "Pair round 1". */
 #rounds.pre-start .rounds-heading, #rounds.pre-start #rounds-container { display: none; }
-#rounds.pre-start .section-head { padding: 0; background: none; border: 0; justify-content: flex-start; }
+#rounds.pre-start .section-head { padding: 0; background: none; border: 0; justify-content: center; }
 .event-extra { background: var(--bg2); border: 2px solid var(--ink); padding: 0.9rem 1rem 1rem; }
 .event-extra .event-description { background: none; border: 0; padding: 0; }
 .event-extra > :first-child { margin-top: 0; }
