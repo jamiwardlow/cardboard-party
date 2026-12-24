@@ -944,7 +944,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 }
 
 /* Owner-only Account panel + Edit profile modal (#44). */
-.acct-panel h2 { font-family: var(--font-display); font-size: 1.7rem; margin-bottom: 0.2rem; }
+.acct-panel h2 { font-family: var(--font-display); font-size: 1.7rem; margin-bottom: 0.2rem; text-transform: none; letter-spacing: normal; }
 .acct-panel .rowline { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
                        flex-wrap: wrap; padding: 0.8rem 0; border-top: 1px solid var(--border); }
 .acct-panel .rowline .t { font-weight: 600; font-size: 0.92rem; }
@@ -1338,7 +1338,16 @@ table.hist { width: 100%; border-collapse: collapse; background: var(--bg); }
 .hist tr.yr td { font-family: var(--font-label); font-size: 0.7rem; color: var(--muted); text-transform: uppercase;
                  padding-top: 1rem; letter-spacing: .06em; }
 .hist .date { font-family: var(--font-label); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
-.hist .ev a { font-weight: 600; }
+.hist .ev a { font-weight: 600; color: var(--text); text-decoration: none; }
+.hist .ev a:hover { color: var(--accent); }
+.hist th:first-child, .hist td:first-child { padding-left: 1.25rem; }
+.hist th:last-child, .hist td:last-child { padding-right: 1.25rem; }
+details.hist-panel > summary { cursor: pointer; list-style: none; }
+details.hist-panel > summary::-webkit-details-marker { display: none; }
+details.hist-panel > summary h2 { display: inline-block; margin: 0; }
+details.hist-panel > summary h2::after { content: ' ▾'; color: var(--muted); }
+details.hist-panel:not([open]) > summary h2::after { content: ' ▸'; }
+details.hist-panel[open] > summary { margin-bottom: 0.6rem; }
 .hist .ev .meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.1rem; }
 .hist .fin { font-family: var(--font-label); color: var(--accent); font-size: 1rem; white-space: nowrap; }
 .hist .fin small { color: var(--muted); font-size: 0.72rem; }
@@ -1356,4 +1365,6 @@ table.hist { width: 100%; border-collapse: collapse; background: var(--bg); }
   .hist .ev .pill { display: table; margin: 0.25rem 0 0; }
   .hist .rec .wlbar { width: 100%; }
   .hist td, .hist th { padding-left: 0.4rem; padding-right: 0.4rem; }
+  .hist th:first-child, .hist td:first-child { padding-left: 0.75rem; }
+  .hist th:last-child, .hist td:last-child { padding-right: 0.75rem; }
 }

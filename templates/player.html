@@ -24,7 +24,8 @@
     </div>
   </div>
   {% if is_self %}
-  <button class="btn btn-sm" onclick="openEditProfile()">Edit profile</button>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap"><button class="btn btn-sm" onclick="openEditProfile()">Edit profile</button>
+    <a class="btn btn-sm" href="#account-panel">Account settings</a></div>
   {% endif %}
 </div>
 
@@ -71,8 +72,8 @@
 </div>
 {% endif %}
 
-<div class="text-panel">
-<h2>Event history</h2>
+<details class="text-panel hist-panel" open>
+<summary><h2>Event history</h2></summary>
 {% if event_history %}
 {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
 {# history is newest-first, so counting year changes counts distinct years #}
@@ -104,7 +105,7 @@
       </td>
       <td class="fin">
         {%- if h.finished and h.rank -%}
-          {{ h.rank }}{% if h.rank % 100 in [11, 12, 13] %}th{% else %}{{ {1: 'st', 2: 'nd', 3: 'rd'}.get(h.rank % 10, 'th') }}{% endif %} <small>/{{ h.total }}</small>
+          {{ h.rank }}{% if h.rank % 100 in [11, 12, 13] %}th{% else %}{{ {1: 'st', 2: 'nd', 3: 'rd'}.get(h.rank % 10, 'th') }}{% endif %}
         {%- else %}—{% endif -%}
       </td>
       <td class="rec"><span class="num">{{ h.wins }}–{{ h.losses }}–{{ h.draws }}</span>
@@ -120,7 +121,7 @@
 {% else %}
 <p class="empty">No event history yet.</p>
 {% endif %}
-</div>
+</details>
 
 {% if is_self %}
 <div class="text-panel acct-panel" id="account-panel">
