@@ -327,8 +327,8 @@ def edit_message(channel_id: str, message_id: str, content: str = None,
         return False
 
 
-# Stripe colour reflects registration status: open = green (go), full = pink,
-# closed = purple.
+# Stripe colour reflects status: open = yellow, closed and running = matcha,
+# closed and finished = violet.
 def _card_color(event: dict, state: str) -> int:
     """Open/full cards want attention; a closed card shows where the event is."""
     if state != 'closed':

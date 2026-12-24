@@ -12,6 +12,7 @@ colors:
   matcha: "#A1CA76"
   yellow: "#F2E52E"
   violet: "#9C57E7"
+  violet-text: "#D2B0FF"
   keyline-ring: "#8A72AD"
   on-fill: "#0D0B10"
   danger: "#FF8A5C"
@@ -38,12 +39,12 @@ spacing:
   page-pad: "1.5rem"
 components:
   button-hero:
-    backgroundColor: "{colors.violet}"
+    backgroundColor: "{colors.yellow}"
     textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
     padding: "0.4rem 0.85rem"
   button-default:
-    backgroundColor: "{colors.matcha}"
+    backgroundColor: "{colors.keyline-ring}"
     textColor: "{colors.on-fill}"
     rounded: "{rounded.structural}"
     padding: "0.4rem 0.85rem"
@@ -53,12 +54,12 @@ components:
     rounded: "{rounded.structural}"
     padding: "1.1rem 1.25rem"
   chip-status-open:
-    backgroundColor: "rgba(161,202,118,.14)"
-    textColor: "{colors.matcha}"
+    backgroundColor: "rgba(242,229,46,.12)"
+    textColor: "{colors.yellow}"
     rounded: "{rounded.pill}"
   chip-status-done:
     backgroundColor: "rgba(156,87,231,.16)"
-    textColor: "#D2B0FF"
+    textColor: "{colors.violet-text}"
     rounded: "{rounded.pill}"
 ---
 
@@ -109,9 +110,10 @@ Three inks on a near-black ground. Every ink is light, so **text on any ink fill
 | `--border` | #2C2734 | 1px hairline inside lists and tables |
 | `--text` | #F4F9E4 | Primary text (a warm off-white, like poster stock); also section labels and card titles |
 | `--muted` | #B8B2C6 | Meta, placeholders, secondary text |
-| `--accent` (matcha) | #A1CA76 | Primary ink: links, the default button fill, focus, open/success. A highlight only: never headings, meta (game name, notes), tags, table numbers or avatar initials, which take `--text` or `--muted` |
+| `--accent` (matcha) | #A1CA76 | Primary ink: links, focus, button hover, in-progress/success. A highlight only: never headings, meta (game name, notes), tags, table numbers or avatar initials, which take `--text` or `--muted` |
 | `--yellow` | #F2E52E | Attention ink: emblem heart, the hero button, the event-page round clock, waitlist, in-progress chips. Standings numerals are not yellow: positions are matcha, done states lilac |
-| `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on matcha. |
+| `--violet` | #9C57E7 | "Done/completed" fills. **Never text**, except large text on cream (see Don'ts). |
+| `--violet-text` | #D2B0FF | Lilac: violet ink as text on a dark ground (done chips, round-rail Done) |
 | `--keyline-ring` | #8A72AD | The keyline ring: a dusty, desaturated violet, because full `--violet` read as neon on panel edges. |
 | `--on-fill` | #0D0B10 | Text and icons on any ink fill |
 | `--danger` | #FF8A5C | Destructive text and borders (an orange, so it never reads as a fourth party ink) |
@@ -323,20 +325,20 @@ Email clients drop web fonts and clip-paths, so:
 - Show the emblem as a hosted PNG.
 - Put the title in blackletter as a hosted image, with Georgia as the live-text fallback.
 - Set body text in Arial, `#F4F9E4`.
-- Make the button a matcha cell with `#0D0B10` bold sentence-case text.
+- Make the button a yellow cell (the hero tier) with `#0D0B10` bold sentence-case text.
 - Leave sparkles out of email.
 
 ## Native mapping (Expo, `mobile/`)
 
-**Decided.** This is how Gig Poster maps to native. Do not create `mobile/src/theme.ts` yet: add it, as
+**Decided.** This is how Gig Poster maps to native. Do not create `mobile/lib/theme.ts` yet: add it, as
 below, with the first real screen that needs it.
 
 ```ts
-// mobile/src/theme.ts: mirrors DESIGN.md "Gig Poster". Keep in step with static/css/style.css :root.
+// mobile/lib/theme.ts: mirrors DESIGN.md "Gig Poster". Keep in step with static/css/style.css :root.
 export const colors = {
   bg: '#0D0B10', bg2: '#17141C', bg3: '#221E29', ink: '#000000', border: '#2C2734',
   text: '#F4F9E4', muted: '#B8B2C6',
-  matcha: '#A1CA76', yellow: '#F2E52E', violet: '#9C57E7', keylineRing: '#8A72AD',
+  matcha: '#A1CA76', yellow: '#F2E52E', violet: '#9C57E7', violetText: '#D2B0FF', keylineRing: '#8A72AD',
   onFill: '#0D0B10', danger: '#FF8A5C',
 } as const;
 
@@ -349,6 +351,8 @@ export const fonts = {
   bodyBold: 'Archivo_700Bold',
 } as const;
 
+// Buttons: hero = colors.yellow fill, every other action = colors.keylineRing fill, both with
+// colors.onFill text and a 2px ink border; pressed/hover = colors.matcha fill. Danger = bg2 fill, danger text.
 export const radius = { structural: 0, pill: 999 } as const;
 
 // The keyline is borders, not shadows (RN shadows blur and are iOS-only).
@@ -383,7 +387,7 @@ export const type = {
 
 ### Do
 - Put dark `--on-fill` text on every ink fill.
-- Buttons follow the same three tiers (hero violet, matcha button, underlined link); status chips are soft pills; frames are structure, and pressable surfaces carry a fill, an underline or a matcha glyph.
+- Buttons follow the same three tiers (hero yellow, dusty violet button, underlined link); status chips are soft pills; frames are structure, and pressable surfaces carry a fill, an underline or a matcha glyph.
 - Keep structure square and flat, with 2px black outlines and a violet keyline inside.
 - Use blackletter and label caps only on app-written strings (and blackletter for all ribbon text).
 - Put every piece of text on an opaque surface (Solid-Surfaces-Only Rule).
