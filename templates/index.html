@@ -18,7 +18,7 @@
 {% endif %}
 <div class="page-header">
   <h1>Events</h1>
-  <a class="btn btn-hero" href="/events/new">+ New event</a>
+  <a class="btn{% if user %} btn-hero{% endif %}" href="/events/new">+ New event</a>
 </div>
 
 <!-- Nudge Google-signed-in users with no linked Discord to link it (dismissible). -->
