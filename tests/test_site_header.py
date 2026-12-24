@@ -25,10 +25,21 @@ def test_signed_in_header_has_chip_and_profile_but_no_sign_out(auth_client):
     assert '/auth/logout' not in h and 'Sign out' not in h
 
 
-def test_profile_page_has_post_sign_out_in_owner_actions(client):
+def _profile(c, pid, saved=None):
     with patch('routes.events.event_queries.events_for_player', return_value=[]), \
-         patch('routes.events.get_user_profile', return_value={'name': 'Someone'}):
-        html = client.get('/players/someone').get_data(as_text=True)
-    owner = html.split('id="profile-owner-actions"', 1)[1].split('</div>', 1)[0]
-    assert '<form method="post" action="/auth/logout"' in owner
-    assert 'Sign out' in owner
+         patch('routes.events.get_user_profile', return_value=saved or {'name': 'X'}):
+        return c.get('/players/' + pid).get_data(as_text=True)
+
+
+def test_own_profile_account_panel_has_post_sign_out(auth_client):
+    html = _profile(auth_client, 'test_uid')
+    panel = html.split('id="account-panel"', 1)[1]
+    assert '<form method="post" action="/auth/logout"' in panel
+    assert 'Sign out' in panel
+
+
+def test_other_profiles_have_no_account_panel_or_sign_out(client, auth_client):
+    for c, pid in ((client, 'someone'), (auth_client, 'someone')):
+        html = _profile(c, pid)
+        assert 'id="account-panel"' not in html
+        assert '/auth/logout' not in html

@@ -1937,11 +1937,15 @@ def player_profile(google_id):
     # Whether a Discord account is linked — drives the read-only handle vs the
     # "Link Discord" button on the edit screen (the handle is no longer free-text).
     profile['discord_linked'] = bool(saved.get('discord_id'))
+    profile['custom_avatar'] = bool(saved.get('avatar_url'))
 
+    cur = get_current_user()
     return render_template('player.html',
-        user=get_current_user(),
+        user=cur,
         profile=profile,
         google_id=google_id,
+        # Owner-only UI (edit modal, Account panel) is rendered server-side only for them.
+        is_self=bool(cur and cur['id'] == google_id),
         discord_enabled=discord_login_enabled(),
         event_history=event_history,
         summary=profile_summary(event_history),

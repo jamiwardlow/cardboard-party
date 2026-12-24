@@ -23,12 +23,9 @@
       </div>
     </div>
   </div>
-  <div id="profile-owner-actions" class="hidden">
-    <button class="btn btn-sm" onclick="openEditProfile()">Edit profile</button>
-    <form method="post" action="/auth/logout" class="profile-signout">
-      <button type="submit" class="btn-link">Sign out</button>
-    </form>
-  </div>
+  {% if is_self %}
+  <button class="btn btn-sm" onclick="openEditProfile()">Edit profile</button>
+  {% endif %}
 </div>
 
 <div id="profile-about-display" class="profile-about"
@@ -52,74 +49,6 @@
     <span class="field-help" style="display:block;margin-top:0.35rem">Reassigns all of this player's events to the chosen profile, then deletes this one.</span>
   </div>
   <div id="admin-tools-msg" style="font-size:0.85rem;margin-top:0.5rem"></div>
-</div>
-
-<!-- Edit profile form (hidden by default) -->
-<div id="edit-profile-form" class="hidden"
-     style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
-            padding:1.25rem;margin-bottom:1.5rem;max-width:400px;display:flex;flex-direction:column;gap:0.75rem;">
-  <strong>Edit profile</strong>
-  <div id="edit-discord-section" style="font-size:0.88rem;font-weight:500">
-    Discord
-    {% if profile.discord_linked %}
-    <div style="font-weight:400;margin-top:0.25rem">Linked: <strong>{{ profile.discord }}</strong></div>
-    {% elif discord_enabled %}
-    <div style="font-weight:400;margin-top:0.35rem">
-      <a class="btn btn-sm" href="/auth/login/discord?link=1&amp;next={{ request.path | urlencode }}">Link Discord</a>
-      <span class="field-help" style="display:block;margin-top:0.3rem">Link your Discord so your handle shows here and the bot recognises you.</span>
-    </div>
-    {% else %}
-    <div class="field-help" style="font-weight:400;margin-top:0.25rem">Discord linking isn’t available right now.</div>
-    {% endif %}
-  </div>
-  <label id="edit-pronouns-label" style="font-size:0.88rem;font-weight:500">
-    Pronouns
-    <input id="edit-pronouns" type="text" value="{{ profile.pronouns or '' }}" maxlength="40"
-           placeholder="e.g. she/her, they/them"
-           style="margin-top:0.25rem;width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;">
-  </label>
-  <label id="edit-pronunciation-label" style="font-size:0.88rem;font-weight:500">
-    Name pronunciation
-    <input id="edit-pronunciation" type="text" value="{{ profile.pronunciation or '' }}" maxlength="80"
-           placeholder="e.g. JAM-ee"
-           style="margin-top:0.25rem;width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;">
-  </label>
-  <label id="edit-about-label" style="font-size:0.88rem;font-weight:500">
-    About me
-    <textarea id="edit-about" rows="4" maxlength="1000"
-              placeholder="A short bio — favourite formats, decks, etc."
-              style="margin-top:0.25rem;width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;font-family:inherit;resize:vertical;">{{ profile.about or '' }}</textarea>
-  </label>
-  <div style="display:flex;gap:0.5rem">
-    <button class="btn btn-sm" onclick="saveProfile()">Save</button>
-    <button class="btn-link" onclick="closeEditProfile()">Cancel</button>
-  </div>
-  <div id="profile-save-msg" style="font-size:0.85rem"></div>
-
-  <div id="edit-avatar-section">
-    <hr style="border:none;border-top:1px solid var(--border);margin:0.25rem 0">
-    <label style="font-size:0.88rem;font-weight:500">
-      Profile picture
-      <input id="edit-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"
-             onchange="openCropper(event)" style="margin-top:0.25rem;display:block;font-size:0.85rem">
-    </label>
-    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem">
-      <button class="btn btn-sm btn-danger" type="button" onclick="removeAvatar()">Remove custom picture</button>
-    </div>
-    <div id="avatar-msg" style="font-size:0.85rem"></div>
-  </div>
-
-  <div id="delete-account-section">
-    <hr style="border:none;border-top:1px solid var(--border);margin:0.25rem 0">
-    <strong style="font-size:0.88rem">Delete account</strong>
-    <span class="field-help" style="display:block;margin:0.25rem 0 0.6rem">
-      Removes your profile, picture and linked sign-ins. Your past results stay in
-      their events under your name, unlinked from any account. Events you own pass
-      to a co-organizer. This can't be undone.
-    </span>
-    <button class="btn btn-sm btn-danger" type="button" onclick="deleteAccount()">Delete my account</button>
-    <div id="delete-account-msg" style="font-size:0.85rem;margin-top:0.4rem"></div>
-  </div>
 </div>
 
 {% if summary %}
@@ -193,6 +122,82 @@
 {% endif %}
 </div>
 
+{% if is_self %}
+<div class="text-panel acct-panel" id="account-panel">
+  <h2>Account</h2>
+  <p class="field-help">Only you can see this.</p>
+  <div class="rowline"><div class="t">Google<small>Signs you in</small></div>
+    {% if google_id.startswith('discord:') %}<span class="reg-closed">Not linked</span>{% else %}<span class="reg-active">Linked</span>{% endif %}</div>
+  <div class="rowline">
+    {% if profile.discord_linked %}
+    <div class="t">Discord<small>{{ profile.discord }} · lets PartyBot recognise you</small></div>
+    <span class="reg-active">Linked</span>
+    {% elif discord_enabled %}
+    <div class="t">Discord<small>Link it so your handle shows here and PartyBot recognises you</small></div>
+    <a class="btn btn-sm" href="/auth/login/discord?link=1&amp;next={{ request.path | urlencode }}">Link Discord</a>
+    {% else %}
+    <div class="t">Discord<small>Discord linking isn’t available right now.</small></div>
+    {% endif %}
+  </div>
+  <div class="rowline"><div class="t">Sign out</div>
+    <form method="post" action="/auth/logout"><button type="submit" class="btn btn-sm">Sign out</button></form></div>
+  <div class="rowline"><div class="t">Delete account<small>Removes your profile; past results stay in standings.</small></div>
+    <button class="btn btn-sm btn-danger" type="button" onclick="openDeleteAccount()">Delete…</button></div>
+</div>
+
+<!-- Edit profile: public fields only -->
+<div id="edit-profile-modal" class="modal-backdrop hidden">
+  <div class="modal edit-profile" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+    <div class="mhead"><h2 id="edit-profile-title">Edit profile</h2>
+      <button class="x" type="button" aria-label="Close" onclick="closeEditProfile()">×</button></div>
+    <div class="avatar-row">
+      <img class="profile-avatar av88" data-avatar src="{{ profile.picture }}" alt=""
+           {% if not profile.picture %}style="display:none"{% endif %}>
+      <div class="profile-avatar profile-avatar-fallback av88" data-avatar-fallback
+           {% if profile.picture %}style="display:none"{% endif %}>{{ (profile.name or '?')[:1] | upper }}</div>
+      <div class="av-actions">
+        <button class="btn btn-sm" type="button" onclick="document.getElementById('edit-avatar-file').click()">Upload new picture</button>
+        <input id="edit-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"
+               onchange="openCropper(event)" hidden>
+        <button id="remove-avatar-btn" class="btn-link{% if not profile.custom_avatar %} hidden{% endif %}" type="button"
+                onclick="removeAvatar()">{{ 'Remove custom picture' if google_id.startswith('discord:') else 'Use my Google picture' }}</button>
+        <div id="avatar-msg" class="field-help"></div>
+      </div>
+    </div>
+    <div class="two">
+      <label>Pronouns
+        <input id="edit-pronouns" type="text" value="{{ profile.pronouns or '' }}" maxlength="40" placeholder="e.g. she/her, they/them"></label>
+      <label>Pronunciation
+        <input id="edit-pronunciation" type="text" value="{{ profile.pronunciation or '' }}" maxlength="80" placeholder="e.g. JAM-ee"></label>
+    </div>
+    <label>About me
+      <textarea id="edit-about" rows="4" maxlength="1000"
+                placeholder="A short bio — favourite formats, decks, etc.">{{ profile.about or '' }}</textarea></label>
+    <div class="mfoot"><span id="profile-save-msg" class="field-help"></span>
+      <div class="end"><button class="btn-link" type="button" onclick="closeEditProfile()">Cancel</button>
+        <button class="btn btn-hero" type="button" onclick="saveProfile()">Save</button></div></div>
+  </div>
+</div>
+
+<!-- Delete account: type DELETE to enable the button -->
+<div id="delete-account-modal" class="modal-backdrop hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
+    <h2 id="delete-account-title">Delete your account?</h2>
+    <p class="subtitle">Removes your profile, picture and linked sign-ins. Your past results stay in
+      their events under your name, unlinked from any account. Events you own pass
+      to a co-organizer. This can't be undone.</p>
+    <label>Type DELETE to confirm
+      <input id="delete-confirm" type="text" autocomplete="off"
+             oninput="document.getElementById('delete-account-btn').disabled = this.value !== 'DELETE'"></label>
+    <div id="delete-account-msg" class="field-help"></div>
+    <div class="modal-actions">
+      <button class="btn-link" type="button" onclick="closeDeleteAccount()">Cancel</button>
+      <button id="delete-account-btn" class="btn btn-danger" type="button" disabled onclick="deleteAccount()">Delete my account</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <!-- Avatar cropper -->
 <div id="cropper-modal" class="modal-backdrop hidden">
   <div class="modal">
@@ -216,7 +221,7 @@
 <script>
 const PROFILE_GOOGLE_ID = '{{ google_id }}';
 
-let isSelf = false;        // viewing my own profile (full edit)
+let isSelf = false;        // viewing my own profile (hides the admin tools)
 let isAdmin = false;       // a global admin (can merge/delete other profiles)
 
 // The owner edits their own profile; a global admin gets merge/delete tools on
@@ -225,7 +230,6 @@ let isAdmin = false;       // a global admin (can merge/delete other profiles)
 fetch('/auth/me').then(r => r.json()).then(me => {
   isSelf = !!(me.signed_in && me.user.id === PROFILE_GOOGLE_ID);
   isAdmin = !!(me.signed_in && me.is_admin);
-  if (isSelf) document.getElementById('profile-owner-actions').classList.remove('hidden');
   if (isAdmin && !isSelf) document.getElementById('admin-profile-tools').classList.remove('hidden');
 });
 
@@ -275,8 +279,19 @@ async function adminDeleteProfile() {
   else document.getElementById('admin-tools-msg').textContent = d.error || 'Delete failed.';
 }
 
+function openDeleteAccount() {
+  document.getElementById('delete-confirm').value = '';
+  document.getElementById('delete-account-btn').disabled = true;
+  document.getElementById('delete-account-msg').textContent = '';
+  document.getElementById('delete-account-modal').classList.remove('hidden');
+  document.getElementById('delete-confirm').focus();
+}
+function closeDeleteAccount() {
+  document.getElementById('delete-account-modal').classList.add('hidden');
+}
+
 async function deleteAccount() {
-  if (prompt('This permanently deletes your Cardboard Party account. Type DELETE to confirm.') !== 'DELETE') return;
+  if (document.getElementById('delete-confirm').value !== 'DELETE') return;
   const res = await fetch('/api/account', {
     method: 'DELETE', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ confirm: 'DELETE' }),
@@ -287,15 +302,25 @@ async function deleteAccount() {
 }
 
 function openEditProfile() {
-  document.getElementById('edit-profile-form').classList.remove('hidden');
-  document.getElementById('profile-owner-actions').classList.add('hidden');
+  document.getElementById('profile-save-msg').textContent = '';
+  document.getElementById('avatar-msg').textContent = '';
+  // Cancel/Esc discards edits: start from the last saved values every time.
+  for (const id of ['edit-pronouns', 'edit-pronunciation', 'edit-about']) {
+    const el = document.getElementById(id);
+    el.value = el.defaultValue;
+  }
+  document.getElementById('edit-profile-modal').classList.remove('hidden');
+  document.getElementById('edit-pronouns').focus();
 }
 
+// Updates the header avatar and the one in the edit modal.
 function setAvatar(url) {
-  const img = document.getElementById('profile-avatar');
-  const fb  = document.getElementById('profile-avatar-fallback');
-  if (url) { img.src = url; img.style.display = ''; if (fb) fb.style.display = 'none'; }
-  else     { img.style.display = 'none'; if (fb) fb.style.display = ''; }
+  document.querySelectorAll('#profile-avatar, [data-avatar]').forEach(img => {
+    if (url) img.src = url;
+    img.style.display = url ? '' : 'none';
+  });
+  document.querySelectorAll('#profile-avatar-fallback, [data-avatar-fallback]')
+    .forEach(fb => fb.style.display = url ? 'none' : '');
 }
 
 // ── Avatar cropper (drag to pan, slider to zoom; outputs a 512² JPEG) ─────────
@@ -305,6 +330,7 @@ const CROP_OUT = 512;    // exported square size
 
 function openCropper(ev) {
   const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';  // so picking the same file again still fires onchange
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
@@ -398,6 +424,7 @@ function saveCrop() {
       const d = await res.json();
       setAvatar(d.avatar_url);
       closeCropper();
+      document.getElementById('remove-avatar-btn').classList.remove('hidden');
       const am = document.getElementById('avatar-msg');
       am.style.color = 'var(--accent)'; am.textContent = '✓ Picture updated.';
     } else {
@@ -414,16 +441,16 @@ async function removeAvatar() {
   if (res.ok) {
     const d = await res.json();
     setAvatar(d.avatar_url);  // Google picture, or empty → fallback initial
-    msg.style.color = 'var(--accent)'; msg.textContent = '✓ Reverted to your Google picture.';
+    document.getElementById('remove-avatar-btn').classList.add('hidden');
+    msg.style.color = 'var(--accent)';
+    msg.textContent = d.avatar_url ? '✓ Reverted to your Google picture.' : '✓ Picture removed.';
   } else {
     msg.style.color = 'var(--danger)'; msg.textContent = 'Could not remove the picture.';
   }
 }
 
 function closeEditProfile() {
-  document.getElementById('edit-profile-form').classList.add('hidden');
-  document.getElementById('profile-owner-actions').classList.remove('hidden');
-  document.getElementById('profile-save-msg').textContent = '';
+  document.getElementById('edit-profile-modal').classList.add('hidden');
 }
 
 async function saveProfile() {
@@ -439,6 +466,10 @@ async function saveProfile() {
   });
 
   if (res.ok) {
+    for (const id of ['edit-pronouns', 'edit-pronunciation', 'edit-about']) {
+      const el = document.getElementById(id);
+      el.defaultValue = el.value;
+    }
     document.getElementById('profile-pronouns-display').textContent = pronouns ? ` (${pronouns})` : '';
     const pronEl = document.getElementById('profile-pronunciation-display');
     pronEl.textContent = pronunciation ? 'Pronounced: ' + pronunciation : '';
