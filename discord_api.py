@@ -401,7 +401,7 @@ def dm_registration_confirmation(discord_id: str, event: dict, event_url: str):
                                    fmt_time(event.get('start_time')),
                                    event.get('format')) if x)
     desc = 'You\'re registered!' + (f'\n{meta}' if meta else '')
-    embed = _embed(desc, color=COLOR_OPEN, title=event.get('name', 'Event'), url=event_url)
+    embed = _embed(desc, color=COLOR_LIVE, title=event.get('name', 'Event'), url=event_url)
     components = [{'type': 1, 'components': [
         {'type': 2, 'style': STYLE_LINK, 'label': 'View event', 'url': event_url},
     ]}]
