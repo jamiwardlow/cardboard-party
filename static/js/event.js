@@ -1322,8 +1322,12 @@ function renderRounds() {
   // Before round 1: organizers get the "Pair round 1" button here; players see
   // a note only while round 1's pairings are held back. After that the round list
   // covers every round.
-  document.getElementById('rounds').classList.toggle('hidden',
+  const rounds = document.getElementById('rounds');
+  rounds.classList.toggle('hidden',
     !!state.rounds.length || !(canManage() || state.pairings_hidden));
+  // Organizers before round 1: no heading or empty note, just the hero pair button.
+  rounds.classList.toggle('pre-start', !state.rounds.length && canManage());
+  document.getElementById('btn-pair').classList.toggle('btn-hero', !state.rounds.length);
   document.getElementById('rounds-container').innerHTML = state.pairings_hidden
     ? '<p class="empty">Pairings haven\'t been posted yet — check back soon.</p>'
     : '<p class="empty">No rounds yet. Add players and pair the first round.</p>';
