@@ -262,8 +262,9 @@ function eventCard(e) {
   // Same as renderMastCount() in static/js/event.js; the cap lives in the status pill.
   const count = [`${activePlayers} ${rounds.length ? 'playing' : 'registered'}`, e.entry_cost]
     .filter(Boolean).map(escapeHtml).join(' · ');
+  const TAG_SHORT = { 'Regional Championship Qualifier': 'RCQ' };
   const tagChips  = (e.tags && e.tags.length)
-    ? `<div class="card-tags">${e.tags.map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>`
+    ? `<div class="card-tags">${e.tags.map(t => `<span class="tag-chip">${escapeHtml(TAG_SHORT[t] || t)}</span>`).join('')}</div>`
     : '';
   return `<a class="card" href="/events/${encodeURIComponent(e.id)}">
     <div class="kicker">${kicker}${testBadge}</div>
