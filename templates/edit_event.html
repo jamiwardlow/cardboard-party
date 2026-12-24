@@ -2,12 +2,6 @@
 {% block title %}Edit — {{ event.name }}{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <p style="font-size:0.88rem;margin-bottom:0.5rem">
-    <a href="/events/{{ event.id }}" style="color:var(--accent)">← {{ event.name | e }}</a>
-  </p>
-</div>
-
 <div class="modal" style="max-height:none;overflow-y:visible;width:min(520px,100%);margin:1.5rem auto 3rem;">
   <h2>Edit event</h2>
 

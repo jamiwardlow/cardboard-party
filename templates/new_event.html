@@ -2,14 +2,14 @@
 {% block title %}New event — Cardboard Party{% endblock %}
 
 {% block content %}
+{% if mode is none %}
 <div class="page-header">
   <div>
     <h1>New event</h1>
-    {% if mode is none %}<p class="subtitle"><a href="/">← Back to events</a></p>{% endif %}
+    <p class="subtitle"><a href="/">← Back to events</a></p>
   </div>
 </div>
 
-{% if mode is none %}
 <div class="mode-cards">
   <a class="mode-card" href="/events/new{% if source %}?mode=simple&amp;duplicate={{ source.id | e }}{% else %}?mode=simple{% endif %}">
     <strong>Simple</strong>
