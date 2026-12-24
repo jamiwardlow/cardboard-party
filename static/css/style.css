@@ -1268,9 +1268,9 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 }
 
 .confetti-message { position: fixed; top: 22%; left: 50%; z-index: 210;
-                     max-width: 90vw; text-align: center; padding: 0.9rem 1.4rem;
-                     background: var(--accent-h); color: var(--on-fill);
-                     border: 2px solid var(--ink); box-shadow: var(--keyline-md);
+                     max-width: 90vw; text-align: center; padding: 0.55rem 3rem 0.7rem;
+                     /* Cream notched ribbon, same as .banner-champion (ribbons are always cream). */
+                     background: var(--text); color: var(--on-fill); clip-path: var(--ribbon);
                      font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; line-height: 1.15;
                      pointer-events: none; animation: confetti-message-pop 2s ease-out forwards; }
 @keyframes confetti-message-pop {
