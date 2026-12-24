@@ -87,3 +87,13 @@ def make_session_cookie(app):
     interface = SecureCookieSessionInterface()
     serializer = interface.get_signing_serializer(app)
     return serializer.dumps({'user': TEST_USER})
+
+
+@pytest.fixture(scope='session', autouse=True)
+def _no_firestore_for_auth():
+    """Every page calls /me, is_admin and build_event_view, which read users/ and
+    config/admins: fake them so no e2e test reaches real Firestore."""
+    with patch('db.get_admins', return_value=[]), \
+         patch('routes.auth.get_user_profile', return_value={}), \
+         patch('event_view.get_user_profile', return_value={}):
+        yield
