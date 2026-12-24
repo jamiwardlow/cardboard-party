@@ -14,7 +14,7 @@ from db import (merge_profiles, create_event, get_event, save_event, list_events
                 get_user_profile, save_user_profile, delete_user_profile, list_users,
                 find_user_by_email, find_user_by_discord_handle,
                 add_event_log, list_event_log, promote_waitlist_entry)
-from swiss import (pair_round, pair_draft_r1, pair_draft_r2, compute_standings, default_num_rounds,
+from swiss import (pair_round, pair_draft_r1, pair_draft_r2, compute_standings, final_standings, default_num_rounds,
                    make_bracket, next_bracket_round, CUT_SIZES, DRAW_RESULTS, id_safe_players, player_match_record,
                    assign_tables, apply_pairing_edit, rematch_warnings)
 from routes.auth import get_current_user, login_required, discord_login_enabled
@@ -211,7 +211,7 @@ def api_public_decklists():
     decks = []
     for e in event_queries.public_decklist_events():
         event_rounds = e.get('rounds', [])
-        standings = compute_standings(e['players'], event_rounds)
+        standings = final_standings(compute_standings(e['players'], event_rounds), event_rounds)
         player_map = {p['id']: p for p in e['players']}
         rank = 0
         for s in standings:
@@ -361,7 +361,7 @@ def submit_tcdecks_page(event_id):
     if not _can_manage(e):
         return 'Organizers only.', 403
 
-    standings = compute_standings(e['players'], e.get('rounds', []))
+    standings = final_standings(compute_standings(e['players'], e.get('rounds', [])), e.get('rounds', []))
     player_map = {p['id']: p for p in e['players']}
 
     def deck_lines(entries):
@@ -399,7 +399,7 @@ def submit_mtgtop8_page(event_id):
     if not _can_manage(e):
         return 'Organizers only.', 403
 
-    standings = compute_standings(e['players'], e.get('rounds', []))
+    standings = final_standings(compute_standings(e['players'], e.get('rounds', [])), e.get('rounds', []))
     player_map = {p['id']: p for p in e['players']}
 
     def deck_lines(entries):
@@ -444,7 +444,7 @@ def submit_mtggoldfish_page(event_id):
         return 'Organizers only.', 403
 
     rounds = e.get('rounds', [])
-    standings = compute_standings(e['players'], rounds)
+    standings = final_standings(compute_standings(e['players'], rounds), rounds)
     player_map = {p['id']: p for p in e['players']}
 
     def deck_lines(entries):
@@ -1343,7 +1343,7 @@ def api_decklists_table(event_id):
     complete = event_complete(e)
     rank_map = {}
     if complete:
-        standings = compute_standings(e['players'], e.get('rounds', []))
+        standings = final_standings(compute_standings(e['players'], e.get('rounds', [])), e.get('rounds', []))
         for i, s in enumerate(standings, 1):
             rank_map[s['id']] = i
     rows = []
@@ -1871,7 +1871,7 @@ def player_profile(google_id):
         if not profile:
             profile = {'name': player['name'], 'discord': player.get('discord', '')}
 
-        standings = compute_standings(e['players'], e['rounds'])
+        standings = final_standings(compute_standings(e['players'], e['rounds']), e['rounds'])
         rank = next((i + 1 for i, s in enumerate(standings)
                      if s['id'] == player['id']), None)
 
@@ -2275,7 +2275,7 @@ def api_submit_mtgdecks(event_id):
 
     rounds  = e.get('rounds', [])
     active  = [p for p in e.get('players', []) if not p.get('dropped')]
-    standings = compute_standings(e['players'], rounds)
+    standings = final_standings(compute_standings(e['players'], rounds), rounds)
     rank_map  = {s['id']: i + 1 for i, s in enumerate(standings)}
 
     decks = []

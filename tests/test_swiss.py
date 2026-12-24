@@ -1,7 +1,7 @@
 """Tests for swiss.py pairing logic."""
 
 import pytest
-from swiss import pair_draft_r1, pair_draft_r2, pair_round, BYE_PLAYER_ID
+from swiss import pair_draft_r1, pair_draft_r2, pair_round, BYE_PLAYER_ID, compute_standings, final_standings
 from event_state import validate_result
 
 
@@ -389,3 +389,76 @@ def test_r2_10player_rematch_keeps_other_pod_pairings():
     # odd group (1v6, 3v8) stays intact: winners meet, losers meet
     assert frozenset([p[1], p[3]]) in pairs
     assert frozenset([p[6], p[8]]) in pairs
+
+
+# ── final_standings: playoff placements ───────────────────────────────────────
+
+def _res(p1, p2, winner, bracket=False):
+    m = {'player1_id': p1, 'player2_id': p2, 'winner_id': winner, 'is_bye': False,
+         'result': None if winner is None else ('2-0' if winner == p1 else '0-2')}
+    if bracket:
+        m['stage'] = 'bracket'
+    return m
+
+
+def _pl(*ids):
+    return [{'id': i, 'name': i} for i in ids]
+
+
+# 6 players, 3 Swiss rounds: a 3-0, b 2-1 ... then Top 4.
+_SWISS = [
+    [_res('a', 'f', 'a'), _res('b', 'e', 'b'), _res('c', 'd', 'c')],
+    [_res('a', 'b', 'a'), _res('c', 'e', 'c'), _res('d', 'f', 'd')],
+    [_res('a', 'c', 'a'), _res('b', 'd', 'b'), _res('e', 'f', 'e')],
+]
+
+
+def _ids_of(st):
+    return [s['id'] for s in st]
+
+
+def test_final_standings_no_bracket_unchanged():
+    st = compute_standings(_pl(*'abcdef'), _SWISS)
+    assert final_standings(st, _SWISS) is st
+
+
+def test_final_standings_decided_top4_champion_first():
+    swiss = compute_standings(_pl(*'abcdef'), _SWISS)
+    assert _ids_of(swiss)[:4] == ['a', 'b', 'c', 'd']
+    rounds = _SWISS + [
+        [_res('a', 'd', 'a', True), _res('b', 'c', 'b', True)],
+        [_res('a', 'b', 'b', True)],
+    ]
+    full = compute_standings(_pl(*'abcdef'), rounds)
+    assert _ids_of(full)[0] == 'a'  # Swiss points keep 'a' ahead of the champion
+    out = final_standings(full, rounds)
+    assert _ids_of(out)[:2] == ['b', 'a']
+    assert set(_ids_of(out)[2:4]) == {'c', 'd'}
+    assert _ids_of(out)[4:] == [i for i in _ids_of(full) if i in 'ef']
+    assert {s['id']: s for s in out} == {s['id']: s for s in full}  # fields untouched
+
+
+def test_final_standings_bracket_in_progress():
+    rounds = _SWISS + [
+        [_res('a', 'd', 'd', True), _res('b', 'c', None, True)],
+    ]
+    st = compute_standings(_pl(*'abcdef'), rounds)
+    out = _ids_of(final_standings(st, rounds))
+    # alive (d won, b/c undecided) in Swiss order, then a (lost QF), then the rest
+    assert out[:3] == [i for i in _ids_of(st) if i in 'bcd']
+    assert out[3] == 'a'
+    assert set(out[4:]) == {'e', 'f'}
+
+
+def test_final_standings_all_bracket_draft():
+    rounds = [
+        [_res('p1', 'p5', 'p5', True), _res('p2', 'p6', 'p2', True),
+         _res('p3', 'p7', 'p3', True), _res('p4', 'p8', 'p8', True)],
+        [_res('p5', 'p2', 'p2', True), _res('p3', 'p8', 'p8', True)],
+        [_res('p2', 'p8', 'p8', True)],
+    ]
+    st = compute_standings(_pl(*[f'p{i}' for i in range(1, 9)]), rounds)
+    out = _ids_of(final_standings(st, rounds))
+    assert out[:2] == ['p8', 'p2']
+    assert set(out[2:4]) == {'p5', 'p3'}
+    assert set(out[4:]) == {'p1', 'p6', 'p7', 'p4'}

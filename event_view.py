@@ -3,7 +3,7 @@ Event view layer — builds the enriched event dict served by the API.
 Flask-free: accepts plain dicts, returns the enriched dict.
 """
 from db import get_user_profile, is_admin
-from swiss import compute_standings, default_num_rounds, id_safe_players, player_match_record
+from swiss import compute_standings, final_standings, default_num_rounds, id_safe_players, player_match_record
 from event_state import is_full, pairings_held_back
 
 
@@ -74,7 +74,7 @@ def players_missing_discord_handle(event: dict) -> bool:
 
 
 def _standings(players: list[dict], rounds: list) -> list[dict]:
-    standings = compute_standings(players, rounds)
+    standings = final_standings(compute_standings(players, rounds), rounds)
     for s in standings:
         s['wins'], s['losses'], s['draws'] = player_match_record(s['id'], rounds, count_byes=True)
     return standings

@@ -21,7 +21,7 @@ from event_state import (slugify, assign_draft_seat, is_full,
                          make_player_entry)
 from player_lifecycle import (register_player, unregister_player,
                            join_waitlist, leave_waitlist)
-from swiss import compute_standings, DRAW_RESULTS
+from swiss import compute_standings, final_standings, DRAW_RESULTS
 from event_announcements import refresh_event_announcement, registration_card_status
 from discord_identity import (normalize_handle, find_profile_for_discord,
                               google_id_for_discord, resolve_discord_identity)
@@ -335,7 +335,7 @@ def discord_standings_text(event_id: str, top: int = 16):
     e = get_event(event_id)
     if not e:
         return None
-    standings = compute_standings(e['players'], e['rounds'])
+    standings = final_standings(compute_standings(e['players'], e['rounds']), e['rounds'])
     name = e.get('name', 'Event')
     if not standings:
         return f"**{name}** — no standings yet."

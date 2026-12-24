@@ -418,6 +418,29 @@ def compute_standings(players: list[dict], rounds: list[list[dict]]) -> list[dic
     return standings
 
 
+def final_standings(standings: list[dict], rounds: list[list[dict]]) -> list[dict]:
+    """Reorder compute_standings output into final placements once a playoff exists.
+
+    Bracket players come first, grouped by how far they got (the latest bracket
+    round they reached; within it, those still alive or who won it ahead of
+    those who lost it), then everyone who missed the cut. Swiss order is kept
+    within each group (sort is stable). No bracket rounds -> input unchanged.
+    Display only: never seed or pair from this.
+    """
+    reached = {}  # pid -> (index of latest bracket round reached, lost there)
+    for i, rnd in enumerate(rounds):
+        if not (rnd and rnd[0].get('stage') == 'bracket'):
+            continue
+        for m in rnd:
+            for pid in (m['player1_id'], m['player2_id']):
+                if pid != BYE_PLAYER_ID:
+                    reached[pid] = (i, m.get('winner_id') not in (None, pid))
+    if not reached:
+        return standings
+    return sorted(standings, key=lambda s: (-reached[s['id']][0], reached[s['id']][1])
+                  if s['id'] in reached else (1, False))
+
+
 def player_match_record(player_id: str, rounds: list[list[dict]], *, count_byes: bool = False) -> tuple:
     """Returns (wins, losses, draws) for a player across all rounds.
 
