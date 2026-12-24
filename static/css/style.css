@@ -735,7 +735,7 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .radio-row { display: flex; flex-direction: row; gap: 1.5rem; }
 .modal label.radio-opt { flex-direction: row; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: normal; text-indent: 0; white-space: nowrap; }
 .chip-options { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chip-options .chip { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;
+.chip-options .chip { display: inline-flex; flex-direction: row; align-items: center; gap: 0.4rem; cursor: pointer;
               user-select: none; text-indent: 0; position: relative;
               font-size: 0.85rem; font-weight: 400; padding: 0.4rem 0.75rem; background: var(--bg);
               border: 2px solid var(--keyline-ring); border-radius: var(--radius); color: var(--text);
