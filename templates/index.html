@@ -252,19 +252,28 @@ function eventCard(e) {
     : `<span class="reg-active">Round ${rounds.length} of ${expectedRounds(e)}</span>`;
 
   const testBadge = e.test_mode ? ' <span class="test-badge">TEST</span>' : '';
-  const gameLine  = e.game ? `<div class="card-meta card-game">${escapeHtml(e.game)}</div>` : '';
+  // Mirrors the event masthead kicker (templates/event.html).
+  const structure = e.structure === 'swiss_top_cut' ? `Swiss + Top ${e.planned_cut_size || 8}`
+    : e.structure === 'swiss' ? 'Swiss'
+    : e.structure === 'custom' ? 'Custom structure' : '';
+  const kicker = [e.format, e.event_type || 'One-day', structure, e.game]
+    .filter(Boolean).map(escapeHtml).join(' · ');
+  const when  = [e.date, fmtTime(e.start_time)].filter(Boolean).map(escapeHtml).join(' · ');
+  // Same as renderMastCount() in static/js/event.js; the cap lives in the status pill.
+  const count = [`${activePlayers} ${rounds.length ? 'playing' : 'registered'}`, e.entry_cost]
+    .filter(Boolean).map(escapeHtml).join(' · ');
   const tagChips  = (e.tags && e.tags.length)
     ? `<div class="card-tags">${e.tags.map(t => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('')}</div>`
     : '';
   return `<a class="card" href="/events/${encodeURIComponent(e.id)}">
-    <div class="card-title">${escapeHtml(e.name)}${testBadge}</div>
-    ${gameLine}
-    <div class="card-meta">${escapeHtml(e.event_type || 'One-day')} · ${escapeHtml(e.date || '')}${fmtTime(e.start_time) ? ' · ' + escapeHtml(fmtTime(e.start_time)) : ''}</div>
-    <div class="card-meta">${escapeHtml(e.format || '')}</div>
-    ${e.location ? `<div class="card-meta card-location">${escapeHtml(e.location)}</div>` : ''}
+    <div class="kicker">${kicker}${testBadge}</div>
+    <div class="card-title">${escapeHtml(e.name)}</div>
+    <div class="card-facts">
+      ${when ? `<strong>${when}</strong>` : ''}
+      ${e.location ? `<span>${escapeHtml(e.location)}</span>` : ''}
+      <span class="count">${count}</span>
+    </div>
     ${e.description ? `<div class="card-description">${escapeHtml(e.description)}</div>` : ''}
-    ${e.entry_cost ? `<div class="card-meta">Entry: ${escapeHtml(e.entry_cost)}</div>` : ''}
-    <div class="card-meta">${activePlayers} players${cap ? ' (cap: ' + e.registration_cap + ')' : ''}</div>
     ${tagChips}
     <div class="card-status">${status}</div>
   </a>`;

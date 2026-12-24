@@ -568,7 +568,7 @@ def users_page():
 _LIST_FIELDS = ('id', 'name', 'game', 'event_type', 'format', 'date',
                 'start_time', 'location', 'lat', 'lng', 'description', 'entry_cost',
                 'registration', 'registration_cap', 'status', 'num_rounds', 'tags',
-                'test_mode')
+                'test_mode', 'structure', 'planned_cut_size')
 
 @events_bp.route('/api/events', methods=['GET'])
 def api_list_events():
