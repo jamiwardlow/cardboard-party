@@ -1717,6 +1717,20 @@ async function repairRound(roundNum) {
   else { const e = await res.json().catch(() => ({})); alertDialog(e.error || 'Failed to re-pair round.'); }
 }
 
+// Latest round only (any later round would be built on it). The confirm text
+// is plain (no innerHTML), so the label needs no escaping.
+async function deleteRound(i) {
+  const label = roundLabel(i);
+  const lost = state.rounds[i].filter(m => !m.is_bye && (m.winner_id || isDrawResult(m.result))).length;
+  const msg = `Delete ${label}? Its pairings are removed` +
+    (lost ? ` and ${lost} reported result${lost === 1 ? '' : 's'} will be lost.` : ' (no results reported yet).') +
+    ' Pairings already posted to Discord stay there. This cannot be undone.';
+  if (!await confirmDialog(msg, { okLabel: 'Delete round', danger: true })) return;
+  const res = await fetch(`/api/events/${EVENT_ID}/rounds/${i + 1}`, { method: 'DELETE' });
+  if (res.ok) await init();
+  else { const e = await res.json().catch(() => ({})); alertDialog(e.error || 'Failed to delete round.'); }
+}
+
 // ── Standings ──────────────────────────────────────────────────────────────────
 
 function renderStandings() {
@@ -1831,7 +1845,8 @@ function renderBoard() {
       (isBracketRound(round) ? '' :
         `<button class="link" onclick="openEditModal(${i})">Edit pairings</button>` +
         (latest ? `<button class="link" onclick="repairRound(${i + 1})">Re-pair</button>` : '')) +
-      `<a class="link" href="/events/${EVENT_ID}/rounds/${i + 1}/pairings/print" target="_blank" rel="noopener">Print &rarr;</a></div>`;
+      `<a class="link" href="/events/${EVENT_ID}/rounds/${i + 1}/pairings/print" target="_blank" rel="noopener">Print &rarr;</a>` +
+      (latest ? `<button class="link danger" onclick="deleteRound(${i})">Delete round</button>` : '') + `</div>`;
     const tiles = round.map((m, mi) => {
       const mine = isMyMatch(m);
       const done = m.winner_id || isDrawResult(m.result);

@@ -43,3 +43,71 @@ def test_repair_only_latest_round():
     _run(pair_next_round, e)
     (res, err), _, _ = _run(repair_round, e, 2)
     assert res is None and 'latest' in err
+
+
+# ── delete_latest_round ──────────────────────────────────────────────────────
+
+from round_actions import delete_latest_round, cut_to_top  # noqa: E402
+
+
+def _delete(e, n):
+    with patch('round_actions.save_event') as save:
+        return delete_latest_round(e, n), save
+
+
+def _report_all(rnd):
+    for m in rnd:
+        if not m.get('is_bye'):
+            m['winner_id'], m['result'] = m['player1_id'], '2-0-0'
+
+
+def test_delete_only_latest_round():
+    e = minimal_event(players=_players(4), num_rounds=3)
+    _run(pair_next_round, e); _report_all(e['rounds'][0]); _run(pair_next_round, e)
+    (res, err), save = _delete(e, 1)
+    assert res is None and 'latest' in err and len(e['rounds']) == 2
+    save.assert_not_called()
+
+
+def test_delete_counts_lost_results_and_stays_active():
+    e = minimal_event(players=_players(4), num_rounds=4)
+    _run(pair_next_round, e); _report_all(e['rounds'][0]); _run(pair_next_round, e)
+    _report_all(e['rounds'][1]); e.update(status='finished', round_started_at='x')
+    (res, err), save = _delete(e, 2)
+    assert err is None and res == {'round_num': 2, 'results_lost': 2}
+    saved = save.call_args[0][1]
+    assert len(saved['rounds']) == 1 and saved['status'] == 'active'
+    assert saved['round_started_at'] == '' and 'cut_size' not in saved
+
+
+def test_delete_last_remaining_round_back_to_setup():
+    e = minimal_event(players=_players(4), num_rounds=3, delay_pairings=True)
+    _run(pair_next_round, e)
+    assert e['pairings_released'] is False and e['registration'] == 'closed'
+    (res, err), save = _delete(e, 1)
+    assert err is None and res['results_lost'] == 0
+    assert e['rounds'] == [] and e['status'] == 'setup'
+    assert e['pairings_released'] is True
+    assert e['registration'] == 'closed'   # left for the organizer to reopen
+
+
+def test_delete_first_playoff_round_resets_cut():
+    e = minimal_event(players=_players(8), num_rounds=1, structure='swiss_top_cut')
+    _run(pair_next_round, e); _report_all(e['rounds'][0])
+    (_, err), _, _ = _run(cut_to_top, e, 4)
+    assert err is None and e['cut_size'] == 4
+    (res, err), save = _delete(e, 2)
+    assert err is None and e['cut_size'] == 0 and e['cut_seeds'] == {}
+    assert len(e['rounds']) == 1 and e['status'] == 'active'
+    # The cut can be redone.
+    (_, err), _, _ = _run(cut_to_top, e, 4)
+    assert err is None
+
+
+def test_delete_later_playoff_round_keeps_cut():
+    e = minimal_event(players=_players(8), num_rounds=1, structure='swiss_top_cut')
+    _run(pair_next_round, e); _report_all(e['rounds'][0])
+    _run(cut_to_top, e, 4); _report_all(e['rounds'][1])
+    _run(pair_next_round, e)   # finals
+    (res, err), save = _delete(e, 3)
+    assert err is None and 'cut_size' not in save.call_args[0][1] and e['cut_size'] == 4

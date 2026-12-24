@@ -171,3 +171,34 @@ def repair_round(event: dict, round_num: int, base_url: str):
     rounds[idx] = new_round
     _commit(event, {'rounds': rounds, **_new_round_updates(event)}, round_num, base_url)
     return {'round_num': round_num, 'pairings': new_round}, None
+
+
+def delete_latest_round(event: dict, round_num: int):
+    """Remove the latest round (Swiss or playoff) with its pairings and results.
+
+    State after the delete:
+    - Removing the first playoff round clears cut_size / cut_seeds, so the cut can be redone.
+    - Removing the only round sends status back to 'setup'; otherwise a stored
+      'finished' status drops back to 'active' (it would force event_complete).
+    - Registration is left as it is (closed): reopening it is the organizer's call.
+    - The round timer stops and any delay holds are lifted, since the round they
+      belonged to is gone and the previous round was already posted.
+    - Discord pairing posts/DMs already sent are left alone (no edit/delete API use).
+    """
+    rounds = event['rounds']
+    if not rounds or round_num != len(rounds):
+        return None, 'Only the latest round can be deleted'
+    removed = rounds.pop()
+    lost = sum(1 for m in removed if not m.get('is_bye')
+               and (m.get('winner_id') or m.get('result') in DRAW_RESULTS))
+    updates = {'rounds': rounds, 'round_started_at': '',
+               'pairings_released': True, 'standings_released': True}
+    if is_bracket_round(removed) and not (rounds and is_bracket_round(rounds[-1])):
+        updates.update(cut_size=0, cut_seeds={})
+    if not rounds:
+        updates['status'] = 'setup'
+    elif event.get('status') == 'finished':
+        updates['status'] = 'active'
+    save_event(event['id'], updates)
+    event.update(updates)
+    return {'round_num': round_num, 'results_lost': lost}, None

@@ -37,7 +37,7 @@ from event_state import (MAX_TABLE, profile_summary, NO_DECKLIST_FORMATS, now_is
                          self_registration_blocked,
                          is_bracket_round, swiss_complete, event_complete,
                          auto_check_in, make_player_entry, pairings_held_back, entry_code_ok)
-from round_actions import pair_next_round, cut_to_top, repair_round, auto_starts_timer
+from round_actions import pair_next_round, cut_to_top, repair_round, delete_latest_round, auto_starts_timer
 from result_actions import record_result, edit_result, delete_result
 from player_lifecycle import (register_player, unregister_player,
                               join_waitlist, leave_waitlist,
@@ -1753,6 +1753,25 @@ def api_repair_round(event_id, round_num):
     if err:
         return jsonify({'error': err}), 400
     _log_action(event_id, 'repair', f're-paired round {round_num}')
+    return jsonify(result)
+
+
+@events_bp.route('/api/events/<event_id>/rounds/<int:round_num>', methods=['DELETE'])
+@login_required
+def api_delete_round(event_id, round_num):
+    """Delete the latest round, pairings and results included (the client confirms
+    first). Lets an organizer back out a mistaken round, then lower num_rounds."""
+    e = get_event(event_id)
+    if not e:
+        return jsonify({'error': 'Not found'}), 404
+    _require_manage(e)
+    label = describe_round(round_num, e['rounds'][-1]) if e['rounds'] else ''
+    result, err = delete_latest_round(e, round_num)
+    if err:
+        return jsonify({'error': err}), 400
+    lost = result['results_lost']
+    _log_action(event_id, 'delete_round', f"deleted {label}"
+                + (f" ({lost} result{'s' if lost != 1 else ''} discarded)" if lost else ''))
     return jsonify(result)
 
 
