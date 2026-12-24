@@ -561,7 +561,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 .section-head h2 { margin: 0; }
 .rounds-heading { font-size: 1.1rem; padding-left: 0.5rem; }
 
-.events-list-heading { font-size: 1.15rem; }
+.events-list-heading { font-size: 1rem; }
+.events-list-heading .round-caret { color: var(--accent); }
 .round-actions-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 #cut-controls { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
