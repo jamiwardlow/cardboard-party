@@ -11,6 +11,7 @@ import requests
 
 from gcp_secrets import get_secret
 from discord_notify import describe_round, fmt_time
+from event_state import event_complete
 
 API = 'https://discord.com/api/v10'
 
@@ -18,9 +19,10 @@ API = 'https://discord.com/api/v10'
 # custom hex (only a fixed style enum), but an embed's left-border colour can —
 # so the brand colour lives on the embed stripe, with buttons leaning on blurple
 # (≈ our purple) and green from the available styles.
-BRAND_PURPLE = 0x9C57E7   # --violet
-BRAND_PINK = 0xF2E52E     # --yellow (attention: event full)
-BRAND_GREEN = 0xA1CA76    # --accent matcha (open / success)
+# Embed stripes follow the status-chip system (DESIGN.md "Status"):
+COLOR_OPEN = 0xF2E52E     # --yellow: open, or needs your attention
+COLOR_LIVE = 0xA1CA76     # --accent matcha: in progress
+COLOR_DONE = 0x9C57E7     # --violet: completed
 
 # Button styles: 1 primary (blurple), 2 secondary (grey), 3 success (green),
 # 4 danger (red), 5 link.
@@ -62,8 +64,8 @@ def get_widget_info(guild_id: str):
     return data
 
 
-def _embed(description: str, color: int = BRAND_PURPLE, title: str = None, url: str = None):
-    """A branded embed — the coloured left stripe is where our purple/pink/green
+def _embed(description: str, color: int = COLOR_DONE, title: str = None, url: str = None):
+    """A branded embed — the coloured left stripe is where our yellow/matcha/violet
     actually shows up in Discord."""
     e = {'description': (description or '')[:4096], 'color': color}
     if title:
@@ -327,7 +329,13 @@ def edit_message(channel_id: str, message_id: str, content: str = None,
 
 # Stripe colour reflects registration status: open = green (go), full = pink,
 # closed = purple.
-_CARD_COLORS = {'open': BRAND_GREEN, 'full': BRAND_PINK, 'closed': BRAND_PURPLE}
+def _card_color(event: dict, state: str) -> int:
+    """Open/full cards want attention; a closed card shows where the event is."""
+    if state != 'closed':
+        return COLOR_OPEN
+    if event_complete(event):
+        return COLOR_DONE
+    return COLOR_LIVE if event.get('rounds') else COLOR_OPEN
 
 
 def event_card(event: dict, event_url: str, state: str, note: str = ''):
@@ -349,7 +357,7 @@ def event_card(event: dict, event_url: str, state: str, note: str = ''):
         bits.append(event['description'][:300])
     if state != 'open' and note:
         bits.append(f'_{note}._')
-    embed = _embed('\n'.join(bits), color=_CARD_COLORS.get(state, BRAND_PURPLE),
+    embed = _embed('\n'.join(bits), color=_card_color(event, state),
                    title=event.get('name', 'Event'), url=event_url)
     if state == 'full':
         action_btn = {'type': 2, 'style': STYLE_GREEN, 'label': 'Join Waitlist',
@@ -393,7 +401,7 @@ def dm_registration_confirmation(discord_id: str, event: dict, event_url: str):
                                    fmt_time(event.get('start_time')),
                                    event.get('format')) if x)
     desc = 'You\'re registered!' + (f'\n{meta}' if meta else '')
-    embed = _embed(desc, color=BRAND_GREEN, title=event.get('name', 'Event'), url=event_url)
+    embed = _embed(desc, color=COLOR_OPEN, title=event.get('name', 'Event'), url=event_url)
     components = [{'type': 1, 'components': [
         {'type': 2, 'style': STYLE_LINK, 'label': 'View event', 'url': event_url},
     ]}]
@@ -448,7 +456,7 @@ def _pairings_embed(event: dict, round_num: int, end_unix=None):
     if end_unix:
         # Discord renders <t:…:R> as a live, client-updating relative time.
         lines.append(f"\n**Round ends** <t:{end_unix}:R>")
-    return _embed("\n".join(lines), color=BRAND_PURPLE,
+    return _embed("\n".join(lines), color=COLOR_LIVE,
                   title=f"{event.get('name', 'Event')} — {describe_round(round_num, rnd)} pairings")
 
 
@@ -677,7 +685,7 @@ def _pairing_dm_embed(event: dict, m: dict, opp_name: str, round_label: str):
     tag = _table_name(event, m)
     seat = f" at **{tag}**" if tag else ""
     return _embed(f"You're paired against **{opp_name}**{seat}. "
-                  f"Report your result when you're done:",
+                  f"Report your result when you're done:", color=COLOR_LIVE,
                   title=f"{event.get('name', 'Event')} — {round_label}")
 
 
@@ -698,7 +706,7 @@ def _dm_round_pairings(event: dict, round_num: int, base_url: str):
             did = _player_discord_id(p) if p and not p.get('dropped') else None
             if did:
                 embed = _embed("You have a **bye** this round (auto-win). GGs!",
-                               color=BRAND_GREEN, title=f"{ename} — {label}")
+                               color=COLOR_LIVE, title=f"{ename} — {label}")
                 dm_user(did, embeds=[embed],
                         components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
             continue
@@ -801,7 +809,7 @@ def _dm_pairing_changed(event, round_num, changed_pids, base_url):
                                         title=f"{ename} — {label}")])
         if m.get('is_bye'):
             embed = _embed("Heads up — your pairing changed. You now have a **bye** this round "
-                           "(auto-win). GGs!", color=BRAND_GREEN, title=f"{ename} — {label}")
+                           "(auto-win). GGs!", color=COLOR_OPEN, title=f"{ename} — {label}")
             msg = dm_user(did, embeds=[embed],
                           components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
         else:
@@ -811,7 +819,7 @@ def _dm_pairing_changed(event, round_num, changed_pids, base_url):
             seat = f" at **{tag}**" if tag else ""
             embed = _embed(f"Heads up — your pairing changed. You're now paired against "
                            f"**{opp['name'] if opp else '?'}**{seat}. Report your result when you're done:",
-                           title=f"{ename} — {label}")
+                           color=COLOR_OPEN, title=f"{ename} — {label}")
             msg = dm_user(did, embeds=[embed],
                           components=_report_components(link_btn, _report_btn_id(event, round_num, rnd.index(m))))
         if msg and msg.get('id'):

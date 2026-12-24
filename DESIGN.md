@@ -311,8 +311,9 @@ multi-size `favicon.ico` are rendered from it. Keep the emblem simple enough to 
   smaller static burst.
 
 ### Discord embed accent
-`discord_api.py` keeps its constant names with new values: `BRAND_PURPLE` 0x9C57E7 (violet), `BRAND_PINK`
-0xF2E52E (yellow, for "event full"), `BRAND_GREEN` 0xA1CA76 (matcha, for open and success).
+Embed stripes in `discord_api.py` follow the status chips: `COLOR_OPEN` 0xF2E52E (yellow: registration open,
+waitlist, a changed pairing), `COLOR_LIVE` 0xA1CA76 (matcha: pairings, pairing DMs, byes), `COLOR_DONE` 0x9C57E7
+(violet: reported results, finished events). A closed event card is matcha while rounds run, violet once complete.
 
 ### Transactional email (for when Resend is wired up)
 Email clients drop web fonts and clip-paths, so:
