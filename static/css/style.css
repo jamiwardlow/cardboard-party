@@ -951,9 +951,11 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
 /* Owner-only Account panel + Edit profile modal (#44). */
 .acct-panel h2 { font-family: var(--font-display); font-size: 1.7rem; margin-bottom: 0.2rem; text-transform: none; letter-spacing: normal; }
 .acct-panel .rowline { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-                       flex-wrap: wrap; padding: 0.8rem 0; border-top: 1px solid var(--border); }
-.acct-panel .rowline .t { font-weight: 600; font-size: 0.92rem; }
+                       padding: 0.8rem 0; border-top: 1px solid var(--border); }
+.acct-panel .rowline .t { flex: 1; font-weight: 600; font-size: 0.92rem; }
 .acct-panel .rowline .t small { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+.acct-panel .rowline .t > span { margin-left: 0.5rem; vertical-align: 1px; }
+.acct-panel .rowline > .btn, .acct-panel .rowline > form { flex-shrink: 0; }
 .acct-panel form { margin: 0; }
 .edit-profile .mhead { display: flex; justify-content: space-between; align-items: baseline; }
 .edit-profile .x { background: none; border: 0; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
@@ -1362,9 +1364,8 @@ details.hist-panel[open] > summary { margin-bottom: 0.6rem; }
 .hist .tb { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
 .hist .r { text-align: right; }
 .hist .ev .pill { display: inline-block; vertical-align: 2px; margin-left: 0.35rem; padding: 3px 12px; }
-.pill.champ { background: var(--yellow-soft); color: var(--yellow); }
-.pill.live { background: var(--green-soft); color: var(--green); }
-.pill.top { background: var(--violet-soft); color: var(--violet-text); }
+.pill.champ { background: var(--violet-soft); color: var(--violet-text); }
+.pill.live, .pill.top { background: var(--green-soft); color: var(--green); }
 @media (max-width: 700px) {
   .table-wrap table.hist { min-width: 0; }
   .hist .hide-mobile, .hist .ev .meta .fmt { display: none; }
