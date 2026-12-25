@@ -171,7 +171,7 @@ ul.about-text { padding-left: 1.25rem; }
 .text-panel { background: var(--bg2); border: 2px solid var(--ink);
               border-radius: var(--radius); box-shadow: var(--keyline-md);
               padding: 1.25rem 1.5rem 1.5rem; }
-.text-panel.narrow { max-width: 780px; }
+.text-panel.narrow, .page-header.narrow { max-width: 780px; }
 .text-panel > :first-child { margin-top: 0; }
 @media (max-width: 600px) { .text-panel { padding: 1rem 1rem 1.25rem; } }
 .legal p { margin: 0.6rem 0; }
