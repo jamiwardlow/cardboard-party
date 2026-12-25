@@ -256,7 +256,7 @@ ul.about-text { padding-left: 1.25rem; }
 .mast { display: grid; grid-template-columns: 1fr auto auto; border: 2px solid var(--ink);
         box-shadow: var(--keyline-md); background: var(--bg2); }
 .ehead { background: var(--bg2); border: 2px solid var(--ink); box-shadow: var(--keyline-md); padding: 5px; }
-.ehead .mast { border: 0; box-shadow: none; background: none; grid-template-columns: 1fr auto; }
+.ehead .mast { border: 0; box-shadow: none; background: none; }
 .ehead .clock { border-left: 2px solid var(--ink); }
 .ehead .note { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 10px 30px;
                border-top: 2px solid var(--ink); background: var(--bg); font-size: 0.9rem; }
