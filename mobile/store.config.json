@@ -1,0 +1,43 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "© 2026 Jami Wardlow",
+    "categories": ["ENTERTAINMENT", "LIFESTYLE"],
+    "info": {
+      "en-US": {
+        "title": "Cardboard Party",
+        "subtitle": "Card tournaments & leagues",
+        "keywords": [
+          "tournament,swiss,pairings,standings,league,draft,tcg,organizer,bracket,decklist,game night,lgs"
+        ],
+        "promoText": "Report your result on your phone and it posts straight to your event's Discord channel. Pairings, tables and standings, live as the round goes.",
+        "description": "Your pairing, your table and the round clock, on your phone the moment the round is paired. Cardboard Party runs Swiss tournaments and leagues for trading card game nights at your local game store, kitchen table or club.\n\nFOR PLAYERS\n• See your match pinned at the top: opponent, table number and time left in the round\n• Report your result in a couple of taps\n• Live standings with real tiebreakers (opponents' match-win %, game-win %)\n• Find upcoming events and register, or join the waitlist when an event is full\n• Your events and match history in one place\n\nFOR ORGANIZERS\n• Pair the next Swiss round from your phone, with byes and table assignments handled for you\n• Fix a result or a pairing when someone reports it wrong\n• Add and drop players as they arrive and leave\n• One-day events, leagues that run over weeks, and drafts\n\nWORKS WITH DISCORD\n• Results reported in the app post to the event's Discord channel\n• Players can sign in with Discord\n• Organizers connect the bot on the web at cardboardparty.gg\nA Discord account is never required: you can also sign in with Apple or Google.\n\nCardboard Party is free, with no ads and no in-app purchases. It started with a Magic: The Gathering community in the East Bay and works for any game played in Swiss rounds.\n\nCardboard Party is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data is provided by Scryfall. Cardboard Party is not produced by or endorsed by Scryfall.",
+        "releaseNotes": "First release.",
+        "marketingUrl": "https://cardboardparty.gg",
+        "supportUrl": "https://cardboardparty.gg/legal",
+        "privacyPolicyUrl": "https://cardboardparty.gg/privacy"
+      }
+    },
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "seventeenPlus": false
+    },
+    "release": {
+      "automaticRelease": false,
+      "phasedRelease": false
+    }
+  }
+}

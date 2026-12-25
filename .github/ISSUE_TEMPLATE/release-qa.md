@@ -32,6 +32,7 @@ Gate rows (★):
 - [ ] 10
 - [ ] 11
 - [ ] 13
+- [ ] 15
 - [ ] 17
 - [ ] 22
 - [ ] 24
@@ -50,3 +51,7 @@ Run in this release (list the row numbers):
 Age-rating answers and reasons (row 43):
 
 Re-shot screenshots (row 47):
+
+Recording (row 16): re-recorded yes / no, iOS version ____, copy attached
+
+Scryfall terms screenshot (row 15), dated ____:

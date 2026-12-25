@@ -67,7 +67,7 @@ Do the steps in order. Each one blocks the next.
 | 1 | Word-list filter on display names and on event name and description. Avatars are covered by report-and-hide instead. | T0, T1 | A save containing a listed word is rejected with a message, both in the app and through the API. A test covers both fields. | #23 (reopened) |
 | 2 | Report from the ⋯ menu on a player row, player profile, event and public deck | T1 | Reporting Demo Troublemaker creates a `reports` doc. A non-demo report emails the support address (T0 test). | #23 |
 | 3 ★ | Block from the ⋯ menu; Unblock list in Settings | T1 | The blocked player shows as "Blocked user" with no avatar. Pairings and standings are unchanged. Unblock restores the player. | #23 |
-| 4 | Contact information inside the app and on the Support URL | T1, T4 | The Legal/About screen shows the support address. The Support URL is live. | #20 |
+| 4 | Contact information inside the app and on the Support URL | T1, T4 | The Legal/About screen shows `support@cardboardparty.gg`. The Support URL (`/legal`) is live and shows the same address. | #20, #27 |
 | 5 | Admin can hide content and suspend an account | T1 (web admin on staging) | Hiding a report target removes it from the app on refresh. A suspended user sees the contact message. | #23 |
 | 6 | Creator-content rules (1.2.1(a)) | n/a | Not applicable: organizers aren't marketed as creators. Row 49 enforces that. | |
 | 7 | Imported content (decklists, Discord handles) can be reported like any other content | T1 | A public deck has Report in its ⋯ menu. | #23 |
@@ -83,8 +83,8 @@ Do the steps in order. Each one blocks the next.
 | 12 | No one-time codes needed for review | T2 | Demo sign-in asks for no code. | #25 |
 | 13 ★ | Notes for Review are complete | T4 | `docs/app-review-notes.md` covers: concept, free, audience, devices and OS tested, external services, no regional differences, and specific changes for an update. The text pasted into App Store Connect matches the file. | #25 |
 | 14 | The Discord dependency is explained | T4 | The notes say no feature needs a Discord account. | #25 |
-| 15 | Rights documentation | T4 | The notes link Scryfall's API terms and WotC's Fan Content Policy. A dated screenshot of Scryfall's terms is attached to the run issue. | #27 |
-| 16 | Screen recording | n/a | Not required (hardware-only). An optional aid owned by #27. | #27 |
+| 15 ★ | Rights documentation | T4 | The notes link Scryfall's API terms and WotC's Fan Content Policy. Claude takes a fresh, dated screenshot of Scryfall's terms this run and attaches it to the run issue. | #27 |
+| 16 | Recording: screen recording for App Review (required) | T2, T3 | The owner records the script in `docs/app-review-notes.md` → Recording, on a physical iPhone on the latest public iOS with this run's TestFlight build, and attaches it under App Review Information. The run issue has a copy and the iOS version. Re-run only when a walkthrough screen changed or a new major iOS shipped. Needs row 25 to pass first. | #27, owner |
 | 17 ★ | App Review contact fields | T3 | Name, phone and support email are filled in. Demo username and password are entered and match the `DEMO_ACCOUNT_PASSWORD` secret. | owner |
 
 ### C. Minimum functionality (G 4.1, 4.2)
@@ -140,7 +140,7 @@ Do the steps in order. Each one blocks the next.
 | 43 | Age-rating answers | T3 | UGC: **Yes**. Messaging/chat: **No** (one-way announcements, no replies). Unrestricted web access: **No** (the print page opens `cardboardparty.gg` only, other links go to Safari). No gambling or contests. Expected result: **4+**. Each reason is recorded in the run issue. Never change an answer to get a lower rating; if the result isn't 4+, stop and decide. | #27 |
 | 44 | A rating is set | T3 | The rating is shown in App Store Connect and isn't below any minimum age in the Terms. | #27 |
 | 45 | Metadata suits 4+ | T3 | No "For Kids" wording. Icon and screenshots are suitable for 4+. | #27 |
-| 46 ★ | Name and keywords | T0 | A grep of `store.config.json` name, subtitle and keywords finds no "Magic", "MTG", "Wizards", "Scryfall" or other app names. Name ≤ 30 characters. | #24, #27 |
+| 46 ★ | Name and keywords | T0 | A grep of `store.config.json` name, subtitle and keywords finds no "Magic", "MTG", "Wizards", "Scryfall", "Discord" or other app names. Name ≤ 30 characters. | #24, #27 |
 | 47 | Screenshots come from the app in use | T2, T3 | Taken from **this** production build on the demo account. Any screen that changed in this build is re-shot, and the run issue lists the re-shot screenshots. | #27 |
 | 48 | Category | T3 | Matches #27's choice. | #27 |
 | 49 ★ | The description is accurate | T4 | Every feature the description names maps to a #20 screen present in the build. No web-only feature is claimed (decklist review, Discord setup, global admin). It ends with the verbatim Fan Content disclaimer and Scryfall credit. | #27 |
