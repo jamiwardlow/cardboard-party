@@ -954,7 +954,8 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
                        padding: 0.8rem 0; border-top: 1px solid var(--border); }
 .acct-panel .rowline .t { flex: 1; font-weight: 600; font-size: 0.92rem; }
 .acct-panel .rowline .t small { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
-.acct-panel .rowline .t > span { margin-left: 0.5rem; vertical-align: 1px; }
+.acct-panel .rowline .t > .pill { display: inline-block; margin-left: 0.5rem; vertical-align: 2px; padding: 3px 12px; }
+.pill.off { background: var(--bg3); color: var(--muted); }
 .acct-panel .rowline > .btn, .acct-panel .rowline > form { flex-shrink: 0; }
 .acct-panel form { margin: 0; }
 .edit-profile .mhead { display: flex; justify-content: space-between; align-items: baseline; }

@@ -127,10 +127,10 @@
 <div class="text-panel acct-panel" id="account-panel">
   <h2>Account</h2>
   <p class="field-help">Only you can see this.</p>
-  <div class="rowline"><div class="t">Google{% if google_id.startswith('discord:') %}<span class="reg-closed">Not linked</span>{% else %}<span class="reg-active">Linked</span>{% endif %}<small>Signs you in</small></div></div>
+  <div class="rowline"><div class="t">Google{% if google_id.startswith('discord:') %}<span class="pill off">Not linked</span>{% else %}<span class="pill live">Linked</span>{% endif %}<small>Signs you in</small></div></div>
   <div class="rowline">
     {% if profile.discord_linked %}
-    <div class="t">Discord<span class="reg-active">Linked</span><small>{{ profile.discord }} · lets PartyBot recognise you</small></div>
+    <div class="t">Discord<span class="pill live">Linked</span><small>{{ profile.discord }} · lets PartyBot recognise you</small></div>
     {% elif discord_enabled %}
     <div class="t">Discord<small>Link it so your handle shows here and PartyBot recognises you</small></div>
     <a class="btn btn-sm" href="/auth/login/discord?link=1&amp;next={{ request.path | urlencode }}">Link Discord</a>
