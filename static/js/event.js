@@ -1815,9 +1815,12 @@ const reportedCount = round =>
   round.filter(m => m.is_bye || m.winner_id || isDrawResult(m.result)).length;
 
 // One player's line on a tile / the match modal: name, games, bold if they won.
-function seatRow(m, id) {
+// `link`: name links to the player's profile (only on tiles that aren't buttons —
+// a link can't nest inside the result button).
+function seatRow(m, id, link) {
   const cls = m.winner_id ? (m.winner_id === id ? ' w' : ' l') : '';
-  return `<div class="seat${cls}"><span class="n">${escapeHtml(seededName(id))}</span><span class="g">${seatGames(m, id)}</span></div>`;
+  const name = link ? playerNameHtml(id, seededName(id)) : escapeHtml(seededName(id));
+  return `<div class="seat${cls}"><span class="n">${name}</span><span class="g">${seatGames(m, id)}</span></div>`;
 }
 
 const pairingsHeld = () =>
@@ -1867,8 +1870,8 @@ function renderBoard() {
         !done ? `openResultModal(${i}, ${mi})` : mgr ? `openMatchModal(${i}, ${mi})` : `openResultModal(${i}, ${mi}, true)`}"`;
       return `<${tag}${act} class="tile${mine ? ' mine' : ''}${m.is_bye ? ' bye' : ''}">
         <div class="tile-top">${escapeHtml(tableHeading(m))}</div>
-        ${seatRow(m, m.player1_id)}
-        ${m.is_bye ? '<div class="seat"><span class="n muted">No opponent</span></div>' : seatRow(m, m.player2_id)}
+        ${seatRow(m, m.player1_id, !mgr && !btn)}
+        ${m.is_bye ? '<div class="seat"><span class="n muted">No opponent</span></div>' : seatRow(m, m.player2_id, !mgr && !btn)}
         <div class="tile-foot${done ? ' ok' : ''}">${foot}${mine ? '<span>You</span>' : ''}</div>
       </${tag}>`;
     }).join('');
