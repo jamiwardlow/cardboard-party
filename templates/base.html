@@ -94,6 +94,8 @@
       const profileLink = document.getElementById('nav-profile-link');
       if (profileLink) {
         profileLink.href = `/players/${me.user.id}`;
+        const av = profileLink.querySelector('.avatar');
+        if (av.getAttribute('src') !== me.user.picture) av.src = me.user.picture;
         profileLink.style.display = 'flex';
       }
 

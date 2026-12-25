@@ -336,6 +336,14 @@ def me():
     # form can skip asking for it again.
     from db import is_admin
     profile = get_user_profile(user['id'])
+    # The session's picture is a login-time snapshot; another device may have
+    # since changed or removed the avatar (and deleted its GCS object), so
+    # refresh it from the profile, which every page hits via this endpoint.
+    pic = (profile.get('avatar_url') or profile.get('google_picture')
+           or profile.get('discord_picture') or '')
+    if pic != user.get('picture'):
+        session['user']['picture'] = pic
+        session.modified = True
     return jsonify({'signed_in': True, 'user': user,
                     'is_admin': is_admin(user['id']),
                     'has_discord': bool((profile.get('discord') or '').strip()),
