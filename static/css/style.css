@@ -180,6 +180,7 @@ ul.about-text { padding-left: 1.25rem; }
 .legal a { color: var(--accent); }
 .legal-meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
 .footer-sep   { color: var(--muted); font-size: 0.85rem; margin: 0 0.5rem; }
+@media (max-width: 480px) { .footer-sep { margin: 0 0.25rem; } }
 
 /* Inline code in prose and on the Discord-bot page. */
 .about-text code, .bot-page code {

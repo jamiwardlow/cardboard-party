@@ -273,6 +273,10 @@ def about():
 def terms():
     return render_template('terms.html', user=get_current_user())
 
+@events_bp.route('/legal')
+def legal():
+    return render_template('legal.html', user=get_current_user())
+
 @events_bp.route('/privacy')
 def privacy():
     return render_template('privacy.html', user=get_current_user())

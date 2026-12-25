@@ -42,3 +42,26 @@ def test_banner_present_with_app_store_id(client, monkeypatch):
 
 def test_privacy_mentions_sentry(client):
     assert 'Sentry' in client.get('/privacy').get_data(as_text=True)
+
+
+def test_legal_page_has_disclaimer_and_support(client):
+    """#27: /legal is the App Store Support URL; it carries the #24 disclaimer verbatim."""
+    html = client.get('/legal').get_data(as_text=True)
+    assert 'support@cardboardparty.gg' in html
+    assert 'Not approved/endorsed by Wizards.' in html
+    assert 'Cardboard Party is not produced by or endorsed by Scryfall.' in html
+    assert 'href="/legal"' in html  # footer link
+
+
+def test_store_listing_avoids_ip_names():
+    """Release QA row 46: no IP or app names in name, subtitle or keywords."""
+    import json, pathlib
+    info = json.loads(pathlib.Path(__file__).parent.parent.joinpath(
+        'mobile/store.config.json').read_text())['apple']['info']['en-US']
+    searchable = ' '.join([info['title'], info['subtitle'], *info['keywords']]).lower()
+    for banned in ('magic', 'mtg', 'wizards', 'scryfall', 'discord'):
+        assert banned not in searchable
+    assert len(info['title']) <= 30 and len(info['subtitle']) <= 30
+    assert len(','.join(info['keywords'])) <= 100
+    assert len(info['promoText']) <= 170
+    assert info['description'].endswith('not produced by or endorsed by Scryfall.')
