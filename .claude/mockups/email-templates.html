@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE (#45), throwaway. Three structural variants of the two Resend emails
+     (registration confirmation + organizer announcement), switchable via ?variant=A|B|C
+     and ?email=confirm|announce. Served by the "mockups" launch config:
+     http://localhost:8091/.claude/mockups/email-templates.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · email templates (#45)</title>
+<style>
+  body { margin:0; background:#3a3a40; font:14px system-ui, sans-serif; color:#eee; padding-bottom:90px; }
+  .wrap { display:flex; gap:24px; padding:24px; flex-wrap:wrap; justify-content:center; align-items:flex-start; }
+  .pane { background:#fff; color:#222; border-radius:8px; overflow:hidden; box-shadow:0 4px 18px rgba(0,0,0,.4); }
+  .inbox { padding:12px 16px; border-bottom:1px solid #ddd; font-size:13px; line-height:1.5; }
+  .inbox b { color:#000; } .inbox .pre { color:#777; }
+  iframe { border:0; display:block; background:#fff; }
+  pre.txt { margin:0; padding:16px; width:520px; white-space:pre-wrap; font:13px/1.5 ui-monospace, monospace; color:#222; }
+  .h { font:600 12px system-ui; text-transform:uppercase; letter-spacing:.05em; color:#aaa; margin:0 0 8px; }
+  .note { max-width:1180px; margin:0 auto; padding:0 24px; color:#ccc; line-height:1.5; }
+  #bar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:6px; align-items:center;
+         background:#fff; color:#000; border-radius:999px; padding:6px 10px; box-shadow:0 6px 24px rgba(0,0,0,.5); font-size:13px; }
+  #bar button { white-space:nowrap; border:0; background:#eee; border-radius:999px; padding:6px 12px; cursor:pointer; font:inherit; }
+  #bar button.on { background:#000; color:#fff; }
+  #bar .lbl { min-width:170px; text-align:center; font-weight:600; }
+</style>
+</head>
+<body>
+<p class="note" id="why" style="padding-top:20px"></p>
+<div class="wrap">
+  <div><p class="h">Desktop (600px)</p><div class="pane"><div class="inbox" id="ib1"></div><iframe id="f1" width="640" height="900"></iframe></div></div>
+  <div><p class="h">Phone (375px)</p><div class="pane"><div class="inbox" id="ib2"></div><iframe id="f2" width="375" height="900"></iframe></div></div>
+  <div><p class="h">Plain-text part (same for every variant)</p><div class="pane"><pre class="txt" id="txt"></pre></div></div>
+</div>
+
+<div id="bar">
+  <button id="prev">←</button><span class="lbl" id="lbl"></span><button id="next">→</button>
+  <span style="width:10px"></span>
+  <button data-email="confirm">Confirmation</button><button data-email="announce">Announcement</button>
+  <span style="width:10px"></span>
+  <button id="nofonts" title="Gmail strips web fonts: shows the Georgia / Arial fallback">No web fonts</button>
+</div>
+
+<script>
+// ---------- sample data (what the real send would have) ----------
+const D = {
+  site: 'https://cardboardparty.gg',
+  player: 'Riley Okafor',
+  event: 'Friday Night Premodern',
+  slug: 'friday-night-premodern-dec-27',
+  when: 'Fri 27 Dec · 7:00 pm',
+  where: 'Dragon’s Den Games, 412 Alder St, Portland',
+  format: 'Premodern · Swiss, 4 rounds',
+  count: '18 of 24 players',
+  dropBy: 'Thu 26 Dec',
+  org: 'Sam Reyes',
+  annTitle: 'Doors open at 6:30, bring sleeves',
+  annBody: [
+    'Hey all — we’ve got the back room this week, so doors open at 6:30 and round one starts at 7 sharp.',
+    'The store is out of standard sleeves until January. Please bring your own, and double-sleeve if you can.',
+    'Pizza is on me for anyone who stays for the top 8. See you Friday!'
+  ],
+  unsub: 'https://cardboardparty.gg/unsubscribe/eyJ1IjoiMTIzIn0.xYz',
+};
+const EV = `${D.site}/events/${D.slug}`;
+const EMBLEM = '/static/apple-touch-icon.png'; // real send: absolute PNG URL; SVG doesn't render in Gmail/Outlook
+
+// Headers the inbox shows. Sender + subject are part of the question.
+const HEAD = {
+  confirm: { from: 'Cardboard Party <noreply@mail.cardboardparty.gg>',
+             subj: `You’re in: ${D.event}`,
+             pre: `${D.when} at Dragon’s Den Games. Here’s everything you need.` },
+  announce: { from: `${D.org} via Cardboard Party <noreply@mail.cardboardparty.gg>`,
+              replyTo: 'Reply-To: none (organizer email stays private)',
+              subj: `${D.event}: ${D.annTitle}`,
+              pre: D.annBody[0].slice(0, 90) },
+};
+
+// ---------- plain-text fallback ----------
+const TXT = {
+  confirm:
+`You're registered for ${D.event}.
+
+When:    ${D.when}
+Where:   ${D.where}
+Format:  ${D.format}
+Players: ${D.count}
+
+Event page (pairings, standings, your decklist):
+${EV}
+
+Can't make it? Drop by ${D.dropBy} so someone on the waitlist gets your seat:
+${EV}#drop
+
+--
+Cardboard Party · cardboardparty.gg
+You got this because you registered for this event. It's a one-off receipt, not a mailing list.`,
+  announce:
+`${D.org} posted an update for ${D.event}:
+
+${D.annTitle.toUpperCase()}
+
+${D.annBody.join('\n\n')}
+
+Event page: ${EV}
+
+--
+Cardboard Party · cardboardparty.gg
+You're getting organizer announcements because you turned them on.
+Turn them off (one click, no login): ${D.unsub}`,
+};
+
+// ---------- shared bits ----------
+const FONTS = `<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@800&family=Space+Grotesk:wght@700&family=Archivo:wght@400;600&display=swap" rel="stylesheet">`;
+const DISP = `'Grenze Gotisch', Georgia, serif`, LAB = `'Space Grotesk', Arial, sans-serif`, BODY = `Archivo, Arial, sans-serif`;
+const doc = (inner, bg) => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="${bg === 'dark' ? 'dark' : 'light'}">${nofonts ? '' : FONTS}
+<style>body{margin:0}a{color:inherit}@media (max-width:480px){.px{padding-left:18px!important;padding-right:18px!important}.stack td{display:block!important;width:auto!important}}</style>
+</head><body>${inner}</body></html>`;
+const rows = (pairs, k, v) => pairs.map(([a, b]) =>
+  `<tr><td style="${k}">${a}</td><td style="${v}">${b}</td></tr>`).join('');
+const DET = [['When', D.when], ['Where', D.where], ['Format', D.format], ['Players', D.count]];
+
+// ---------- Variant A: Gig Poster (dark sheet, emblem hero, keyline panel, yellow button) ----------
+function A(kind) {
+  const ring = 'border:2px solid #000;box-shadow:inset 0 0 0 3px #8A72AD;outline:3px solid #000;';
+  const head = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 0 8px">
+    <img src="${EMBLEM}" width="64" height="64" alt="" style="display:block;border:0">
+    <div style="font:800 26px ${DISP};color:#F4F9E4;margin-top:6px">Cardboard Party</div></td></tr></table>`;
+  const kicker = t => `<div style="font:700 12px ${LAB};letter-spacing:.08em;text-transform:uppercase;color:#A1CA76;margin-bottom:6px">${t}</div>`;
+  const btn = (t, h) => `<a href="${h}" style="display:inline-block;background:#F2E52E;color:#0D0B10;font:700 14px ${LAB};text-transform:uppercase;letter-spacing:.04em;padding:13px 22px;text-decoration:none;border:2px solid #000">${t}</a>`;
+  let body;
+  if (kind === 'confirm') body = `
+    ${kicker('You’re in')}
+    <div style="font:800 34px/1.1 ${DISP};color:#F4F9E4;margin-bottom:18px">${D.event}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:15px/1.5 ${BODY};color:#F4F9E4">
+      ${rows(DET, `font:700 11px ${LAB};text-transform:uppercase;letter-spacing:.06em;color:#B8B2C6;padding:6px 14px 6px 0;vertical-align:top;width:72px`, 'padding:5px 0')}
+    </table>
+    <div style="margin:22px 0 8px">${btn('Open the event page', EV)}</div>
+    <p style="font:14px/1.6 ${BODY};color:#B8B2C6;margin:18px 0 0">Pairings, standings and your decklist all live there.
+      Can’t make it? <a href="${EV}#drop" style="color:#A1CA76">Drop by ${D.dropBy}</a> so someone on the waitlist gets your seat.</p>`;
+  else body = `
+    ${kicker(`${D.org} posted an update`)}
+    <div style="font:800 30px/1.15 ${DISP};color:#F4F9E4;margin-bottom:4px">${D.annTitle}</div>
+    <div style="font:700 12px ${LAB};text-transform:uppercase;letter-spacing:.06em;color:#D2B0FF;margin-bottom:16px">${D.event} · ${D.when}</div>
+    ${D.annBody.map(p => `<p style="font:16px/1.6 ${BODY};color:#F4F9E4;margin:0 0 14px">${p}</p>`).join('')}
+    <div style="margin:20px 0 4px">${btn('Open the event page', EV)}</div>`;
+  const foot = kind === 'confirm'
+    ? 'You got this because you registered for this event. It’s a one-off receipt, not a mailing list.'
+    : `You’re getting organizer announcements because you turned them on. <a href="${D.unsub}" style="color:#B8B2C6">Unsubscribe</a> · one click, no login.`;
+  return doc(`<div style="background:#0D0B10;padding:0 0 28px">${head}
+    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:12px auto 0">
+      <tr><td class="px" style="background:#17141C;${ring}padding:26px 28px">${body}</td></tr>
+      <tr><td class="px" style="padding:20px 28px 0;font:12px/1.6 ${BODY};color:#B8B2C6;text-align:center">${foot}<br>Cardboard Party · cardboardparty.gg</td></tr>
+    </table></div>`, 'dark');
+}
+
+// ---------- Variant B: Ticket stub (light paper, black header band, perforated stub) ----------
+function B(kind) {
+  const band = `<tr><td style="background:#0D0B10;padding:14px 22px">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td><img src="${EMBLEM}" width="30" height="30" alt="" style="display:block;border:0"></td>
+      <td style="padding-left:10px;font:800 21px ${DISP};color:#F4F9E4">Cardboard Party</td></tr></table></td></tr>`;
+  const perf = `<tr><td style="border-top:2px dashed #0D0B10;font-size:0;line-height:0">&nbsp;</td></tr>`;
+  const btn = (t, h) => `<a href="${h}" style="display:block;text-align:center;background:#0D0B10;color:#F2E52E;font:700 14px ${LAB};text-transform:uppercase;letter-spacing:.05em;padding:14px;text-decoration:none">${t}</a>`;
+  let top, stub;
+  if (kind === 'confirm') {
+    top = `<div style="font:700 12px ${LAB};letter-spacing:.1em;text-transform:uppercase;color:#5b4a80">Admit one · ${D.player}</div>
+      <div style="font:800 32px/1.1 ${DISP};color:#0D0B10;margin:6px 0 4px">${D.event}</div>
+      <div style="font:15px/1.5 ${BODY};color:#333">${D.format}</div>`;
+    stub = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="stack" style="font:15px/1.4 ${BODY};color:#0D0B10"><tr>
+        <td width="50%" style="padding:0 10px 12px 0;vertical-align:top"><div style="font:700 11px ${LAB};text-transform:uppercase;letter-spacing:.08em;color:#666">When</div>${D.when}</td>
+        <td width="50%" style="padding:0 0 12px;vertical-align:top"><div style="font:700 11px ${LAB};text-transform:uppercase;letter-spacing:.08em;color:#666">Where</div>${D.where}</td></tr></table>
+      ${btn('Open the event page', EV)}
+      <p style="font:13px/1.6 ${BODY};color:#555;margin:14px 0 0">Can’t make it? <a href="${EV}#drop">Drop by ${D.dropBy}</a> and your seat goes to the waitlist. ${D.count} so far.</p>`;
+  } else {
+    top = `<div style="font:700 12px ${LAB};letter-spacing:.1em;text-transform:uppercase;color:#5b4a80">Update from ${D.org}</div>
+      <div style="font:800 28px/1.15 ${DISP};color:#0D0B10;margin:6px 0 14px">${D.annTitle}</div>
+      ${D.annBody.map(p => `<p style="font:16px/1.6 ${BODY};color:#222;margin:0 0 12px">${p}</p>`).join('')}`;
+    stub = `<div style="font:700 11px ${LAB};text-transform:uppercase;letter-spacing:.08em;color:#666">Your event</div>
+      <div style="font:600 15px/1.5 ${BODY};color:#0D0B10;margin-bottom:12px">${D.event} · ${D.when}</div>${btn('Open the event page', EV)}`;
+  }
+  const foot = kind === 'confirm'
+    ? 'Sent because you registered for this event. One-off receipt, not a mailing list.'
+    : `Sent because you turned on organizer announcements. <a href="${D.unsub}" style="color:#555">Unsubscribe</a> (one click, no login).`;
+  return doc(`<div style="background:#ECE8DF;padding:24px 0">
+    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#FBF8EF;border:2px solid #0D0B10">
+      ${band}<tr><td class="px" style="padding:24px 26px 22px">${top}</td></tr>${perf}
+      <tr><td class="px" style="padding:20px 26px 24px;background:#F4F9E4">${stub}</td></tr></table>
+    <p style="max-width:520px;margin:14px auto 0;padding:0 16px;font:12px/1.6 ${BODY};color:#666;text-align:center">${foot}<br>Cardboard Party · cardboardparty.gg</p></div>`, 'light');
+}
+
+// ---------- Variant C: Plain letter (white, text-first, brand only in the signature) ----------
+function C(kind) {
+  const p = t => `<p style="font:16px/1.6 ${BODY};color:#1a1a1a;margin:0 0 16px">${t}</p>`;
+  let body;
+  if (kind === 'confirm') body = `
+    ${p(`Hi ${D.player.split(' ')[0]},`)}
+    ${p(`You’re registered for <b>${D.event}</b>.`)}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="font:16px/1.6 ${BODY};color:#1a1a1a;margin:0 0 16px;border-left:3px solid #A1CA76">
+      ${rows(DET, 'padding:0 12px 0 14px;color:#666;vertical-align:top', 'padding:0')}</table>
+    ${p(`Pairings, standings and your decklist are on the <a href="${EV}" style="color:#3d6b12;font-weight:600">event page</a>.`)}
+    ${p(`Can’t make it? <a href="${EV}#drop" style="color:#3d6b12">Drop by ${D.dropBy}</a> so someone on the waitlist gets your seat.`)}`;
+  else body = `
+    <div style="font:13px ${BODY};color:#666;margin-bottom:14px">${D.org} wrote to everyone in <a href="${EV}" style="color:#3d6b12">${D.event}</a>:</div>
+    <div style="font:700 20px/1.3 ${BODY};color:#1a1a1a;margin-bottom:12px">${D.annTitle}</div>
+    ${D.annBody.map(p).join('')}
+    ${p(`— ${D.org}`)}`;
+  const foot = kind === 'confirm'
+    ? 'You got this because you registered. One-off receipt, not a mailing list.'
+    : `Announcements are on for your account. <a href="${D.unsub}" style="color:#666">Turn them off</a> (one click, no login).`;
+  return doc(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff"><tr><td class="px" style="padding:28px 28px">
+    <div style="max-width:540px">${body}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;border-top:1px solid #e5e5e5;padding-top:16px;width:100%"><tr>
+      <td width="36" style="padding-top:16px"><img src="${EMBLEM}" width="28" height="28" alt="" style="display:block;border:0"></td>
+      <td style="padding:16px 0 0 8px;font:12px/1.5 ${BODY};color:#666"><span style="font:800 17px ${DISP};color:#0D0B10">Cardboard Party</span><br>${foot}</td></tr></table>
+    </div></td></tr></table>`, 'light');
+}
+
+const V = { A: ['Gig Poster', A, 'Full theme: black sheet, emblem hero, keyline panel, yellow button. Most on-brand; dark emails are mostly left alone by dark-mode clients, but Outlook desktop drops box-shadow (keyline becomes a plain black border).'],
+            B: ['Ticket stub', B, 'Light paper ticket with a black brand band and a perforated stub holding the logistics. Reads as a receipt/admission; survives Gmail dark-mode inversion; brand lives in the band, not the whole sheet.'],
+            C: ['Plain letter', C, 'Text-first, white, brand only in the signature. Best deliverability and reads like a personal note from the organizer (good for announcements); weakest brand presence.'] };
+
+// ---------- switcher ----------
+const q = new URLSearchParams(location.search);
+let variant = V[q.get('variant')] ? q.get('variant') : 'A';
+let email = q.get('email') === 'announce' ? 'announce' : 'confirm';
+let nofonts = q.get('nofonts') === '1';
+function render() {
+  const [name, fn, why] = V[variant];
+  document.getElementById('lbl').textContent = `${variant} (${name})`;
+  document.getElementById('why').innerHTML = `<b>${variant} · ${name}.</b> ${why}`;
+  const html = fn(email);
+  f1.srcdoc = html; f2.srcdoc = html;
+  const h = HEAD[email];
+  const ib = `<b>${h.subj}</b><br>From: ${h.from.replace(/</g,'&lt;')}${h.replyTo ? '<br>' + h.replyTo : ''}<br><span class="pre">${h.pre}</span>`;
+  ib1.innerHTML = ib; ib2.innerHTML = ib;
+  txt.textContent = (email === 'announce' ? 'List-Unsubscribe: <' + D.unsub + '>\nList-Unsubscribe-Post: List-Unsubscribe=One-Click\n\n' : '') + TXT[email];
+  document.querySelectorAll('[data-email]').forEach(b => b.classList.toggle('on', b.dataset.email === email));
+  nofontsBtn.classList.toggle('on', nofonts);
+  const u = new URLSearchParams({ variant, email }); if (nofonts) u.set('nofonts', '1');
+  history.replaceState(null, '', '?' + u);
+}
+const keys = Object.keys(V), nofontsBtn = document.getElementById('nofonts');
+const step = d => { variant = keys[(keys.indexOf(variant) + d + keys.length) % keys.length]; render(); };
+prev.onclick = () => step(-1); next.onclick = () => step(1);
+document.querySelectorAll('[data-email]').forEach(b => b.onclick = () => { email = b.dataset.email; render(); });
+nofontsBtn.onclick = () => { nofonts = !nofonts; render(); };
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+render();
+</script>
+</body>
+</html>
