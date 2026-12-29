@@ -242,3 +242,14 @@ def test_requires_decklists_forced_off_for_limited_formats():
     assert c['requires_decklists'] is False
     c, _ = clean_event_fields({'format': 'Modern', 'requires_decklists': True}, partial=True)
     assert c['requires_decklists'] is True
+
+
+def test_closed_decklists_require_visibility_note():
+    base = {'name': 'E', 'format': 'Premodern', 'requires_decklists': True, 'closed_decklists': True}
+    _, errors = clean_event_fields({**base, 'decklist_visibility_note': '  '})
+    assert 'decklist_visibility_note' in errors
+    _, errors = clean_event_fields({**base, 'decklist_visibility_note': 'After the event'})
+    assert not errors
+    # Open decklists, or a partial update that doesn't touch the note, are fine.
+    assert not clean_event_fields({**base, 'closed_decklists': False})[1]
+    assert not clean_event_fields({'closed_decklists': True}, partial=True)[1]

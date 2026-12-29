@@ -4,7 +4,7 @@ Flask-free: accepts plain dicts, returns the enriched dict.
 """
 from db import get_user_profile, is_admin
 from swiss import compute_standings, final_standings, default_num_rounds, id_safe_players, player_match_record
-from event_state import is_full, pairings_held_back
+from event_state import is_full, pairings_held_back, event_complete
 
 
 def _active_waitlist(event: dict) -> list[dict]:
@@ -115,6 +115,10 @@ def build_event_view(event: dict, current_user: dict | None = None) -> dict:
                          'total': len(active_wl)} if mine else None)
     if e['can_manage']:
         e['waitlist_count'] = len(active_wl)
+        # Nudge the organizer to release closed decklists once the event is over.
+        e['decklists_awaiting_release'] = bool(
+            e.get('requires_decklists') and e.get('closed_decklists')
+            and not e.get('decklists_released') and event_complete(e))
     else:
         e.pop('waitlist', None)
     if not e['can_manage']:

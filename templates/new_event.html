@@ -475,6 +475,10 @@ function validateCreate() {
   if (fsel === 'Custom' && !document.getElementById('e-format-custom').value.trim()) {
     errors.push('Enter a name for the custom format.'); mark('e-format-custom');
   }
+  if (decklistsAllowed(fsel) && document.getElementById('e-closed-decklists').checked &&
+      !document.getElementById('e-decklist-visibility-note').value.trim()) {
+    errors.push('Tell players when closed decklists will become public.'); mark('e-decklist-visibility-note');
+  }
   const start = document.getElementById('e-reg-start').value;
   const end   = document.getElementById('e-reg-end').value;
   if (start && end && end < start) {

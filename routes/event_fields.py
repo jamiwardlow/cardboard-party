@@ -270,4 +270,8 @@ def clean_event_fields(raw: dict, partial: bool = False) -> tuple[dict, dict]:
     if 'format' in c and not decklists_allowed(c['format']):
         c['requires_decklists'] = False
 
+    if (c.get('requires_decklists', True) and c.get('closed_decklists') and _has('decklist_visibility_note')
+            and not c.get('decklist_visibility_note', '').strip()):
+        errors['decklist_visibility_note'] = 'Tell players when closed decklists will become public'
+
     return c, errors

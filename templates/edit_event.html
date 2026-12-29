@@ -471,6 +471,11 @@ async function saveEventDetails() {
   if (rStart && rEnd && rEnd < rStart) {
     alert('Registration close date is before the open date.'); return;
   }
+  if (decklistsAllowed(getEeFormat()) && document.getElementById('ee-closed-decklists').checked &&
+      !document.getElementById('ee-decklist-visibility-note').value.trim()) {
+    alert('Tell players when closed decklists will become public (Decklist visibility).');
+    document.getElementById('ee-decklist-visibility-note').focus(); return;
+  }
   const place = placeFields('ee-location');
   const body = {
     advanced:         eeAdvanced,

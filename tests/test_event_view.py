@@ -85,3 +85,16 @@ def test_players_carry_effective_avatar_from_account():
         view = build_event_view(event, current_user=None)
     pics = {p['id']: p.get('picture') for p in view['players']}
     assert pics == {'a': 'https://x/custom.jpg', 'b': 'https://x/d.png', 'c': '', 'd': ''}
+
+
+def test_decklists_awaiting_release_only_when_closed_complete_and_unreleased():
+    def view(**kw):
+        e = minimal_event(owner_id='owner_gid', requires_decklists=True, closed_decklists=True, **kw)
+        with patch('event_view.get_user_profile', return_value={}), \
+             patch('event_view.event_complete', return_value=True):
+            return build_event_view(e, current_user={'id': 'owner_gid'})
+    assert view()['decklists_awaiting_release'] is True
+    assert view(decklists_released=True)['decklists_awaiting_release'] is False
+    with patch('event_view.get_user_profile', return_value={}):
+        anon = build_event_view(minimal_event(owner_id='owner_gid'), current_user=None)
+    assert 'decklists_awaiting_release' not in anon

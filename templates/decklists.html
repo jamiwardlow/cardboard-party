@@ -281,6 +281,9 @@ async function sendProxyOverride(pid, override, note) {
 
 {% if not page_locked %}
 load();
+{% if can_manage and event.closed_decklists and not event.decklists_released %}
+if (location.hash === '#release') releaseDecklists();
+{% endif %}
 
 function releaseDecklists() {
   document.getElementById('release-modal').classList.remove('hidden');

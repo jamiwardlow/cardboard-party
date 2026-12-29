@@ -496,6 +496,7 @@ function renderOwnerActions() {
   const standingsHeld = state.delay_standings && state.standings_released === false && state.rounds.length;
   document.getElementById('btn-release-standings').classList.toggle('hidden', !standingsHeld);
   document.getElementById('btn-release-standings-hero').classList.toggle('hidden', !standingsHeld);
+  document.getElementById('btn-release-decklists-hero').classList.toggle('hidden', !state.decklists_awaiting_release);
   renderDiscordRole();
 }
 
