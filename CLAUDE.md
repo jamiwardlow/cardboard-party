@@ -128,7 +128,18 @@ and Expo, `simctl` and Claude's iOS Simulator tool all use them. A plugged-in iP
 
 **Test loop, cheapest first — stop at the first step that answers your question:**
 1. `cd mobile && npx expo start`, press `i`. Simulator with fast refresh; iterate here.
-2. `npx expo run:ios` — local native build in the Simulator, only for native-module/config changes.
+2. Local native build in the Simulator, only for native-module/config changes. Needs Xcode ≥ 27.1
+   (27.0 can't compile `expo-dev-launcher`). On Xcode 27, `npx expo run:ios` fails with "No code signing
+   certificates" because `devicectl` now lists simulators and Expo takes one for a physical device, so
+   build with `xcodebuild` and launch the `.app` with the Simulator tool:
+   ```bash
+   cd mobile && export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8   # CocoaPods crashes without a UTF-8 locale
+   npx expo prebuild --platform ios --clean                   # ios/ is generated + gitignored; fixes stale Pods
+   xcodebuild -workspace ios/Cparty.xcworkspace -scheme Cparty -configuration Debug -sdk iphonesimulator \
+     -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build # → ios/build/Build/Products/Debug-iphonesimulator/Cparty.app
+   EXPO_PUBLIC_API_URL=https://cardboard-party-staging.wl.r.appspot.com npx expo start --dev-client
+   ```
+   In the dev launcher, enter `localhost:8081`. `cardboardparty://events/<id>` deep-links to an event.
 3. `eas build --platform ios --profile preview|production`, then `eas submit --platform ios` → TestFlight.
    Slow and shared with the outside world: only when 1–2 look right and the user asks.
    JS-only fixes after that can go out with `eas update`.
