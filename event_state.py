@@ -176,7 +176,7 @@ def entry_code_ok(event: dict, supplied) -> bool:
 
 def profile_summary(event_history):
     """Numbers for the profile scoreboard strip, or None with no history.
-    Best finish = lowest rank; ties counted; named by the most recent event at that rank."""
+    Best finish = lowest rank among finished events; ties counted; named by the most recent event at that rank."""
     if not event_history:
         return None
     wins, losses, draws = (sum(x[k] for x in event_history) for k in ('wins', 'losses', 'draws'))
@@ -186,7 +186,7 @@ def profile_summary(event_history):
         since = datetime.date.fromisoformat(dates[0][:10]).strftime('%b %Y') if dates else ''
     except ValueError:
         since = ''
-    ranks = [x for x in event_history if x['rank']]
+    ranks = [x for x in event_history if x['rank'] and x.get('finished', True)]
     best = min((x['rank'] for x in ranks), default=None)
     top = sorted((x for x in ranks if x['rank'] == best), key=lambda x: x['date'])
     return {

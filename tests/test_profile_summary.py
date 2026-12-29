@@ -27,3 +27,12 @@ def test_record_win_rate_and_best_finish():
 def test_unranked_and_matchless_history():
     s = profile_summary([h('A', '', None)])
     assert s['win_rate'] is None and s['best_rank'] is None and s['since'] == ''
+
+
+def test_unfinished_event_is_not_a_finish():
+    live = h('Live', '2026-12-01', 1)
+    live['finished'] = False
+    s = profile_summary([live, h('Done', '2025-01-01', 3, 1, 2)])
+    assert s['best_rank'] == 3 and s['best_event'] == 'Done'
+    live_only = profile_summary([live])
+    assert live_only['best_rank'] is None and live_only['best_event'] == ''
