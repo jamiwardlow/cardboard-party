@@ -63,34 +63,21 @@ function render() {
   const wrap = document.getElementById('dlb-wrap');
   if (!filtered.length) { wrap.innerHTML = '<p class="empty">No decklists match.</p>'; return; }
 
-  const rows = filtered.map(dk => {
-    const player = dk.google_id
-      ? `<a href="/players/${encodeURIComponent(dk.google_id)}">${escapeHtml(dk.player_name)}</a>`
-      : escapeHtml(dk.player_name);
-    const event = `<a href="/events/${encodeURIComponent(dk.event_id)}">${escapeHtml(dk.event_name)}</a>`;
-    const deck  = dk.deck_name
-      ? `<a href="#" class="dlb-deck-link" data-eid="${dk.event_id}" data-pid="${dk.player_id}">${escapeHtml(dk.deck_name)}</a>`
-      : `<a href="#" class="dlb-deck-link" data-eid="${dk.event_id}" data-pid="${dk.player_id}" style="color:var(--muted)">View decklist</a>`;
+  const shortDate = s => (s || '').slice(5).replace('-', '/');
+  wrap.innerHTML = `<ul class="dlb-list">${filtered.map(dk => {
     const record = `${dk.wins}–${dk.losses}${dk.draws ? '–' + dk.draws : ''}`;
-    return `<tr>
-      <td>${deck}</td>
-      <td>${player}</td>
-      <td>${event}</td>
-      <td>${escapeHtml(dk.event_format || '')}</td>
-      <td>${dk.event_date || ''}</td>
-      <td class="rank-cell">#${dk.rank}</td>
-      <td style="font-variant-numeric:tabular-nums">${record}</td>
-    </tr>`;
-  }).join('');
+    const name = dk.deck_name
+      ? `<span class="name">${escapeHtml(dk.deck_name)}</span>`
+      : '<span class="name untitled">Untitled deck</span>';
+    const fmt = dk.event_format ? `<span class="fmt">${escapeHtml(dk.event_format)}</span>` : '';
+    const meta = [escapeHtml(dk.player_name), escapeHtml(dk.event_name), shortDate(dk.event_date)]
+      .filter(Boolean).join(' · ');
+    return `<li><a class="row" href="#" data-eid="${escapeHtml(dk.event_id)}" data-pid="${escapeHtml(dk.player_id)}">
+      ${name}<span class="rec">#${dk.rank}<small>${record}</small></span>
+      <span class="meta">${fmt}${meta}</span></a></li>`;
+  }).join('')}</ul>`;
 
-  wrap.innerHTML = `<div class="table-scroll"><table class="decklist-table">
-    <thead><tr>
-      <th>Deck</th><th>Player</th><th>Event</th><th>Format</th><th>Date</th><th>#</th><th>Record</th>
-    </tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>`;
-
-  wrap.querySelectorAll('.dlb-deck-link').forEach(a => {
+  wrap.querySelectorAll('a.row').forEach(a => {
     a.addEventListener('click', e => { e.preventDefault(); viewDeck(a.dataset.eid, a.dataset.pid); });
   });
 }
@@ -108,8 +95,12 @@ async function viewDeck(eventId, playerId) {
 
   const dk = allDecks.find(x => x.event_id === eventId && x.player_id === playerId);
   document.getElementById('dlb-modal-title').textContent = d.deck_name || d.player_name;
-  document.getElementById('dlb-modal-meta').textContent =
-    [d.player_name, dk?.event_name, dk?.event_format, dk?.event_date].filter(Boolean).join(' · ');
+  const player = d.player_name && (dk?.google_id
+    ? `<a href="/players/${encodeURIComponent(dk.google_id)}">${escapeHtml(d.player_name)}</a>`
+    : escapeHtml(d.player_name));
+  const event = dk?.event_name && `<a href="/events/${encodeURIComponent(eventId)}">${escapeHtml(dk.event_name)}</a>`;
+  document.getElementById('dlb-modal-meta').innerHTML =
+    [player, event, escapeHtml(dk?.event_format || ''), escapeHtml(dk?.event_date || '')].filter(Boolean).join(' · ');
   document.getElementById('dlb-modal-body').textContent = d.text || '';
 }
 

@@ -1223,6 +1223,22 @@ h2 { font-family: var(--font-label); font-size: 0.82rem; font-weight: 700;
   font-size: 0.9rem; font-family: var(--font-body); }
 .dl-browse-bar input:focus, .dl-browse-bar select:focus
   { outline: none; border-color: var(--accent); }
+.dlb-list { list-style: none; margin: 0; padding: 0; }
+.dlb-list li { border-bottom: 1px solid var(--border); }
+.dlb-list a.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+  padding: 0.7rem 0.25rem; color: inherit; text-decoration: none; }
+.dlb-list a.row:hover { background: var(--accent-soft); }
+.dlb-list .name { font-weight: 700; color: var(--text); font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.dlb-list .name.untitled { color: var(--muted); font-weight: 400; }
+.dlb-list a.row:hover .name { color: var(--accent); }
+.dlb-list .rec { font-family: var(--font-label); font-variant-numeric: tabular-nums;
+  color: var(--text); text-align: right; white-space: nowrap; }
+.dlb-list .rec small { display: block; color: var(--muted); font-size: 0.75rem; }
+.dlb-list .meta { color: var(--muted); font-size: 0.85rem; grid-column: 1; min-width: 0; }
+.dlb-list .fmt { display: inline-block; font-family: var(--font-label); font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--violet-text);
+  background: var(--violet-soft); padding: 1px 6px; border-radius: var(--radius-chip);
+  margin-right: 6px; vertical-align: 1px; }
 
 /* ── MTG Goldfish copy-paste helper ──────────────────────────────────────── */
 .mgf-fields { display: flex; flex-direction: column; gap: 0.5rem; max-width: 540px; }
