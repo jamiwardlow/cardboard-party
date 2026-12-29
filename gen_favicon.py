@@ -27,6 +27,8 @@ INK = (0x0D, 0x0B, 0x10)
 ANDROID_SAFE = 0.6
 # iOS home-screen icon: emblem at this fraction of the tile, for breathing room.
 IOS_SCALE = 0.95
+# Discord crops avatars to a circle: shrink the emblem so its corners clear it.
+DISCORD_SCALE = 0.75
 
 
 def main():
@@ -44,10 +46,13 @@ def main():
             return Image.open(io.BytesIO(png)).convert('RGBA')
 
         tile = {n: render(n).convert('RGB') for n in (1024, 512, 180, 48, 32, 16)}
-        tile[512].save('static/bot-logo-512.png')
         tile[180].save('static/apple-touch-icon.png')
         tile[48].save('static/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)],
                       append_images=[tile[32], tile[16]])
+
+        bot = Image.new('RGBA', (512, 512), INK + (255,))
+        bot.alpha_composite(render(512, EMBLEM_ONLY, DISCORD_SCALE))
+        bot.convert('RGB').save('static/bot-logo-512.png')
 
         a = Path('mobile/assets')
         ios = Image.new('RGBA', (1024, 1024), INK + (255,))
