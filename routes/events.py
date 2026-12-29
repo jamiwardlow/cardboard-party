@@ -574,6 +574,33 @@ _LIST_FIELDS = ('id', 'name', 'game', 'event_type', 'format', 'date',
                 'registration', 'registration_cap', 'status', 'num_rounds', 'tags',
                 'test_mode', 'structure', 'planned_cut_size')
 
+def _my_open_match(e, rounds, uid):
+    """The signed-in player's unreported match in the latest visible round, shaped
+    for the home page's "Your match" card (mirrors renderYourMatch in event.js)."""
+    me = uid and next((p for p in e.get('players') or []
+                       if p.get('google_id') == uid and not p.get('dropped')), None)
+    if not me or not rounds:
+        return None
+    rnd = rounds[-1]
+    m = next((m for m in rnd if not m.get('is_bye') and not m.get('winner_id')
+              and m.get('result') not in DRAW_RESULTS
+              and me['id'] in (m.get('player1_id'), m.get('player2_id'))), None)
+    if not m:
+        return None
+    names = {p['id']: p.get('name', p['id']) for p in e['players']}
+    seeds = e.get('cut_seeds') or {}
+    seeded = lambda pid: (f"#{seeds[pid]} " if seeds.get(pid) else '') + names.get(pid, pid)
+    out = {'round': describe_round(len(rounds), rnd),
+           'p1': seeded(m['player1_id']), 'p2': seeded(m['player2_id'])}
+    if m.get('table'):
+        lbl = (e.get('table_labels') or {}).get(str(m['table']))
+        out['table'] = f"Table {m['table']}" + (f" · {lbl}" if lbl else '')
+    if not (e.get('delay_standings') and not e.get('standings_released', True)):
+        pts = {s['id']: s['points'] for s in compute_standings(e['players'], rounds)}
+        out['pts'] = [pts.get(m['player1_id'], 0), pts.get(m['player2_id'], 0)]
+    return out
+
+
 @events_bp.route('/api/events', methods=['GET'])
 def api_list_events():
     # Test-mode events stay out of public discovery — only their owner (and global
@@ -609,6 +636,9 @@ def api_list_events():
                            for m in rnd] for rnd in rounds]
         if pairings_hidden:
             slim['pairings_hidden'] = True
+        mm = _my_open_match(e, rounds, uid)
+        if mm:
+            slim['my_match'] = mm
         events.append(slim)
     return jsonify(events)
 

@@ -35,6 +35,16 @@ async function init() {
   applyStageCollapse();   // completed events open collapsed except Standings
   render();
   _maybeAutoRegister();
+  _maybeOpenReport();
+}
+
+// Arrived from the home page's "Report result" (?report=1): open the result modal
+// for your unreported match, if there still is one.
+function _maybeOpenReport() {
+  if (new URLSearchParams(window.location.search).get('report') !== '1') return;
+  history.replaceState(null, '', window.location.pathname);
+  const yours = document.getElementById('yours');
+  if (!yours.classList.contains('hidden')) document.getElementById('yours-report').click();
 }
 
 function _maybeAutoRegister() {
