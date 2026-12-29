@@ -1276,9 +1276,6 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
   75%  { transform: translate(calc(-50% + var(--dx) - var(--sway)), calc(-50% + var(--dy) + var(--fall) * 0.667)) rotate(calc(var(--rot) * 0.77)); opacity: 1; }
   100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + var(--fall))) rotate(var(--rot)); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .confetti-piece { animation-duration: 0.01s !important; }
-}
 
 .confetti-message { position: fixed; top: 22%; left: 50%; z-index: 210;
                      max-width: 90vw; text-align: center; padding: 0.55rem 3rem 0.7rem;

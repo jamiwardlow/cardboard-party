@@ -290,7 +290,7 @@ function burstConfetti(originEl, message) {
   const layer = document.createElement('div');
   layer.className = 'confetti-layer';
   document.body.appendChild(layer);
-  const count = reduced ? 10 : 70;
+  const count = reduced ? 16 : 70;
   for (let i = 0; i < count; i++) {
     const piece = document.createElement('span');
     piece.className = 'confetti-piece';
@@ -309,10 +309,17 @@ function burstConfetti(originEl, message) {
     piece.style.setProperty('--sway', `${(Math.random() - 0.5) * 2 * (30 + Math.random() * 40)}px`);
     piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
     piece.style.clipPath = CONFETTI_SHAPES[Math.floor(Math.random() * CONFETTI_SHAPES.length)];
-    piece.style.animationDuration = reduced ? '0.01s' : `${2.2 + Math.random() * 1}s`;
+    if (reduced) {
+      // Static ring around the origin: no motion, just a brief sparkle.
+      const rx = Math.cos(angle) * vw * 0.44, ry = Math.sin(angle) * 110;
+      piece.style.animation = 'none';
+      piece.style.transform = `translate(calc(-50% + ${rx}px), calc(-50% + ${ry}px))`;
+    } else {
+      piece.style.animationDuration = `${2.2 + Math.random() * 1}s`;
+    }
     layer.appendChild(piece);
   }
-  setTimeout(() => layer.remove(), reduced ? 50 : 3300);
+  setTimeout(() => layer.remove(), reduced ? 1500 : 3300);
 
   if (message) {
     const toast = document.createElement('div');
