@@ -16,13 +16,13 @@
   </div>
 </section>
 {% endif %}
+<!-- "Your match" cards (same as the event page's) for unreported matches. -->
+<div id="my-matches"></div>
+
 <div class="page-header">
   <h1>Events</h1>
   <a class="btn{% if user %} btn-hero{% endif %}" id="new-event-btn" href="/events/new">+ New event</a>
 </div>
-
-<!-- "Your match" cards (same as the event page's) for unreported matches. -->
-<div id="my-matches"></div>
 
 <!-- Nudge Google-signed-in users with no linked Discord to link it (dismissible). -->
 <div id="link-discord-banner" class="banner hidden" style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
