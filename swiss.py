@@ -10,6 +10,7 @@ next round following Swiss rules:
     who hasn't yet received a bye gets a bye (counts as a win)
 """
 
+import itertools
 import math
 import random
 from typing import Optional
@@ -152,12 +153,13 @@ def assign_tables(matches: list[dict], players: list[dict], settings: dict) -> l
       - Remaining matches fill the range [start..end] in pairing order (which
         already tracks standings), skipping reserved (excluded) and labeled tables
         (labeled tables are placed manually) and any fixed tables.
-      - If tables are off, the range is unset/invalid, or the pool runs out, the
+      - No end (table_end unset/0) means open-ended: number up from start.
+      - If tables are off, the range is invalid, or the pool runs out, the
         affected matches get table=None (the UI shows "Table TBD").
     """
     start = settings.get('table_start') or 1
     end = settings.get('table_end') or 0
-    if not settings.get('tables_enabled') or not end or end < start:
+    if not settings.get('tables_enabled') or (end and end < start):
         for m in matches:
             m['table'] = None
         return matches
@@ -168,9 +170,9 @@ def assign_tables(matches: list[dict], players: list[dict], settings: dict) -> l
              if isinstance(p.get('fixed_table'), int) and p['fixed_table'] > 0}
     claimed = set(fixed.values())
 
-    pool = [n for n in range(start, end + 1)
-            if n not in excluded and n not in labeled and n not in claimed]
-    nxt = iter(pool)
+    nums = range(start, end + 1) if end else itertools.count(start)
+    nxt = (n for n in nums
+           if n not in excluded and n not in labeled and n not in claimed)
     for m in matches:
         if m.get('is_bye'):
             m['table'] = None

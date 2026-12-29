@@ -1989,6 +1989,10 @@ function openResultModal(roundIdx, matchIdx, isEdit = false) {
   // Update modal title for edits
   document.querySelector('#result-modal h2').textContent =
     [tableHeading(match), isEdit ? 'Edit result' : 'Enter result'].filter(h => h !== 'Match').join(' · ');
+  // Organizers can re-seat an unreported match from here (reported ones use the match modal).
+  const tbl = document.getElementById('rm-change-table');
+  tbl.classList.toggle('hidden', !(canManage() && state.tables_enabled));
+  tbl.onclick = () => { closeResultModal(); editMatchTable(roundIdx, matchIdx); };
 
   const bo = (state.best_of || 3);
   const outcomes = bo === 1

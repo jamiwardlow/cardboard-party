@@ -192,3 +192,29 @@ def test_landing_tab_and_hash(page):
     page.locator('#t-standings').click()
     assert page.evaluate('location.hash') == '#standings'
     assert page.locator('#p-standings').is_visible()
+
+
+def test_organizer_can_change_table_on_unreported_match(playwright, app):
+    """An unreported match opens the result modal; organizers can re-seat it from there."""
+    event = _event()
+    event.update(owner_id='test_uid')
+    with patch('routes.events.get_event', side_effect=lambda eid: dict(event)), \
+         patch('routes.events.get_user_profile', return_value={}):
+        server = make_server('127.0.0.1', _free_port(), app)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f'http://127.0.0.1:{server.server_port}'
+        browser = playwright.chromium.launch()
+        try:
+            ctx = browser.new_context(viewport={'width': 1280, 'height': 900})
+            ctx.add_cookies([{'name': 'session', 'value': make_session_cookie(app), 'url': url}])
+            pg = ctx.new_page()
+            pg.goto(f'{url}/events/{TEST_EVENT_ID}')
+            pg.wait_for_selector(LIVE + ' .tile')
+            pg.locator(f'{LIVE} button.tile').first.click()   # ana vs cleo, unreported
+            assert pg.locator('#result-modal').is_visible()
+            pg.locator('#rm-change-table').click()
+            assert not pg.locator('#result-modal').is_visible()
+            assert pg.locator('#prompt-modal').is_visible()
+        finally:
+            browser.close()
+            server.shutdown()

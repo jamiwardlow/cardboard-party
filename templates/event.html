@@ -364,6 +364,7 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <div class="result-grid" id="result-grid"></div>
     <p id="result-confirm-msg" class="result-confirm-msg hidden"></p>
     <div class="modal-actions">
+      <button class="btn-link hidden" id="rm-change-table">Change table</button>
       <button class="btn-link hidden" id="result-back-btn" onclick="backToResultGrid()">Back</button>
       <button class="btn hidden" id="result-submit-btn" onclick="submitResult()">Submit result</button>
       <button class="btn-link" onclick="closeResultModal()">Cancel</button>
