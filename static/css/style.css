@@ -1249,6 +1249,8 @@ textarea.mgf-val { resize: vertical; min-height: 8rem; font-size: 0.8rem; }
 /* Already inside a panel (event sections, list rows, table cells): no second box. */
 .tabpanel .loading, .tabpanel .empty, .text-panel .empty, li.empty, td.empty
                  { background: none; border: 0; padding: 1rem 0; }
+/* List rows sit flush against the panel border, so they keep side padding. */
+.tabpanel li.empty, .text-panel li.empty { padding: 1rem 1.25rem; }
 .hidden { display: none !important; }
 .text-muted { color: var(--muted); }
 
