@@ -208,7 +208,7 @@ function render() {
 // ── Tabs ───────────────────────────────────────────────────────────────────────
 // Rounds / Standings (Players before start) / Info / Organizer. Landing tab: Rounds
 // for everyone once live and for organizers before start; Info for players before
-// start. A URL hash (#rounds, #info, …) overrides it.
+// start; Standings once the event is completed. A URL hash (#rounds, #info, …) overrides it.
 const TAB_IDS = ['rounds', 'standings', 'info', 'org'];
 let activeTab = null;
 
@@ -232,6 +232,7 @@ function showTab(id, fromClick) {
 function landingTab() {
   const hash = location.hash.slice(1);
   if (TAB_IDS.includes(hash) && tabVisible(hash)) return hash;
+  if (eventStage() === 'completed' && tabVisible('standings')) return 'standings';
   if (!state.rounds.length && !canManage() && tabVisible('info')) return 'info';
   return 'rounds';
 }
