@@ -504,7 +504,7 @@ span.nm { cursor: default; }
   .mast { grid-template-columns: 1fr; }
   .mast .event-brand { width: auto; padding: 0 20px 20px; display: block; }
   .mast .event-brand-link { position: static; min-height: 0; }
-  .mast .event-brand-img { position: static; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+  .mast .event-brand-img { position: static; max-height: 420px; }
   .clock { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px;
            border-left: 0; border-top: 2px solid var(--ink); padding: 14px 20px; min-width: 0; }
   .clk-meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
