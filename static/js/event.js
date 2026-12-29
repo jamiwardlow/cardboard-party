@@ -468,6 +468,10 @@ function renderOwnerActions() {
       pairBtn.disabled    = true;
     }
   }
+  // Hero before round 1, and again once the latest round is finished and the
+  // next one is ready (unless Release pairings already holds the hero).
+  pairBtn.classList.toggle('btn-hero', !last ||
+    (roundFinished(last) && !pairBtn.disabled && !pairingsHeld()));
 
   // Hide 'Add myself' if already in the player list
   const addSelfBtn = document.getElementById('btn-add-self');
@@ -479,8 +483,9 @@ function renderOwnerActions() {
 
   // Standings release lives in the Organizer tab's Registration card; pairings release is on the
   // latest round's racts row (see renderBoard).
-  document.getElementById('btn-release-standings').classList.toggle(
-    'hidden', !(state.delay_standings && state.standings_released === false && state.rounds.length));
+  const standingsHeld = state.delay_standings && state.standings_released === false && state.rounds.length;
+  document.getElementById('btn-release-standings').classList.toggle('hidden', !standingsHeld);
+  document.getElementById('btn-release-standings-hero').classList.toggle('hidden', !standingsHeld);
   renderDiscordRole();
 }
 
@@ -1327,7 +1332,6 @@ function renderRounds() {
     !!state.rounds.length || !(canManage() || state.pairings_hidden));
   // Organizers before round 1: no heading or empty note, just the hero pair button.
   rounds.classList.toggle('pre-start', !state.rounds.length && canManage());
-  document.getElementById('btn-pair').classList.toggle('btn-hero', !state.rounds.length);
   document.getElementById('rounds-container').innerHTML = state.pairings_hidden
     ? '<p class="empty">Pairings haven\'t been posted yet — check back soon.</p>'
     : '<p class="empty">No rounds yet. Add players and pair the first round.</p>';

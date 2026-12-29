@@ -89,7 +89,7 @@
            style="padding:0.35rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;">
     <input id="entry-code-input" type="text" placeholder="Entry code" class="hidden"
            style="padding:0.35rem 0.6rem;border:1px solid var(--border);border-radius:var(--radius);font-size:0.9rem;">
-    <button class="btn btn-sm" onclick="submitRegister()">Confirm</button>
+    <button class="btn btn-hero btn-sm" onclick="submitRegister()">Confirm</button>
     <button class="btn-link" onclick="cancelRegister()">Cancel</button>
   </div>
   <div id="register-buttons" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
@@ -156,6 +156,7 @@
 </section>
 
 <section class="tabpanel" role="tabpanel" id="p-standings" aria-labelledby="t-standings" hidden>
+<button class="btn btn-hero hidden" type="button" id="btn-release-standings-hero" onclick="releaseDelivery('standings')">Release standings</button>
 <div class="sgrid">
 <div>
   <div class="panel" id="standings"><ol class="ladder" id="standings-ladder"></ol></div>

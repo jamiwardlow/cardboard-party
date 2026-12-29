@@ -232,6 +232,8 @@ ul.about-text { padding-left: 1.25rem; }
 /* Organizer before round 1: no Rounds panel, just the hero "Pair round 1". */
 #rounds.pre-start .rounds-heading, #rounds.pre-start #rounds-container { display: none; }
 #rounds.pre-start .section-head { padding: 0; background: none; border: 0; justify-content: center; }
+/* Organizer, standings held: the hero "Release standings" atop the Standings tab. */
+#btn-release-standings-hero { align-self: center; }
 .event-extra { background: var(--bg2); border: 2px solid var(--ink); padding: 0.9rem 1rem 1rem; }
 .event-extra .event-description { background: none; border: 0; padding: 0; }
 .event-extra > :first-child { margin-top: 0; }
@@ -500,7 +502,7 @@ span.nm { cursor: default; }
   .clock { flex-wrap: wrap; row-gap: 10px; }
   .clock .label, .clock .r { white-space: nowrap; }
   .clock .btn, .clock .clk-link { flex-basis: 100%; margin-top: 0; }
-  .racts .btn-hero { flex-basis: 100%; }
+  .racts .btn-hero, .racts .round-actions-head:has(> .btn-hero) { flex-basis: 100%; }
   .mast h1 { font-size: 2.4rem; }
   .mast-main { padding: 20px; }
   .yours, .info { grid-template-columns: 1fr; }
