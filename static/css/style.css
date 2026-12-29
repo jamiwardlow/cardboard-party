@@ -289,6 +289,10 @@ ul.about-text { padding-left: 1.25rem; }
 /* Organizer clock control: Start timer before the round clock runs, a quiet Restart after. */
 .clock .btn { margin-top: 10px; }
 .clock .clk-link { margin-top: 8px; font-size: 0.82rem; color: var(--on-fill); }
+/* Meta wrapper is transparent on desktop; order keeps label, time, round, control. */
+.clk-meta { display: contents; }
+.clock .t { order: 1; }
+.clock .r, .clock .btn, .clock .clk-link { order: 2; }
 
 .etabs { display: flex; gap: 4px; margin-top: 18px; background: var(--bg); border: 2px solid var(--ink); }
 .etabs button { flex: 0 0 auto; font-family: var(--font-label); font-weight: 700; text-transform: uppercase;
@@ -495,13 +499,13 @@ span.nm { cursor: default; }
 @media (max-width: 820px) {
   .mast { grid-template-columns: 1fr; }
   .mast .event-brand { width: auto; max-width: 220px; padding: 0 20px 20px; }
-  .clock { flex-direction: row; gap: 14px; align-items: baseline; border-left: 0;
-           border-top: 2px solid var(--ink); padding: 14px 20px; min-width: 0; }
-  .clock .t { font-size: 2.2rem; }
-  .clock .r { margin-left: auto; font-size: 1.2rem; }
-  .clock { flex-wrap: wrap; row-gap: 10px; }
-  .clock .label, .clock .r { white-space: nowrap; }
-  .clock .btn, .clock .clk-link { flex-basis: 100%; margin-top: 0; }
+  .clock { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px;
+           border-left: 0; border-top: 2px solid var(--ink); padding: 14px 20px; min-width: 0; }
+  .clk-meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .clock .t { order: 0; font-size: 2.9rem; line-height: 1; }
+  .clock .r { font-size: 1.5rem; }
+  .clock .btn, .clock .clk-link { margin-top: 0; }
+  .clock .clk-link { margin-top: 2px; }
   .racts .btn-hero, .racts .round-actions-head:has(> .btn-hero) { flex-basis: 100%; }
   .mast h1 { font-size: 2.4rem; }
   .mast-main { padding: 20px; }

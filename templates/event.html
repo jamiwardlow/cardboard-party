@@ -63,11 +63,13 @@
   {# Round clock: renderRoundTimer shows and ticks it while a round timer runs.
      Organizers also see it before the start, with the Start / Restart control. #}
   <div id="round-timer" class="clock hidden">
-    <span class="label" id="clock-label">Time left</span>
+    <div class="clk-meta">
+      <span class="label" id="clock-label">Time left</span>
+      <span id="clock-round" class="r"></span>
+      <button class="btn hidden" type="button" id="clock-start" onclick="startTimer()">Start timer</button>
+      <button class="link clk-link hidden" type="button" id="clock-restart" onclick="startTimer()">Restart timer</button>
+    </div>
     <span id="timer-text" class="t">—</span>
-    <span id="clock-round" class="r"></span>
-    <button class="btn hidden" type="button" id="clock-start" onclick="startTimer()">Start timer</button>
-    <button class="link clk-link hidden" type="button" id="clock-restart" onclick="startTimer()">Restart timer</button>
   </div>
 </div>
 <!-- Player note (registered / playing): player-only, filled by renderBanners -->
