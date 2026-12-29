@@ -284,9 +284,12 @@ function burstConfetti(originEl, message) {
   if (!originEl) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const r = originEl.getBoundingClientRect();
-  const cx = r.left + r.width / 2 + window.scrollX;
-  const cy = r.top + r.height / 2 + window.scrollY;
   const vw = window.innerWidth, vh = window.innerHeight;
+  // With a message, burst from the toast's centre (fixed at 50% / 22% in
+  // .confetti-message) so it sits on top of the burst; else from originEl.
+  const vx = message ? vw / 2 : r.left + r.width / 2;
+  const vy = message ? vh * 0.22 : r.top + r.height / 2;
+  const cx = vx + window.scrollX, cy = vy + window.scrollY;
   const layer = document.createElement('div');
   layer.className = 'confetti-layer';
   document.body.appendChild(layer);
@@ -297,7 +300,7 @@ function burstConfetti(originEl, message) {
     const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
     const dist = 80 + Math.random() * vw * 0.42;
     const size = 10 + Math.random() * 10;
-    const fall = Math.max(200, vh - (r.top + r.height / 2)) + Math.random() * 150;
+    const fall = Math.max(200, vh - vy) + Math.random() * 150;
     piece.style.left = `${cx}px`;
     piece.style.top = `${cy}px`;
     piece.style.width = `${size}px`;
