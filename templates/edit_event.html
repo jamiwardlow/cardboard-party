@@ -116,8 +116,8 @@
   </div>
 
   <label>Number of rounds
-    <input id="ee-rounds" type="number" min="1" max="20" placeholder="Auto"
-           value="{{ event.num_rounds | default('') }}">
+    <input id="ee-rounds" type="number" min="1" max="20" placeholder="{{ auto_rounds }} (auto)"
+           value="{{ event.num_rounds or '' }}">
   </label>
   <label>Description
     <textarea id="ee-description" rows="3" placeholder="Optional — details, house rules, where to meet, etc.">{{ event.description | default('') | e }}</textarea>

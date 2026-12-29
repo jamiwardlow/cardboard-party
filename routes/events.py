@@ -337,6 +337,7 @@ def edit_event_page(event_id):
     active_count = len([p for p in e.get('players', []) if not p.get('dropped')])
     return render_template('edit_event.html', user=get_current_user(), event=e,
                            active_count=active_count,
+                           auto_rounds=default_num_rounds(len(e.get('players') or [])),
                            no_decklist_formats=sorted(NO_DECKLIST_FORMATS))
 
 @events_bp.route('/events/<event_id>/decklists')
