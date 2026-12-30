@@ -10,9 +10,12 @@ Flow:
 import base64
 import hashlib
 import hmac
+import json
 import os
 import secrets
+import jwt
 import requests
+from itsdangerous import BadData, URLSafeTimedSerializer
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin, urlparse
 from flask import (Blueprint, redirect, request, session,
@@ -22,7 +25,7 @@ from db import (effective_picture, get_admins, add_admin, remove_admin,
                 find_user_by_discord_id, find_user_by_email,
                 resolve_pending_co_organizer, merge_profiles, user_exists,
                 get_auth_token, save_auth_token, delete_auth_token,
-                find_user_by_google_sub, save_auth_grant, consume_auth_grant)
+                find_user_by_google_sub, find_user_by_apple_id, save_auth_grant, consume_auth_grant)
 from gcp_secrets import get_secret
 
 from limiter import limiter
@@ -50,6 +53,21 @@ DISCORD_CLIENT_SECRET = get_secret('DISCORD_CLIENT_SECRET')
 
 def discord_login_enabled() -> bool:
     return bool(DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET)
+
+
+# Sign in with Apple (web, #57). APPLE_CLIENT_ID is the Services ID; the .p8 signing
+# key, Team ID and Key ID come from Secret Manager (env var locally). Offered only
+# when all four are present. Read at call time so a missing secret just hides it.
+APPLE_AUTH_URL  = 'https://appleid.apple.com/auth/authorize'
+APPLE_TOKEN_URL = 'https://appleid.apple.com/auth/token'
+APPLE_ISSUER    = 'https://appleid.apple.com'
+_apple_jwks = jwt.PyJWKClient('https://appleid.apple.com/auth/keys')   # caches keys
+APPLE_STATE_COOKIE = 'apple_oauth'
+
+
+def apple_login_enabled() -> bool:
+    return all(get_secret(n) for n in
+               ('APPLE_CLIENT_ID', 'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY'))
 
 
 TOKEN_TTL = timedelta(days=90)          # sliding: from last use
@@ -194,7 +212,8 @@ def login():
     configured), preserving the post-login `next` destination."""
     return render_template('login.html',
                            next=request.args.get('next', ''),
-                           discord_enabled=discord_login_enabled())
+                           discord_enabled=discord_login_enabled(),
+                           apple_enabled=apple_login_enabled())
 
 
 @auth_bp.route('/login/google')
@@ -428,7 +447,7 @@ def discord_callback():
         other = found['google_id'] if (found and found['google_id'] != link_account) else None
         # If this Discord already backs a *different real* account, refuse — we
         # can't safely fold two claimed accounts together.
-        if other and not other.startswith('discord:'):
+        if other and not other.startswith(('discord:', 'apple:')):
             return render_template('login_error.html', next='',
                 heading='That Discord is already linked',
                 message='This Discord account is already linked to a different '
@@ -475,6 +494,149 @@ def discord_callback():
     saved = get_user_profile(account_id)
     session['user']['picture'] = effective_picture(saved)
     return _finish(account_id)
+
+
+# ── Sign in with Apple (#57) ─────────────────────────────────────────────────
+# Apple answers with a cross-site form POST, so the SameSite=Lax session cookie is
+# NOT sent to the callback. State, nonce and `next` ride in a separate signed,
+# short-lived SameSite=None; Secure cookie instead.
+
+def _apple_cookie_serializer() -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(current_app.secret_key, salt='apple-oauth')
+
+
+@auth_bp.route('/login/apple')
+@limiter.limit('20 per minute')
+def login_apple():
+    if not apple_login_enabled():
+        return 'Apple login is not configured.', 503
+    state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    nxt = request.args.get('next', '')
+    params = {
+        'client_id':     get_secret('APPLE_CLIENT_ID'),
+        'redirect_uri':  url_for('auth.apple_callback', _external=True),
+        'response_type': 'code',
+        'response_mode': 'form_post',      # required by Apple when asking for name/email
+        'scope':         'name email',
+        'state':         state,
+        'nonce':         nonce,
+    }
+    resp = redirect(f'{APPLE_AUTH_URL}?{urlencode(params)}')
+    resp.set_cookie(APPLE_STATE_COOKIE,
+                    _apple_cookie_serializer().dumps(
+                        {'s': state, 'n': nonce, 'next': nxt if _is_safe_redirect(nxt) else None}),
+                    max_age=600, secure=True, httponly=True, samesite='None')
+    return resp
+
+
+def _apple_client_secret() -> str:
+    """Apple's client secret is a short-lived ES256 JWT signed with the .p8 key."""
+    now = datetime.now(timezone.utc)
+    return jwt.encode({'iss': get_secret('APPLE_TEAM_ID'), 'iat': now,
+                       'exp': now + timedelta(minutes=5), 'aud': APPLE_ISSUER,
+                       'sub': get_secret('APPLE_CLIENT_ID')},
+                      get_secret('APPLE_PRIVATE_KEY'), algorithm='ES256',
+                      headers={'kid': get_secret('APPLE_KEY_ID')})
+
+
+def _apple_flag(value) -> bool:
+    """Apple sends email_verified / is_private_email as bools or "true" strings."""
+    return value is True or value == 'true'
+
+
+def _resolve_account_for_apple(apple_id: str, email: str | None):
+    """Existing account for an Apple login: by stored apple_id, else by a verified,
+    non-relay email. Relay addresses (privaterelay.appleid.com) are per-app aliases,
+    so they never auto-link. Returns the account id or None (create `apple:<sub>`)."""
+    by_apple = find_user_by_apple_id(apple_id)
+    if by_apple:
+        return by_apple['google_id']
+    if email:
+        by_email = find_user_by_email(email)
+        if by_email:
+            return by_email['google_id']
+    return None
+
+
+@auth_bp.route('/apple/callback', methods=['POST'])
+@limiter.limit('20 per minute')
+def apple_callback():
+    if not apple_login_enabled():
+        return 'Apple login is not configured.', 503
+    try:
+        saved_state = _apple_cookie_serializer().loads(
+            request.cookies.get(APPLE_STATE_COOKIE, ''), max_age=600)
+    except BadData:
+        saved_state = None
+    fail = render_template('login_error.html'), 400
+    if not saved_state or not request.form.get('state') \
+            or not hmac.compare_digest(request.form['state'], saved_state['s']):
+        return fail
+    code = request.form.get('code')
+    if not code:
+        return 'Login failed: no code received.', 400
+
+    client_id = get_secret('APPLE_CLIENT_ID')
+    try:
+        token_data = requests.post(APPLE_TOKEN_URL, data={
+            'client_id':     client_id,
+            'client_secret': _apple_client_secret(),
+            'grant_type':    'authorization_code',
+            'code':          code,
+            'redirect_uri':  url_for('auth.apple_callback', _external=True),
+        }, timeout=10).json()
+    except Exception:
+        return render_template('login_error.html', heading='Sign-in failed',
+                               message='Could not reach Apple. Please try again.'), 503
+    id_token = token_data.get('id_token')
+    if not id_token:
+        return 'Login failed: could not get id token.', 400
+    try:
+        claims = jwt.decode(id_token, _apple_jwks.get_signing_key_from_jwt(id_token).key,
+                            algorithms=['RS256'], audience=client_id, issuer=APPLE_ISSUER)
+    except Exception:
+        return fail
+    if not hmac.compare_digest(str(claims.get('nonce', '')), saved_state['n']):
+        return fail
+    apple_id = claims.get('sub')
+    if not apple_id:
+        return 'Login failed: could not read Apple profile.', 400
+
+    # `user` (name, email) is sent only on a person's first authorization.
+    try:
+        name = (json.loads(request.form.get('user') or '{}').get('name') or {})
+    except ValueError:
+        name = {}
+    display = ' '.join(filter(None, (name.get('firstName'), name.get('lastName')))).strip() or 'Player'
+    raw_email = (claims.get('email') or '').strip()
+    verified = _apple_flag(claims.get('email_verified'))
+    relay = _apple_flag(claims.get('is_private_email'))
+    link_email = raw_email if raw_email and verified and not relay else None
+
+    account_id = _resolve_account_for_apple(apple_id, link_email) or f'apple:{apple_id}'
+    profile = get_user_profile(account_id)
+    updates = {'apple_id': apple_id,
+               # Stored for #60 (revoke / S2S notifications); private: no API returns it.
+               'apple_refresh_token': token_data.get('refresh_token') or profile.get('apple_refresh_token', ''),
+               'apple_client_id': client_id}
+    if raw_email and verified and not profile.get('email'):
+        updates['email'] = raw_email
+    if not (profile.get('name') or '').strip():
+        updates['name'] = display
+    save_user_profile(account_id, updates)
+
+    session.permanent = True
+    session['user'] = {'id': account_id,
+                       'email': profile.get('email') or updates.get('email'),
+                       'name': profile.get('name') or display, 'picture': ''}
+    if session['user']['email']:
+        _resolve_pending_admin(session['user'])
+        resolve_pending_co_organizer(session['user']['email'], account_id)
+    session['user']['picture'] = effective_picture(get_user_profile(account_id))
+    session['oauth_next'] = saved_state.get('next')
+    resp = _finish(account_id)
+    resp.delete_cookie(APPLE_STATE_COOKIE, secure=True, samesite='None')
+    return resp
 
 
 @auth_bp.route('/logout', methods=['POST'])
