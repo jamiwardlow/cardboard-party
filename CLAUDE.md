@@ -336,3 +336,17 @@ Server-rendered Jinja (`player.html`, `admin.html`, etc.) auto-escapes, so it's 
 default there. The OAuth flow uses a `state` nonce (CSRF) and only honors a post-login
 `next` if `_is_safe_redirect` says it's same-host (no open redirects); session cookies are
 `HttpOnly` + `SameSite=Lax`, and `Secure` in production.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for jamiwardlow/cardboard-party (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
