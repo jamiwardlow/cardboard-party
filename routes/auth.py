@@ -7,7 +7,9 @@ Flow:
   /auth/logout → clears session
 """
 
+import base64
 import hashlib
+import hmac
 import os
 import secrets
 import requests
@@ -19,7 +21,8 @@ from db import (effective_picture, get_admins, add_admin, remove_admin,
                 get_user_profile, save_user_profile,
                 find_user_by_discord_id, find_user_by_email,
                 resolve_pending_co_organizer, merge_profiles, user_exists,
-                get_auth_token, save_auth_token, delete_auth_token)
+                get_auth_token, save_auth_token, delete_auth_token,
+                find_user_by_google_sub, save_auth_grant, consume_auth_grant)
 from gcp_secrets import get_secret
 
 from limiter import limiter
@@ -51,6 +54,7 @@ def discord_login_enabled() -> bool:
 
 TOKEN_TTL = timedelta(days=90)          # sliding: from last use
 _TOUCH_EVERY = timedelta(hours=1)       # ponytail: last_used written at most hourly, so expiry slides in 1h steps
+_B64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'   # PKCE code_challenge charset
 
 
 def hash_token(token: str) -> str:
@@ -134,13 +138,54 @@ def login_required(f):
     return decorated
 
 
-def _begin_oauth(next_target: str) -> str:
+def _begin_oauth(next_target: str, app_auth: dict | None = None) -> str:
     """Common start for any provider: mint+store a CSRF state nonce and stash a
-    safe post-login destination. Returns the state to send to the provider."""
+    safe post-login destination. Returns the state to send to the provider.
+    app_auth ({challenge, link_user}) marks an app sign-in (#48); a web start
+    clears any abandoned one."""
     state = secrets.token_urlsafe(32)
     session['oauth_state'] = state
     session['oauth_next'] = next_target if _is_safe_redirect(next_target) else None
+    session['app_auth'] = app_auth
     return state
+
+
+def _grant(kind: str, user_id: str | None, ttl: timedelta, **extra) -> str:
+    """Store a single-use auth_grants record (app code or link nonce); return its value."""
+    value = secrets.token_urlsafe(32)
+    save_auth_grant(hash_token(value), {'kind': kind, 'user_id': user_id,
+                                        'expires': datetime.now(timezone.utc) + ttl, **extra})
+    return value
+
+
+def _take_grant(value: str, kind: str) -> dict | None:
+    """Consume a grant (gone even if invalid); return it only if right kind and unexpired."""
+    rec = consume_auth_grant(hash_token(value)) if value else None
+    if rec and rec.get('kind') == kind and rec['expires'] > datetime.now(timezone.utc):
+        return rec
+    return None
+
+
+def _finish(account_id: str, link: dict | None = None):
+    """End of a provider callback: the app gets a 60 s one-time code on its custom
+    scheme; the web goes to its post-login destination. An app link's writes ride in
+    the code and are applied at /api/auth/token under the account's own bearer, so a
+    link nonce sent to someone else can't attach their identity (link CSRF)."""
+    app_auth = session.pop('app_auth', None)
+    if app_auth:
+        session.pop('oauth_next', None)
+        code = _grant('code', account_id, timedelta(seconds=60),
+                      challenge=app_auth['challenge'], link=link)
+        return redirect(f'cardboardparty://auth?{urlencode({"code": code})}')
+    return redirect(session.pop('oauth_next', None) or url_for('events.index'))
+
+
+def _apply_link(account_id: str, link: dict):
+    """Write a provider link: fold in an unclaimed account, then save the profile fields."""
+    if link.get('merge'):
+        merge_profiles(link['merge'], account_id)
+    if link.get('updates'):
+        save_user_profile(account_id, link['updates'])
 
 
 @auth_bp.route('/login')
@@ -155,7 +200,10 @@ def login():
 @auth_bp.route('/login/google')
 @limiter.limit('20 per minute')
 def login_google():
-    state = _begin_oauth(request.args.get('next', ''))
+    return _google_redirect(_begin_oauth(request.args.get('next', '')))
+
+
+def _google_redirect(state: str):
     params = {
         'client_id':     CLIENT_ID,
         'redirect_uri':  url_for('auth.callback', _external=True),
@@ -176,7 +224,12 @@ def login_discord():
     # Link mode (?link=1): a signed-in user attaching Discord to their existing
     # account, rather than signing in. Remember which account to attach it to.
     linking = bool(request.args.get('link') and get_current_user())
-    session['oauth_link_account'] = get_current_user()['id'] if linking else None
+    return _discord_redirect(state, get_current_user()['id'] if linking else None)
+
+
+def _discord_redirect(state: str, link_account: str | None):
+    linking = bool(link_account)
+    session['oauth_link_account'] = link_account
     params = {
         'client_id':     DISCORD_CLIENT_ID,
         'redirect_uri':  url_for('auth.discord_callback', _external=True),
@@ -187,6 +240,32 @@ def login_discord():
         'state':         state,
     }
     return redirect(f'{DISCORD_AUTH_URL}?{urlencode(params)}')
+
+
+@auth_bp.route('/app/login/<provider>')
+@limiter.limit('20 per minute')
+def app_login(provider):
+    """App sign-in (#48), opened in ASWebAuthenticationSession. Runs the normal
+    server-side OAuth, then hands the app a one-time code bound to its PKCE S256
+    code_challenge. With link_nonce (from /api/auth/link-start) the provider is
+    linked to the nonce's account instead."""
+    if provider not in ('google', 'discord'):
+        return 'Unknown provider.', 404
+    if provider == 'discord' and not discord_login_enabled():
+        return 'Discord login is not configured.', 503
+    challenge = request.args.get('code_challenge', '')
+    if len(challenge) != 43 or challenge.strip(_B64URL):
+        return 'Missing or invalid code_challenge.', 400
+    link_user = None
+    if 'link_nonce' in request.args:
+        rec = _take_grant(request.args['link_nonce'], 'link')
+        if not rec:
+            return render_template('login_error.html', next=''), 400
+        link_user = rec['user_id']
+    state = _begin_oauth('', {'challenge': challenge, 'link_user': link_user})
+    if provider == 'google':
+        return _google_redirect(state)
+    return _discord_redirect(state, link_user)
 
 
 @auth_bp.route('/callback')
@@ -230,9 +309,26 @@ def callback():
                                heading='Sign-in failed',
                                message='Could not fetch your Google profile. Please try again.'), 503
 
+    sub = user_info.get('sub')
+    link = (session.get('app_auth') or {}).get('link_user')
+    if link:
+        # App link: attach this Google identity to the nonce's account. A Google-first
+        # account is keyed by its sub, so only a non-Google account (discord:…) can
+        # take one, via google_sub. Refuse if the sub already backs another account
+        # (ponytail: no merge, since merge_profiles doesn't move event ownership).
+        existing = link if ':' not in link else get_user_profile(link).get('google_sub')
+        holder = (find_user_by_google_sub(sub) or {}).get('google_id') or (sub if user_exists(sub) else None)
+        if (existing and existing != sub) or (holder and holder != link):
+            session.pop('app_auth', None)
+            return render_template('login_error.html', next='',
+                heading='That Google account is already linked',
+                message='This Google account is already linked to a different '
+                        'Cardboard Party account.'), 400
+        return _finish(link, link={'updates': {'google_sub': sub} if ':' in link else {}})
+
     session.permanent = True   # persist login across browser/app restarts
     session['user'] = {
-        'id':      user_info.get('sub'),
+        'id':      (find_user_by_google_sub(sub) or {}).get('google_id') or sub,
         'email':   user_info.get('email'),
         'name':    user_info.get('name'),
         'picture': user_info.get('picture'),
@@ -256,9 +352,7 @@ def callback():
 
     # The nav shows session['user']['picture']; use the custom avatar if set.
     session['user']['picture'] = effective_picture({**profile, **updates})
-
-    next_url = session.pop('oauth_next', None) or url_for('events.index')
-    return redirect(next_url)
+    return _finish(session['user']['id'])
 
 
 def _resolve_account_for_discord(discord_id: str, email: str):
@@ -326,7 +420,8 @@ def discord_callback():
     link_account = session.pop('oauth_link_account', None)
     if link_account:
         cur = get_current_user()
-        if not cur or cur['id'] != link_account:
+        # The app proves who is linking at /api/auth/token; the web needs the session.
+        if not session.get('app_auth') and (not cur or cur['id'] != link_account):
             return render_template('login_error.html', next=''), 400
         did = str(discord_id)
         found = find_user_by_discord_id(did)
@@ -341,14 +436,14 @@ def discord_callback():
         # If it's an unclaimed Discord-only account (from a bot registration), merge
         # its event history into this account — this is how a bot-registered player
         # claims their past events after signing in with Google and linking Discord.
-        if other:
-            merge_profiles(other, link_account)
         updates = {'discord_id': did, 'discord': username}
         if avatar:
             updates['discord_picture'] = avatar
-        save_user_profile(link_account, updates)
-        next_url = session.pop('oauth_next', None) or url_for('events.index')
-        return redirect(next_url)
+        link = {'merge': other, 'updates': updates}
+        if session.get('app_auth'):
+            return _finish(link_account, link=link)
+        _apply_link(link_account, link)
+        return _finish(link_account)
 
     # Link into an existing account if we recognise them, else make a new one.
     account_id = _resolve_account_for_discord(discord_id, email)
@@ -379,9 +474,7 @@ def discord_callback():
         resolve_pending_co_organizer(session['user']['email'], session['user']['id'])
     saved = get_user_profile(account_id)
     session['user']['picture'] = effective_picture(saved)
-
-    next_url = session.pop('oauth_next', None) or url_for('events.index')
-    return redirect(next_url)
+    return _finish(account_id)
 
 
 @auth_bp.route('/logout', methods=['POST'])
@@ -398,6 +491,35 @@ def api_logout():
         delete_auth_token(hash_token(token))
     session.clear()
     return jsonify({'ok': True})
+
+
+@api_auth_bp.route('/token', methods=['POST'])
+@limiter.limit('20 per minute')
+def api_token():
+    """Exchange an app sign-in code + its PKCE verifier for a bearer token. The code
+    is consumed first, so a wrong verifier burns it too."""
+    body = request.get_json(silent=True) or {}
+    rec = _take_grant(str(body.get('code') or ''), 'code')
+    verifier = str(body.get('code_verifier') or '')
+    expected = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
+    if not rec or not verifier or not hmac.compare_digest(expected, rec['challenge']):
+        return jsonify({'error': 'invalid_grant'}), 400
+    if rec.get('link') is not None:
+        cur = get_current_user()
+        if not cur or cur['id'] != rec['user_id']:
+            return jsonify({'error': 'invalid_grant'}), 400
+        _apply_link(rec['user_id'], rec['link'])
+    return jsonify({'token': issue_token(rec['user_id'])})
+
+
+@api_auth_bp.route('/link-start', methods=['POST'])
+@limiter.limit('20 per minute')
+@login_required
+def api_link_start():
+    """A signed-in app gets a 5-minute single-use nonce to link another provider via
+    /auth/app/login/<provider>?link_nonce=…"""
+    nonce = _grant('link', get_current_user()['id'], timedelta(minutes=5))
+    return jsonify({'link_nonce': nonce, 'expires_in': 300})
 
 
 @auth_bp.route('/me')

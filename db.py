@@ -182,6 +182,27 @@ def save_auth_token(token_hash: str, data: dict):
 def delete_auth_token(token_hash: str):
     get_db().collection('auth_tokens').document(token_hash).delete()
 
+# auth_grants/<sha256 of value>: short-lived single-use app sign-in codes and link
+# nonces (#48): {kind, user_id, expires, challenge?, link?}. Firestore TTL on `expires`
+# clears unconsumed ones.
+
+def save_auth_grant(grant_hash: str, data: dict):
+    get_db().collection('auth_grants').document(grant_hash).set(data)
+
+def consume_auth_grant(grant_hash: str) -> dict | None:
+    """Read and delete a grant in one transaction, so it can be used only once."""
+    db = get_db()
+    ref = db.collection('auth_grants').document(grant_hash)
+
+    @firestore.transactional
+    def _take(txn):
+        snap = ref.get(transaction=txn)
+        if not snap.exists:
+            return None
+        txn.delete(ref)
+        return snap.to_dict()
+    return _take(db.transaction())
+
 def list_users() -> list[dict]:
     """All known user profiles, each including its google_id (the document id)."""
     users = []
@@ -214,8 +235,16 @@ def find_user_by_discord_handle(handle: str) -> dict | None:
 def find_user_by_discord_id(discord_id: str) -> dict | None:
     """Return the user profile whose stored discord_id matches, or None.
     Uses a targeted Firestore query rather than a full collection scan."""
+    return _find_user_by('discord_id', str(discord_id))
+
+def find_user_by_google_sub(sub: str) -> dict | None:
+    """The account a Google identity was linked into (#48); Google-first accounts
+    are keyed by the sub itself and have no google_sub field."""
+    return _find_user_by('google_sub', sub)
+
+def _find_user_by(field: str, value: str) -> dict | None:
     docs = list(get_db().collection('users').where(
-        filter=FieldFilter('discord_id', '==', str(discord_id))
+        filter=FieldFilter(field, '==', value)
     ).limit(1).stream())
     if not docs:
         return None

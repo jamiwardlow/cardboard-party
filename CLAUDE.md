@@ -160,7 +160,10 @@ only**: installed builds live for months, so never remove or rename a field the 
 - *Auth.* Decided (#17). **Bearer auth is built (#47):** `get_current_user()`/`login_required` take
   `Authorization: Bearer <token>` first, then the cookie; tokens live hashed in `auth_tokens` (90-day sliding
   expiry, `issue_token()` mints one), `POST /api/auth/logout` drops the calling device's token, and a token or
-  cookie for a deleted profile gets 401. Not built yet: token issuance endpoints and the app's Keychain storage
+  cookie for a deleted profile gets 401. **Issuance is built (#48):** `/auth/app/login/<google|discord>?code_challenge=`
+  (PKCE S256) ends at `cardboardparty://auth?code=` (60 s, single use, `auth_grants`), `POST /api/auth/token`
+  swaps code + `code_verifier` for a token, `POST /api/auth/link-start` gives a 5-min `link_nonce`. Google linked
+  into a non-Google account is stored as `users.google_sub`. Not built yet: the app's Keychain storage
   (`expo-secure-store`). The web keeps cookies.
   Google/Discord sign-in runs through `ASWebAuthenticationSession` and a one-time code to `cardboardparty://auth`.
   Sign in with Apple is a third provider on web and app (`apple:<sub>` accounts, auto-link only on a verified
@@ -254,7 +257,8 @@ on read (`_flatten_rounds`/`_unflatten_rounds` in `db.py`, transparent through
 `players[].google_id` links to a real account (`None` for organizer-added "ghost"
 players) and is what cross-event identity (profiles, history) keys on — `users/<google_id>`
 is the source of truth for display name/Discord handle; per-event entries are just
-registration-time snapshots.
+registration-time snapshots. A Google identity linked into a non-Google (`discord:`)
+account is stored as `users.google_sub`, and Google sign-in resolves through it first.
 
 ### Permission model
 
