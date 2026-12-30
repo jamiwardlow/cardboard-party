@@ -3,7 +3,7 @@ import time
 from datetime import timedelta
 from urllib.parse import urlsplit, urlunsplit
 from flask import Flask, request, redirect, jsonify
-from routes.auth import auth_bp
+from routes.auth import auth_bp, api_auth_bp
 from routes.events import events_bp, has_public_decklists
 from routes.discord import discord_bp
 from gcp_secrets import get_secret
@@ -46,6 +46,7 @@ app.config.update(
 )
 
 app.register_blueprint(auth_bp)
+app.register_blueprint(api_auth_bp)
 app.register_blueprint(events_bp)
 app.register_blueprint(discord_bp)
 

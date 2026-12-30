@@ -95,9 +95,12 @@ python -m pytest tests/test_swiss.py -v                      # single file
 python -m pytest tests/ -k "test_pair" -v                    # single test pattern
 ```
 
-Tests live in `tests/`. The `conftest.py` provides three fixtures: `app` (Flask
-test app), `client` (unauthenticated test client), and `auth_client` (pre-seeded
-with a signed-in session whose user ID is `'test_uid'`). There is also a
+Tests live in `tests/`. The `conftest.py` provides fixtures `app` (Flask
+test app), `client` (unauthenticated test client), `auth_client` (pre-seeded
+with a signed-in session whose user ID is `'test_uid'`) and `bearer_client` (sends
+`Authorization: Bearer <c.token>` for `'test_uid'`, backed by the in-memory `token_store`).
+An autouse fixture stubs `routes.auth.user_exists` to `True`, so session users count as
+live; patch it to `False` to test a deleted account. There is also a
 `minimal_event(**overrides)` helper that returns a minimal valid event dict.
 Firestore is never hit — mock `routes.events.get_event`, `routes.events.save_event`,
 etc. with `unittest.mock.patch` as needed. `GOOGLE_CLOUD_PROJECT` is unset at test
@@ -154,8 +157,11 @@ OTA updates use `runtimeVersion: fingerprint` and apply on next launch, never fo
 only**: installed builds live for months, so never remove or rename a field the app reads.
 
 **Open decisions (record the answer here when made):**
-- *Auth.* Decided (#17), not yet built: the app uses opaque per-device bearer tokens (hashed in `auth_tokens`,
-  90-day sliding expiry, Keychain via `expo-secure-store`); the web keeps cookies; `login_required` accepts either.
+- *Auth.* Decided (#17). **Bearer auth is built (#47):** `get_current_user()`/`login_required` take
+  `Authorization: Bearer <token>` first, then the cookie; tokens live hashed in `auth_tokens` (90-day sliding
+  expiry, `issue_token()` mints one), `POST /api/auth/logout` drops the calling device's token, and a token or
+  cookie for a deleted profile gets 401. Not built yet: token issuance endpoints and the app's Keychain storage
+  (`expo-secure-store`). The web keeps cookies.
   Google/Discord sign-in runs through `ASWebAuthenticationSession` and a one-time code to `cardboardparty://auth`.
   Sign in with Apple is a third provider on web and app (`apple:<sub>` accounts, auto-link only on a verified
   non-relay email).

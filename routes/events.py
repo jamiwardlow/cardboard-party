@@ -2240,7 +2240,8 @@ def api_upload_avatar():
     save_user_profile(user['id'], {'avatar_url': url, 'avatar_object': obj})
     if old_obj and old_obj != obj:
         delete_object(old_obj)
-    session['user']['picture'] = url  # reflect in the nav this session
+    if 'user' in session:
+        session['user']['picture'] = url  # reflect in the nav this session
     return jsonify({'avatar_url': url})
 
 @events_bp.route('/api/events/<event_id>/brand-image', methods=['POST'])
@@ -2291,7 +2292,8 @@ def api_delete_avatar():
     if old_obj:
         delete_object(old_obj)
     google_pic = profile.get('google_picture', '')
-    session['user']['picture'] = google_pic  # revert nav to Google picture
+    if 'user' in session:
+        session['user']['picture'] = google_pic  # revert nav to Google picture
     return jsonify({'avatar_url': google_pic})
 
 

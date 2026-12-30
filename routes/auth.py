@@ -7,21 +7,25 @@ Flow:
   /auth/logout → clears session
 """
 
+import hashlib
 import os
 import secrets
 import requests
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin, urlparse
 from flask import (Blueprint, redirect, request, session,
                    url_for, jsonify, current_app, render_template)
 from db import (get_admins, add_admin, remove_admin,
                 get_user_profile, save_user_profile,
                 find_user_by_discord_id, find_user_by_email,
-                resolve_pending_co_organizer, merge_profiles)
+                resolve_pending_co_organizer, merge_profiles, user_exists,
+                get_auth_token, save_auth_token, delete_auth_token)
 from gcp_secrets import get_secret
 
 from limiter import limiter
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+api_auth_bp = Blueprint('api_auth', __name__, url_prefix='/api/auth')
 
 GOOGLE_AUTH_URL    = 'https://accounts.google.com/o/oauth2/v2/auth'
 GOOGLE_TOKEN_URL   = 'https://oauth2.googleapis.com/token'
@@ -45,9 +49,67 @@ def discord_login_enabled() -> bool:
     return bool(DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET)
 
 
+TOKEN_TTL = timedelta(days=90)          # sliding: from last use
+_TOUCH_EVERY = timedelta(hours=1)       # ponytail: last_used written at most hourly, so expiry slides in 1h steps
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def issue_token(user_id: str) -> str:
+    """Mint a per-device bearer token for user_id; only its hash is stored."""
+    token = secrets.token_urlsafe(32)
+    now = datetime.now(timezone.utc)
+    save_auth_token(hash_token(token), {'user_id': user_id, 'created': now, 'last_used': now})
+    return token
+
+
+def _bearer_token() -> str | None:
+    header = request.headers.get('Authorization', '')
+    return header[7:].strip() if header[:7].lower() == 'bearer ' else None
+
+
+def _user_from_token(token: str) -> dict | None:
+    h = hash_token(token)
+    rec = get_auth_token(h)
+    if not rec:
+        return None
+    now = datetime.now(timezone.utc)
+    if now - rec['last_used'] > TOKEN_TTL:
+        delete_auth_token(h)
+        return None
+    profile = get_user_profile(rec['user_id'])
+    if not profile:                     # account deleted
+        return None
+    if now - rec['last_used'] > _TOUCH_EVERY:
+        save_auth_token(h, {'last_used': now})
+    return {'id': rec['user_id'], 'name': profile.get('name', ''),
+            'email': profile.get('email', ''),
+            'picture': (profile.get('avatar_url') or profile.get('google_picture')
+                        or profile.get('discord_picture') or '')}
+
+
+def _resolve_user() -> tuple[dict | None, bool]:
+    """(user, rejected): bearer token first, then cookie session. `rejected` means a
+    credential was sent but is unknown, expired or for a deleted account."""
+    token = _bearer_token()
+    if token is not None:
+        user = _user_from_token(token)
+        return user, user is None
+    user = session.get('user')
+    if user and not user_exists(user['id']):
+        session.clear()
+        return None, True
+    return user, False
+
+
 def get_current_user() -> dict | None:
-    """Return the signed-in user dict from the session, or None."""
-    return session.get('user')
+    """Return the signed-in user dict (bearer token or cookie session), or None."""
+    # Cached per request (not on g, which outlives a request inside an outer app context).
+    if 'cbp.auth' not in request.environ:
+        request.environ['cbp.auth'] = _resolve_user()
+    return request.environ['cbp.auth'][0]
 
 
 def _is_safe_redirect(target: str) -> bool:
@@ -60,11 +122,14 @@ def _is_safe_redirect(target: str) -> bool:
 
 
 def login_required(f):
-    """Decorator: redirect to /auth/login if not signed in."""
+    """Decorator: 401 for a rejected token/stale session, else redirect to
+    /auth/login if not signed in."""
     from functools import wraps
     @wraps(f)
     def decorated(*args, **kwargs):
         if not get_current_user():
+            if request.environ.get('cbp.auth', (None, False))[1]:
+                return jsonify({'error': 'Not signed in.'}), 401
             return redirect(url_for('auth.login', next=request.url))
         return f(*args, **kwargs)
     return decorated
@@ -327,6 +392,16 @@ def logout():
     return redirect('/')
 
 
+@api_auth_bp.route('/logout', methods=['POST'])
+def api_logout():
+    """App sign-out: delete only the calling device's token."""
+    token = _bearer_token()
+    if token:
+        delete_auth_token(hash_token(token))
+    session.clear()
+    return jsonify({'ok': True})
+
+
 @auth_bp.route('/me')
 def me():
     user = get_current_user()
@@ -341,7 +416,7 @@ def me():
     # refresh it from the profile, which every page hits via this endpoint.
     pic = (profile.get('avatar_url') or profile.get('google_picture')
            or profile.get('discord_picture') or '')
-    if pic != user.get('picture'):
+    if 'user' in session and pic != user.get('picture'):
         session['user']['picture'] = pic
         session.modified = True
     return jsonify({'signed_in': True, 'user': user,

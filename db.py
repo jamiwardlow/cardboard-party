@@ -158,8 +158,24 @@ def get_user_profile(google_id: str) -> dict:
 def save_user_profile(google_id: str, data: dict):
     get_db().collection('users').document(google_id).set(data, merge=True)
 
+def user_exists(google_id: str) -> bool:
+    return get_db().collection('users').document(google_id).get().exists
+
 def delete_user_profile(google_id: str):
     get_db().collection('users').document(google_id).delete()
+
+# ── App bearer tokens (#47) ──────────────────────────────────────────────────
+# auth_tokens/<sha256 of token>: {user_id, created, last_used}. Raw token never stored.
+
+def get_auth_token(token_hash: str) -> dict | None:
+    doc = get_db().collection('auth_tokens').document(token_hash).get()
+    return doc.to_dict() if doc.exists else None
+
+def save_auth_token(token_hash: str, data: dict):
+    get_db().collection('auth_tokens').document(token_hash).set(data, merge=True)
+
+def delete_auth_token(token_hash: str):
+    get_db().collection('auth_tokens').document(token_hash).delete()
 
 def list_users() -> list[dict]:
     """All known user profiles, each including its google_id (the document id)."""
