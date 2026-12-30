@@ -8,7 +8,7 @@ Permission model:
 """
 
 from flask import Blueprint, request, jsonify, render_template, abort, session, redirect
-from db import (merge_profiles, create_event, get_event, save_event, list_events, delete_event,
+from db import (effective_picture, merge_profiles, create_event, get_event, save_event, list_events, delete_event,
                 set_player_dropped, set_player_field,
                 get_admins, is_admin, add_admin, remove_admin,
                 get_user_profile, save_user_profile, delete_user_profile, list_users,
@@ -1963,9 +1963,7 @@ def player_profile(google_id):
         profile['name'] = saved['name']
     if saved.get('discord'):
         profile['discord'] = saved['discord']
-    # Effective avatar: custom upload, else Google, else Discord picture.
-    profile['picture'] = (saved.get('avatar_url') or saved.get('google_picture')
-                          or saved.get('discord_picture') or '')
+    profile['picture'] = effective_picture(saved)
     profile['about'] = saved.get('about', '')
     profile['pronouns'] = saved.get('pronouns', '')
     profile['pronunciation'] = saved.get('pronunciation', '')
@@ -2291,10 +2289,10 @@ def api_delete_avatar():
     save_user_profile(user['id'], {'avatar_url': '', 'avatar_object': ''})
     if old_obj:
         delete_object(old_obj)
-    google_pic = profile.get('google_picture', '')
+    pic = effective_picture({**profile, 'avatar_url': ''})
     if 'user' in session:
-        session['user']['picture'] = google_pic  # revert nav to Google picture
-    return jsonify({'avatar_url': google_pic})
+        session['user']['picture'] = pic  # revert nav to Google/Discord picture
+    return jsonify({'avatar_url': pic})
 
 
 @events_bp.route('/api/events/<event_id>/submit-mtgdecks', methods=['POST'])

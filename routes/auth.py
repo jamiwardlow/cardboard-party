@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urljoin, urlparse
 from flask import (Blueprint, redirect, request, session,
                    url_for, jsonify, current_app, render_template)
-from db import (get_admins, add_admin, remove_admin,
+from db import (effective_picture, get_admins, add_admin, remove_admin,
                 get_user_profile, save_user_profile,
                 find_user_by_discord_id, find_user_by_email,
                 resolve_pending_co_organizer, merge_profiles, user_exists,
@@ -86,8 +86,7 @@ def _user_from_token(token: str) -> dict | None:
         save_auth_token(h, {'last_used': now})
     return {'id': rec['user_id'], 'name': profile.get('name', ''),
             'email': profile.get('email', ''),
-            'picture': (profile.get('avatar_url') or profile.get('google_picture')
-                        or profile.get('discord_picture') or '')}
+            'picture': effective_picture(profile)}
 
 
 def _resolve_user() -> tuple[dict | None, bool]:
@@ -256,7 +255,7 @@ def callback():
     save_user_profile(session['user']['id'], updates)
 
     # The nav shows session['user']['picture']; use the custom avatar if set.
-    session['user']['picture'] = profile.get('avatar_url') or google_pic
+    session['user']['picture'] = effective_picture({**profile, **updates})
 
     next_url = session.pop('oauth_next', None) or url_for('events.index')
     return redirect(next_url)
@@ -379,8 +378,7 @@ def discord_callback():
         _resolve_pending_admin(session['user'])
         resolve_pending_co_organizer(session['user']['email'], session['user']['id'])
     saved = get_user_profile(account_id)
-    session['user']['picture'] = (saved.get('avatar_url') or saved.get('google_picture')
-                                  or saved.get('discord_picture') or '')
+    session['user']['picture'] = effective_picture(saved)
 
     next_url = session.pop('oauth_next', None) or url_for('events.index')
     return redirect(next_url)
@@ -414,8 +412,7 @@ def me():
     # The session's picture is a login-time snapshot; another device may have
     # since changed or removed the avatar (and deleted its GCS object), so
     # refresh it from the profile, which every page hits via this endpoint.
-    pic = (profile.get('avatar_url') or profile.get('google_picture')
-           or profile.get('discord_picture') or '')
+    pic = effective_picture(profile)
     if 'user' in session and pic != user.get('picture'):
         session['user']['picture'] = pic
         session.modified = True

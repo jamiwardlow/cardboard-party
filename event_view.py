@@ -2,7 +2,7 @@
 Event view layer — builds the enriched event dict served by the API.
 Flask-free: accepts plain dicts, returns the enriched dict.
 """
-from db import get_user_profile, is_admin
+from db import effective_picture, get_user_profile, is_admin
 from swiss import compute_standings, final_standings, default_num_rounds, id_safe_players, player_match_record
 from event_state import is_full, pairings_held_back, event_complete
 
@@ -62,8 +62,7 @@ def enrich_players_discord(event: dict) -> None:
             prof = cache[gid]
             handle = prof.get('discord', '') or handle
         p['discord'] = handle if (handle and ' ' not in handle) else ''
-        p['picture'] = (prof.get('avatar_url') or prof.get('google_picture')
-                        or prof.get('discord_picture') or '')
+        p['picture'] = effective_picture(prof)
 
 
 def players_missing_discord_handle(event: dict) -> bool:
