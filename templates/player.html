@@ -138,6 +138,10 @@
     <div class="t">Discord<small>Discord linking isn’t available right now.</small></div>
     {% endif %}
   </div>
+  <div class="rowline" style="display:block">
+    <div class="t">Notifications<small>Choose where each kind of message reaches you.</small></div>
+    <table id="notif-prefs" class="hidden" style="width:100%;margin-top:8px"></table>
+  </div>
   <div class="rowline"><div class="t">Sign out</div>
     <form method="post" action="/auth/logout"><button type="submit" class="btn btn-sm">Sign out</button></form></div>
   <div class="rowline"><div class="t">Delete account<small>Removes your profile; past results stay in standings.</small></div>
@@ -231,6 +235,36 @@ fetch('/auth/me').then(r => r.json()).then(me => {
   isAdmin = !!(me.signed_in && me.is_admin);
   if (isAdmin && !isSelf) document.getElementById('admin-profile-tools').classList.remove('hidden');
 });
+
+
+// Notification preferences (self only): one checkbox per category × channel.
+const NOTIF_CATS = [['registration', 'Registration & waitlist'], ['rounds', 'Rounds & results'],
+                    ['announcements', 'Announcements']];
+async function loadNotifPrefs() {
+  const tbl = document.getElementById('notif-prefs');
+  if (!tbl) return;
+  const r = await fetch('/api/me/notification-prefs');
+  if (!r.ok) return;
+  const d = await r.json();
+  const chans = [['discord', 'Discord DM'], ['email', 'Email']];
+  if (d.has_devices) chans.unshift(['push', 'Push']);
+  const cell = (cat, ch) => {
+    if (cat === 'rounds' && ch === 'email') return '<td>—</td>';   // never emailed
+    if (ch === 'discord' && !d.discord_linked) return '<td><small>Link Discord to enable</small></td>';
+    return `<td><input type="checkbox" ${d.prefs[cat][ch] ? 'checked' : ''}
+      onchange="setNotifPref('${cat}','${ch}',this)" aria-label="${cat} ${ch}"></td>`;
+  };
+  tbl.innerHTML = '<tr><th></th>' + chans.map(c => `<th>${c[1]}</th>`).join('') + '</tr>'
+    + NOTIF_CATS.map(([cat, label]) => `<tr><td>${label}</td>` + chans.map(c => cell(cat, c[0])).join('') + '</tr>').join('');
+  tbl.classList.remove('hidden');
+}
+async function setNotifPref(cat, ch, box) {
+  const r = await fetch('/api/me/notification-prefs', {method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({prefs: {[cat]: {[ch]: box.checked}}})});
+  if (!r.ok) box.checked = !box.checked;
+}
+loadNotifPrefs();
 
 function toggleMergeBox() {
   document.getElementById('merge-box').classList.toggle('hidden');
