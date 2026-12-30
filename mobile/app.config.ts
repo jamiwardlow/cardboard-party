@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   scheme: 'cardboardparty',
   orientation: 'portrait',
   icon: './assets/icon.png',
-  userInterfaceStyle: 'light',
+  userInterfaceStyle: 'dark',
   runtimeVersion: { policy: 'fingerprint' },
   updates: {
     url: 'https://u.expo.dev/f96f4c54-da02-4640-83bc-bb1d14048534',
