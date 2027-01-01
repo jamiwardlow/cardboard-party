@@ -27,6 +27,7 @@ function RootLayout() {
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
+        <Stack.Screen name="players/[id]" options={{ title: 'Player' }} />
         <Stack.Screen name="sign-in" options={{ presentation: 'formSheet', headerShown: false,
           sheetAllowedDetents: [0.45], sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.bg2 } }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
