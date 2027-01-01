@@ -158,6 +158,10 @@ def get_user_profile(google_id: str) -> dict:
 def save_user_profile(google_id: str, data: dict):
     get_db().collection('users').document(google_id).set(data, merge=True)
 
+def has_devices(google_id: str) -> bool:
+    """True if the user has registered a push device (`users/<id>/devices`, #65)."""
+    return any(get_db().collection('users').document(google_id).collection('devices').limit(1).stream())
+
 def effective_picture(profile: dict) -> str:
     """The avatar to show: custom upload, else Google picture, else Discord picture."""
     return (profile.get('avatar_url') or profile.get('google_picture')

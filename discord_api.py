@@ -395,7 +395,16 @@ def dm_event_invite(target_id: str, event: dict, event_url: str, inviter_name: s
     return dm_user(target_id, content, components, embeds)
 
 
-def dm_registration_confirmation(discord_id: str, event: dict, event_url: str):
+def _dm(category: str, discord_id, google_id=None, **discord):
+    """Send a Discord DM through the notify() dispatcher (prefs-gated for players with
+    an account). Returns the sent message dict or None."""
+    import notify
+    r = notify.notify([{'google_id': google_id, 'discord_id': discord_id}], category,
+                      {'discord': discord})[0]
+    return r.get('discord')
+
+
+def dm_registration_confirmation(discord_id: str, event: dict, event_url: str, google_id=None):
     """DM a player confirming their registration for an event. Best-effort."""
     meta = ' · '.join(x for x in (event.get('event_type'), event.get('date'),
                                    fmt_time(event.get('start_time')),
@@ -405,7 +414,7 @@ def dm_registration_confirmation(discord_id: str, event: dict, event_url: str):
     components = [{'type': 1, 'components': [
         {'type': 2, 'style': STYLE_LINK, 'label': 'View event', 'url': event_url},
     ]}]
-    dm_user(discord_id, embeds=[embed], components=components)
+    _dm('registration', discord_id, google_id, embeds=[embed], components=components)
 
 
 def _round_end_unix(event: dict):
@@ -576,7 +585,7 @@ def _dm_result_recorded(event, round_idx, match_idx, exclude_player_id, base_url
         embed = _embed(f"Your match vs **{opp['name'] if opp else '?'}** was reported "
                        f"as **{outcome}**. GGs!",
                        title=f"{ename} — {label}")
-        dm_user(did, embeds=[embed], components=link)
+        _dm('rounds', did, p.get('google_id'), embeds=[embed], components=link)
 
 
 def _result_dm_embed(event: dict, m: dict, pid: str, opp_name: str, round_label: str):
@@ -636,8 +645,8 @@ def _notify_result(event, round_idx, match_idx, base_url, exclude_player_id=None
                          components=_reported_components(link_btn))
         else:
             # No pairing DM on file — send a fresh card with just the link.
-            dm_user(did, embeds=[embed],
-                    components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
+            _dm('rounds', did, p.get('google_id'), embeds=[embed],
+                components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
 
 
 def dm_round_pairings(event: dict, round_num: int, base_url: str = ''):
@@ -707,8 +716,8 @@ def _dm_round_pairings(event: dict, round_num: int, base_url: str):
             if did:
                 embed = _embed("You have a **bye** this round (auto-win). GGs!",
                                color=COLOR_LIVE, title=f"{ename} — {label}")
-                dm_user(did, embeds=[embed],
-                        components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
+                _dm('rounds', did, p.get('google_id'), embeds=[embed],
+                    components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
             continue
         for pid, oid in ((m.get('player1_id'), m.get('player2_id')),
                          (m.get('player2_id'), m.get('player1_id'))):
@@ -719,8 +728,8 @@ def _dm_round_pairings(event: dict, round_num: int, base_url: str):
             if not did:
                 continue
             embed = _pairing_dm_embed(event, m, opp['name'] if opp else '?', label)
-            msg = dm_user(did, embeds=[embed],
-                          components=_report_components(link_btn, _report_btn_id(event, round_num, midx)))
+            msg = _dm('rounds', did, p.get('google_id'), embeds=[embed],
+                      components=_report_components(link_btn, _report_btn_id(event, round_num, midx)))
             if msg and msg.get('id'):
                 dms[pid] = {'channel_id': msg.get('channel_id'), 'message_id': msg['id']}
     if dms and event.get('id'):
@@ -810,8 +819,8 @@ def _dm_pairing_changed(event, round_num, changed_pids, base_url):
         if m.get('is_bye'):
             embed = _embed("Heads up — your pairing changed. You now have a **bye** this round "
                            "(auto-win). GGs!", color=COLOR_OPEN, title=f"{ename} — {label}")
-            msg = dm_user(did, embeds=[embed],
-                          components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
+            msg = _dm('rounds', did, p.get('google_id'), embeds=[embed],
+                      components=([{'type': 1, 'components': [link_btn]}] if link_btn else None))
         else:
             oid = m['player2_id'] if m.get('player1_id') == pid else m['player1_id']
             opp = players.get(oid)
@@ -820,8 +829,8 @@ def _dm_pairing_changed(event, round_num, changed_pids, base_url):
             embed = _embed(f"Heads up — your pairing changed. You're now paired against "
                            f"**{opp['name'] if opp else '?'}**{seat}. Report your result when you're done:",
                            color=COLOR_OPEN, title=f"{ename} — {label}")
-            msg = dm_user(did, embeds=[embed],
-                          components=_report_components(link_btn, _report_btn_id(event, round_num, rnd.index(m))))
+            msg = _dm('rounds', did, p.get('google_id'), embeds=[embed],
+                      components=_report_components(link_btn, _report_btn_id(event, round_num, rnd.index(m))))
         if msg and msg.get('id'):
             new_dms[pid] = {'channel_id': msg.get('channel_id'), 'message_id': msg['id']}
     if event.get('id'):

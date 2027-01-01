@@ -84,7 +84,7 @@ def _dm_registration_confirmation(google_id: str, event: dict, event_id: str, ho
     event_url = host_url.rstrip('/') + f'/events/{event_id}'
     threading.Thread(
         target=discord_api.dm_registration_confirmation,
-        args=(did, event, event_url),
+        args=(did, event, event_url, google_id),
         daemon=True,
     ).start()
 
