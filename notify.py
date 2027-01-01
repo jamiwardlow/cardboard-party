@@ -12,7 +12,12 @@ Per recipient, code defaults (CATEGORY_DEFAULTS) are merged with the user's stor
 `users/<id>.notification_prefs`; every enabled channel with a sender and a reachable
 address gets the message. No cross-channel fallback. Accountless recipients (ghost /
 bot-only players) have no prefs, so they get the defaults (Discord DM on).
-Discord and email (#63) ship here; push (#65) registers in SENDERS later.
+Discord, email (#63) and push (#65) ship here.
+
+Push goes only when the payload carries payload['push'] = push_payload(...) (title, body,
+deep link; nothing else, per #18), to every Expo token the account registered via
+/api/me/devices. A DeviceNotRegistered ticket or receipt deletes that device; receipts are
+checked by check_push_receipts() from the /tasks/push-receipts cron, ~15 minutes later.
 
 Email goes only when the payload carries payload['email'] = {subject, html, text} (no
 generic rendering, so Discord-only calls never email), to recipient['email'] or the
@@ -51,7 +56,9 @@ def _address(recipient: dict, channel: str):
         return recipient.get('discord_id')
     if channel == 'email':
         return recipient.get('email')   # resolved in notify(): payload-gated, Apple flag
-    return None   # push addresses arrive with #65
+    if channel == 'push':
+        return recipient.get('push_tokens')   # resolved in notify(): payload-gated
+    return None
 
 
 RESEND_URL = 'https://api.resend.com/emails'
@@ -85,7 +92,71 @@ def _send_discord(recipient, payload):
                                d.get('components'), d.get('embeds'))
 
 
-SENDERS = {'discord': _send_discord, 'email': _send_email}
+EXPO_SEND_URL = 'https://exp.host/--/api/v2/push/send'
+EXPO_RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts'
+
+
+def push_payload(event: dict, title_suffix: str, body: str, section: str = 'rounds') -> dict:
+    """The whole push message: event name (+ round) as title, a body of round/table/opponent,
+    and the app deep link. Callers put nothing else in it (no email, no decklist)."""
+    title = event.get('name') or 'Event'
+    return {'title': f'{title} — {title_suffix}' if title_suffix else title, 'body': body,
+            'url': f"cardboardparty://events/{event.get('id', '')}?section={section}"}
+
+
+def _gone(ticket_or_receipt) -> bool:
+    return (ticket_or_receipt.get('status') == 'error'
+            and (ticket_or_receipt.get('details') or {}).get('error') == 'DeviceNotRegistered')
+
+
+def _send_push(recipient, payload):
+    """One Expo call for all of the recipient's devices. Returns Expo's tickets or None."""
+    import requests
+    import db
+    p, tokens = payload['push'], recipient['push_tokens']
+    msgs = [{'to': t, 'title': p['title'], 'body': p['body'], 'data': {'url': p['url']},
+             'sound': 'default'} for t in tokens]
+    # ponytail: no retry on 429/5xx; a missed push is tolerable. Add backoff if Expo throttles us.
+    try:
+        r = requests.post(EXPO_SEND_URL, json=msgs, timeout=10)
+        tickets = (r.json().get('data') or []) if r.ok else []
+    except (requests.RequestException, ValueError):
+        return None
+    for token, ticket in zip(tokens, tickets):
+        if ticket.get('status') == 'ok' and ticket.get('id'):
+            db.save_push_ticket(ticket['id'], token)
+        elif _gone(ticket):
+            db.delete_push_device(token)
+    return tickets
+
+
+def check_push_receipts() -> int:
+    """Fetch receipts for tickets sent 15+ minutes ago and drop devices Expo says are gone.
+    A ticket is forgotten once its receipt is in, or after a day (Expo keeps receipts 24 h).
+    Returns how many tickets were settled."""
+    import datetime
+    import requests
+    import db
+    now = datetime.datetime.now(datetime.timezone.utc)
+    tickets = db.due_push_tickets(now - datetime.timedelta(minutes=15))
+    if not tickets:
+        return 0
+    try:
+        r = requests.post(EXPO_RECEIPTS_URL, json={'ids': list(tickets)}, timeout=10)
+        receipts = (r.json().get('data') or {}) if r.ok else {}
+    except (requests.RequestException, ValueError):
+        receipts = {}
+    for tid, rec in receipts.items():
+        if tid in tickets and _gone(rec):
+            db.delete_push_device(tickets[tid]['token'])
+    stale = now - datetime.timedelta(days=1)
+    done = [tid for tid, t in tickets.items()
+            if tid in receipts or (t.get('sent_at') and t['sent_at'] <= stale)]
+    db.delete_push_tickets(done)
+    return len(done)
+
+
+SENDERS = {'discord': _send_discord, 'email': _send_email, 'push': _send_push}
 
 
 def notify(recipients, category: str, payload: dict, event=None) -> list:
@@ -105,7 +176,11 @@ def notify(recipients, category: str, payload: dict, event=None) -> list:
         prefs = effective_prefs(profile.get('notification_prefs'))[category]
         email = (payload.get('email') and not profile.get('apple_email_disabled')
                  and (r.get('email') or profile.get('email')))
-        r = {**r, 'email': email or None}
+        tokens = []
+        if gid and payload.get('push') and prefs.get('push'):
+            from db import list_push_tokens
+            tokens = list_push_tokens(gid)
+        r = {**r, 'email': email or None, 'push_tokens': tokens}
         sent = {}
         for ch, send in SENDERS.items():
             if prefs.get(ch) and _address(r, ch):

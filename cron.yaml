@@ -1,0 +1,4 @@
+cron:
+- description: Settle Expo push receipts and drop dead devices (#65)
+  url: /tasks/push-receipts
+  schedule: every 15 minutes

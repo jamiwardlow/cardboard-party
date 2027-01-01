@@ -158,9 +158,51 @@ def get_user_profile(google_id: str) -> dict:
 def save_user_profile(google_id: str, data: dict):
     get_db().collection('users').document(google_id).set(data, merge=True)
 
+# ── Push devices (#65) ───────────────────────────────────────────────────────
+# push_devices/<Expo token>: {user_id, kind, auth_token_hash, updated}. Keyed by token so a
+# device belongs to one account at a time and cleanup needs no user id.
+# push_tickets/<Expo ticket id>: {token, sent_at}, kept until its receipt is checked.
+
+def _push_devices():
+    return get_db().collection('push_devices')
+
 def has_devices(google_id: str) -> bool:
-    """True if the user has registered a push device (`users/<id>/devices`, #65)."""
-    return any(get_db().collection('users').document(google_id).collection('devices').limit(1).stream())
+    """True if the user has registered a push device."""
+    return any(_push_devices().where(filter=FieldFilter('user_id', '==', google_id)).limit(1).stream())
+
+def save_push_device(token: str, user_id: str, auth_token_hash: str | None = None):
+    _push_devices().document(token).set({'user_id': user_id, 'kind': 'expo',
+                                         'auth_token_hash': auth_token_hash,
+                                         'updated': firestore.SERVER_TIMESTAMP})
+
+def get_push_device(token: str) -> dict | None:
+    doc = _push_devices().document(token).get()
+    return doc.to_dict() if doc.exists else None
+
+def delete_push_device(token: str):
+    _push_devices().document(token).delete()
+
+def list_push_tokens(user_id: str) -> list:
+    return [d.id for d in _push_devices().where(filter=FieldFilter('user_id', '==', user_id)).stream()]
+
+def delete_push_devices_where(field: str, value: str):
+    """Drop every device whose `field` (user_id or auth_token_hash) equals value."""
+    for d in _push_devices().where(filter=FieldFilter(field, '==', value)).stream():
+        d.reference.delete()
+
+def save_push_ticket(ticket_id: str, token: str):
+    get_db().collection('push_tickets').document(ticket_id).set(
+        {'token': token, 'sent_at': firestore.SERVER_TIMESTAMP})
+
+def due_push_tickets(before) -> dict:
+    """Up to 1000 tickets sent at or before `before`: {ticket_id: {token, sent_at}}."""
+    q = get_db().collection('push_tickets').where(
+        filter=FieldFilter('sent_at', '<=', before)).limit(1000).stream()
+    return {d.id: d.to_dict() for d in q}
+
+def delete_push_tickets(ids):
+    for i in ids:
+        get_db().collection('push_tickets').document(i).delete()
 
 def effective_picture(profile: dict) -> str:
     """The avatar to show: custom upload, else Google picture, else Discord picture."""
@@ -172,6 +214,7 @@ def user_exists(google_id: str) -> bool:
 
 def delete_user_profile(google_id: str):
     get_db().collection('users').document(google_id).delete()
+    delete_push_devices_where('user_id', google_id)   # #65: no pushes to a deleted account
 
 # ── App bearer tokens (#47) ──────────────────────────────────────────────────
 # auth_tokens/<sha256 of token>: {user_id, created, last_used}. Raw token never stored.
