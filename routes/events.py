@@ -882,6 +882,12 @@ def api_promote_waitlist(event_id, wid):
     _log_action(event_id, 'waitlist_promote',
                 f"Promoted {player['name']} from the waitlist", target=player['name'])
     refresh_event_announcement(get_event(event_id))
+    if player.get('google_id'):   # #65: push only; the app is where they'd act on it
+        import notify
+        threading.Thread(target=notify.notify, daemon=True, args=(
+            [{'google_id': player['google_id']}], 'registration',
+            {'push': notify.push_payload(e, '', "You're off the waitlist and registered.",
+                                         section='players')}), kwargs={'event': e}).start()
     return jsonify({'ok': True, 'player': player})
 
 @events_bp.route('/api/events/<event_id>/waitlist/<wid>/remove', methods=['POST'])

@@ -60,6 +60,8 @@ def token_store(monkeypatch):
     monkeypatch.setattr(routes.auth, 'save_auth_token',
                         lambda h, data: store.setdefault(h, {}).update(data))
     monkeypatch.setattr(routes.auth, 'delete_auth_token', lambda h: store.pop(h, None))
+    import db   # logout also drops that device's push registrations (#65)
+    monkeypatch.setattr(db, 'delete_push_devices_where', lambda field, value: None)
     return store
 
 

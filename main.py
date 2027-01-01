@@ -7,6 +7,7 @@ from routes.auth import auth_bp, api_auth_bp
 from routes.events import events_bp, has_public_decklists
 from routes.discord import discord_bp
 from routes.notification_prefs import prefs_bp
+from routes.push import push_bp
 from routes.reports import reports_bp
 from routes.blocks import blocks_bp
 from gcp_secrets import get_secret
@@ -53,6 +54,7 @@ app.register_blueprint(api_auth_bp)
 app.register_blueprint(events_bp)
 app.register_blueprint(discord_bp)
 app.register_blueprint(prefs_bp)
+app.register_blueprint(push_bp)
 app.register_blueprint(reports_bp)
 app.register_blueprint(blocks_bp)
 
@@ -97,7 +99,7 @@ def _warmup():
 def _redirect_to_canonical_host():
     if not CANONICAL_HOST or request.method not in ('GET', 'HEAD'):
         return None
-    if request.path.startswith('/_ah/'):   # App Engine internal (warmup, etc.)
+    if request.path.startswith(('/_ah/', '/tasks/')):   # App Engine internal (warmup, cron)
         return None
     if request.path == AASA_PATH:          # Apple fetches it per host; no redirects allowed
         return None

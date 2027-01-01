@@ -776,6 +776,8 @@ def api_logout():
     token = _bearer_token()
     if token:
         delete_auth_token(hash_token(token))
+        from db import delete_push_devices_where
+        delete_push_devices_where('auth_token_hash', hash_token(token))   # #65
     session.clear()
     return jsonify({'ok': True})
 
