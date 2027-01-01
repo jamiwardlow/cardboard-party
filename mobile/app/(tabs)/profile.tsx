@@ -3,22 +3,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { apiBase, fetchMe, fetchPlayer, Me, PlayerProfile, uploadAvatar } from '../../lib/api';
 import { linkAccount, signOut, useToken } from '../../lib/auth';
+import { Button } from '../../lib/Button';
 import { HistoryCard } from '../../lib/EventCard';
 import { captureException } from '../../lib/sentry';
 import { SignInGate } from '../../lib/SignInGate';
 import { colors, fonts, type } from '../../lib/theme';
 
 const label = { fontFamily: fonts.label, textTransform: 'uppercase', letterSpacing: 0.5 } as const;
-
-function Button({ title, onPress, danger }: { title: string; onPress: () => void; danger?: boolean }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button"
-      style={({ pressed }) => ({ borderWidth: 2, borderColor: colors.ink, paddingHorizontal: 16, paddingVertical: 8,
-        backgroundColor: danger ? (pressed ? colors.bg3 : colors.bg2) : pressed ? colors.matcha : colors.keylineRing })}>
-      <Text style={[label, { color: danger ? colors.danger : colors.onFill }]}>{title}</Text>
-    </Pressable>
-  );
-}
 
 function Account() {
   const token = useToken();
