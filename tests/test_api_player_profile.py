@@ -31,7 +31,7 @@ def test_shape_signed_out(client):
     assert r.status_code == 200
     d = r.get_json()
     assert set(d) == {'id', 'name', 'picture', 'pronouns', 'pronunciation', 'about',
-                      'discord', 'event_history', 'summary'}
+                      'discord', 'event_history', 'summary', 'blocked'}
     assert (d['id'], d['name'], d['discord'], d['picture']) == ('g0', 'Alice', 'alice', 'https://x/a.jpg')
     h = d['event_history'][0]
     assert (h['id'], h['wins'], h['losses'], h['rank']) == ('e1', 1, 0, 1)
@@ -58,3 +58,24 @@ def test_no_history_uses_saved_profile(client):
 def test_unknown_id_404(client):
     r = _get(client, [], {}, gid='nobody')
     assert r.status_code == 404
+
+
+def test_blocked_profile_masked_for_blocker_only(auth_client, client):
+    """#54: the blocker sees "Blocked user" with no avatar or bio; results stay."""
+    with patch('event_view.get_user_profile', return_value={'blocked_ids': ['g0']}):
+        d = _get(auth_client, [_event()], dict(SAVED)).get_json()
+    assert d['blocked'] is True
+    assert (d['name'], d['picture'], d['discord'], d['about'], d['pronouns']) == \
+        ('Blocked user', '', '', '', '')
+    assert d['event_history'][0]['wins'] == 1
+    d = _get(client, [_event()], dict(SAVED)).get_json()
+    assert (d['name'], d['blocked']) == ('Alice', False)
+
+
+def test_blocked_profile_web_page(auth_client):
+    with patch('event_view.get_user_profile', return_value={'blocked_ids': ['g0']}), \
+         patch('routes.events.event_queries.events_for_player', return_value=[_event()]), \
+         patch('routes.events.get_user_profile', return_value=dict(SAVED)):
+        html = auth_client.get('/players/g0').get_data(as_text=True)
+    assert 'Blocked user' in html
+    assert 'https://x/a.jpg' not in html and 'AL-iss' not in html

@@ -46,7 +46,8 @@ from player_lifecycle import (register_player, unregister_player,
 import event_queries
 from discord_notify import describe_round
 from event_announcements import refresh_event_announcement, announce_event_to_channel
-from event_view import build_event_view, players_missing_discord_handle, redact_players
+from event_view import (BLOCKED_NAME, build_event_view, players_missing_discord_handle,
+                        redact_players, viewer_blocked_ids)
 from routes.event_fields import (clean_event_fields, TOURNAMENT_TAGS, STRUCTURES,
                                   COMMS_FIELDS, COMMS_MAX,
                                   REGISTRATION_TYPES, PROXY_POLICIES,
@@ -208,6 +209,7 @@ def public_decklists_page():
 def api_public_decklists():
     """Public: flat list of all deck summaries from completed events with decklists."""
     decks = []
+    blocked = viewer_blocked_ids(get_current_user())
     for e in event_queries.public_decklist_events():
         event_rounds = e.get('rounds', [])
         standings = final_standings(compute_standings(e['players'], event_rounds), event_rounds)
@@ -219,7 +221,7 @@ def api_public_decklists():
                 continue
             rank += 1
             dl = p.get('decklist') or {}
-            if not (dl.get('text') or '').strip():
+            if not (dl.get('text') or '').strip() or p.get('google_id') in blocked:
                 continue
             wins, losses, draws = player_match_record(p['id'], event_rounds)
             decks.append({
@@ -251,7 +253,7 @@ def api_public_player_decklist(event_id, player_id):
     if not closed and not event_complete(e):
         return jsonify({'error': 'Not found'}), 404
     p = next((x for x in e['players'] if x['id'] == player_id), None)
-    if not p:
+    if not p or p.get('google_id') in viewer_blocked_ids(get_current_user()):
         return jsonify({'error': 'Not found'}), 404
     dl = p.get('decklist') or {}
     text = (dl.get('text') or '').strip()
@@ -1324,6 +1326,8 @@ def api_player_decklist(event_id, player_id):
     if not p:
         return jsonify({'error': 'Player not found'}), 404
     if request.method == 'GET':
+        if not can_manage and p.get('google_id') in viewer_blocked_ids(get_current_user()):
+            return jsonify({'error': 'Player not found'}), 404
         dl = p.get('decklist') or {}
         return jsonify({'name': p.get('name', ''), 'deck_name': dl.get('name', ''),
                         'text': dl.get('text', ''), 'updated_at': dl.get('updated_at', ''),
@@ -1412,8 +1416,14 @@ def api_decklists_table(event_id):
         for i, s in enumerate(standings, 1):
             rank_map[s['id']] = i
     rows = []
+    blocked = set() if can_manage else viewer_blocked_ids(get_current_user())
     for p in e['players']:
         if p.get('dropped'):
+            continue
+        if p.get('google_id') in blocked:
+            rows.append({'player_id': p['id'], 'player_name': BLOCKED_NAME, 'google_id': None,
+                         'has_decklist': False, 'deck_name': '', 'blocked': True,
+                         'rank': rank_map.get(p['id'])})
             continue
         dl = p.get('decklist') or {}
         v = dl.get('validation') or {}
@@ -2001,6 +2011,11 @@ def _player_profile_data(google_id):
     # "Link Discord" button on the edit screen (the handle is no longer free-text).
     profile['discord_linked'] = bool(saved.get('discord_id'))
     profile['custom_avatar'] = bool(saved.get('avatar_url'))
+    # #54: the viewer blocked this player. Event history (results) stays; identity goes.
+    profile['blocked'] = google_id in viewer_blocked_ids(get_current_user())
+    if profile['blocked']:
+        profile.update(name=BLOCKED_NAME, picture='', discord='', about='', pronouns='',
+                       pronunciation='', custom_avatar=False)
     return profile, event_history
 
 
@@ -2042,6 +2057,7 @@ def api_player_profile(google_id):
         'discord': discord if ' ' not in discord else '',
         'event_history': event_history,
         'summary': profile_summary(event_history),
+        'blocked': profile['blocked'],
     })
 
 

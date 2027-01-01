@@ -98,3 +98,55 @@ def test_decklists_awaiting_release_only_when_closed_complete_and_unreleased():
     with patch('event_view.get_user_profile', return_value={}):
         anon = build_event_view(minimal_event(owner_id='owner_gid'), current_user=None)
     assert 'decklists_awaiting_release' not in anon
+
+
+# ── #54: one-way blocking ────────────────────────────────────────────────────
+
+def _blocking_event():
+    players = [
+        {'id': 'alice', 'name': 'Alice', 'google_id': 'ga', 'discord': 'alice',
+         'decklist': {'text': '4 Bolt', 'name': 'Burn'}},
+        {'id': 'bob', 'name': 'Bob', 'google_id': 'gb'},
+        {'id': 'cat', 'name': 'Cat', 'google_id': 'gc'},
+    ]
+    rounds = [[
+        {'player1_id': 'alice', 'player2_id': 'bob', 'winner_id': 'alice', 'result': '2-0-0'},
+        {'player1_id': 'cat', 'player2_id': '__bye__', 'winner_id': 'cat', 'result': '2-0-0', 'is_bye': True},
+    ]]
+    return minimal_event(owner_id='gb', players=players, rounds=rounds,  # owner sees the waitlist
+                         waitlist=[{'id': 'w', 'name': 'Alice', 'google_id': 'ga', 'status': 'waitlisted'}])
+
+
+def _view(viewer, profiles):
+    with patch('event_view.get_user_profile', side_effect=lambda uid: profiles.get(uid, {})), \
+         patch('event_view.is_admin', return_value=False):
+        return build_event_view(_blocking_event(), current_user=viewer)
+
+
+def test_blocked_player_masked_for_blocker():
+    v = _view({'id': 'gb'}, {'gb': {'blocked_ids': ['ga']}, 'ga': {'avatar_url': 'https://x/a.jpg'}})
+    alice = next(p for p in v['players'] if p['id'] == 'alice')
+    assert alice['name'] == 'Blocked user' and alice['blocked'] is True
+    assert alice['picture'] == '' and alice['discord'] == ''
+    assert alice['has_decklist'] is False and 'decklist' not in alice
+    assert [s['name'] for s in v['standings'] if s['id'] == 'alice'] == ['Blocked user']
+    assert all(s['name'] == 'Blocked user' for r in v['round_standings'] for s in r if s['id'] == 'alice')
+    assert v['waitlist'][0]['name'] == 'Blocked user'
+
+
+def test_blocking_leaves_pairings_and_standings_identical():
+    plain = _view({'id': 'gb'}, {})
+    masked = _view({'id': 'gb'}, {'gb': {'blocked_ids': ['ga']}})
+    strip = lambda rows: [{k: v for k, v in s.items() if k != 'name'} for s in rows]
+    assert strip(masked['standings']) == strip(plain['standings'])
+    assert masked['rounds'] == plain['rounds']
+    assert [p['id'] for p in masked['players']] == [p['id'] for p in plain['players']]
+
+
+def test_blocked_user_and_others_see_no_change():
+    profiles = {'gb': {'blocked_ids': ['ga']}}
+    for viewer in ({'id': 'ga'}, {'id': 'gc'}, None):
+        v = _view(viewer, profiles)
+        alice = next(p for p in v['players'] if p['id'] == 'alice')
+        assert alice['name'] == 'Alice' and 'blocked' not in alice
+        assert alice['has_decklist'] is True
