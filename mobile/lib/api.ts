@@ -73,3 +73,22 @@ export async function uploadAvatar(uri: string, base = apiBase()): Promise<strin
   if (!res.ok) throw new Error(json.error ?? `API ${res.status}`);
   return json.avatar_url;
 }
+
+// POST a player write; throws the server's `error` message so the UI can show it.
+async function post(path: string, body: object = {}, base = apiBase()) {
+  const res = await apiFetch(`${base}${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error ?? `API ${res.status}`);
+  return json;
+}
+
+const ev = (id: string) => `/api/events/${encodeURIComponent(id)}`;
+export const register = (id: string, entry_code = '') => post(`${ev(id)}/register`, { entry_code });
+export const unregister = (id: string) => post(`${ev(id)}/unregister`);
+export const joinWaitlist = (id: string, entry_code = '') => post(`${ev(id)}/waitlist`, { entry_code });
+export const leaveWaitlist = (id: string) => post(`${ev(id)}/waitlist/leave`);
+// round is 1-based; result is from player1's side ('2-1', 'draw', ...).
+export const reportResult = (id: string, round: number, match_index: number, winner_id: string | null, result: string) =>
+  post(`${ev(id)}/rounds/${round}/results`, { match_index, winner_id, result });

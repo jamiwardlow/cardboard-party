@@ -1,4 +1,4 @@
-import { EventDetail, bracketRoundName, eventStage, myMatch, pinInProgress, seatGames, tableHeading } from './eventView';
+import { EventDetail, bracketRoundName, eventStage, myMatch, pinInProgress, resultOptions, seatGames, tableHeading } from './eventView';
 
 const ev = (o: Partial<EventDetail> = {}): EventDetail =>
   ({ id: 'e', name: 'E', players: [{ id: 'a', name: 'A', google_id: 'u1' }, { id: 'b', name: 'B' }], rounds: [], ...o });
@@ -31,4 +31,15 @@ test('in-progress events pin to the top, order otherwise kept', () => {
   const open = [{ player1_id: 'a', player2_id: 'b' }];
   const list = [ev({ id: 'x' }), ev({ id: 'live', rounds: [open], num_rounds: 1 }), ev({ id: 'y' })];
   expect(pinInProgress(list).map((r) => [r.e.id, r.live])).toEqual([['live', true], ['x', false], ['y', false]]);
+});
+
+test('resultOptions flips scores to player1 perspective and gates intentional draws', () => {
+  const m = { player1_id: 'a', player2_id: 'b' };
+  const e = { id: 'x', name: 'x', players: [{ id: 'a', name: 'Ann' }, { id: 'b', name: 'Bo' }], rounds: [[m]], best_of: 3 };
+  const o = resultOptions(e, m);
+  expect(o.find((x) => x.label === 'Bo wins 2–1')).toMatchObject({ winner_id: 'b', result: '1-2' });
+  expect(o.find((x) => x.label === 'Bo wins 1–0–1')).toMatchObject({ result: '0-1-1' });
+  expect(o.some((x) => x.result === '0-0-3')).toBe(false);
+  expect(resultOptions({ ...e, advanced: true }, m).some((x) => x.result === '0-0-3')).toBe(true);
+  expect(resultOptions({ ...e, best_of: 1 }, m).map((x) => x.result)).toEqual(['1-0', '0-1', 'draw']);
 });

@@ -4,7 +4,9 @@ export type Match = {
   player1_id: string; player2_id: string; winner_id?: string | null; result?: string | null;
   is_bye?: boolean; stage?: string; table?: number | null;
 };
-export type Player = { id: string; name: string; google_id?: string | null; dropped?: boolean; discord?: string | null };
+export type Player = { id: string; name: string; google_id?: string | null; dropped?: boolean; discord?: string | null;
+  has_decklist?: boolean; decklist_status?: 'valid' | 'warnings' | 'errors' | 'none' | null;
+};
 export type Standing = {
   id: string; name: string; points: number; omw: number; gw: number; dropped?: boolean;
   wins?: number; losses?: number; draws?: number;
@@ -19,6 +21,8 @@ export type EventDetail = {
   my_waitlist?: { status: string; position: number; total: number } | null; waitlist_count?: number;
   owner_name?: string; date?: string; start_time?: string; location?: string; format?: string; game?: string;
   event_type?: string; registration_cap?: number | null; entry_cost?: string; description?: string;
+  is_full?: boolean; entry_code_required?: boolean; best_of?: number; advanced?: boolean;
+  intentional_draws_frowned?: boolean; requires_decklists?: boolean;
 };
 
 export type Stage = 'notstarted' | 'inprogress' | 'completed';
@@ -87,3 +91,20 @@ export const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 export const pinInProgress = <T extends EventDetail>(list: T[]) =>
   list.map((e) => ({ e, live: eventStage(e) === 'inprogress' }))
     .sort((a, b) => Number(b.live) - Number(a.live));
+
+// Result choices for m, mirroring web's result modal. `result` is from player1's side.
+export type ResultOption = { key: string; label: string; winner_id: string | null; result: string };
+export function resultOptions(e: EventDetail, m: Match): ResultOption[] {
+  const name = (id: string) => e.players.find((p) => p.id === id)?.name ?? id;
+  const scores = e.best_of === 1 ? ['1-0'] : ['2-0', '2-1', '1-0-1'];
+  const opts: ResultOption[] = [m.player1_id, m.player2_id].flatMap((w) => scores.map((sc) => {
+    const [a, b, d] = sc.split('-');
+    const result = w === m.player1_id ? sc : [b, a, d].filter(Boolean).join('-');
+    return { key: `${w}:${sc}`, label: `${name(w)} wins ${sc.replace(/-/g, '–')}`, winner_id: w, result };
+  }));
+  opts.push({ key: 'draw', label: 'Draw 1–1', winner_id: null, result: 'draw' });
+  if (e.advanced && !e.intentional_draws_frowned && e.best_of !== 1) {
+    opts.push({ key: 'id', label: 'Intentional draw 0–0–3', winner_id: null, result: '0-0-3' });
+  }
+  return opts;
+}
