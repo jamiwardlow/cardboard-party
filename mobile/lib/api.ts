@@ -74,15 +74,19 @@ export async function uploadAvatar(uri: string, base = apiBase()): Promise<strin
   return json.avatar_url;
 }
 
-// POST a player write; throws the server's `error` message so the UI can show it.
-async function post(path: string, body: object = {}, base = apiBase()) {
+// A JSON write; throws the server's `error` message so the UI can show it.
+async function send(method: string, path: string, body: object = {}, base = apiBase()) {
   const res = await apiFetch(`${base}${path}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error ?? `API ${res.status}`);
   return json;
 }
+const post = (path: string, body: object = {}) => send('POST', path, body);
+
+// Self-service deletion (#30). A 400 carries why it is refused (e.g. the only admin).
+export const deleteAccount = () => send('DELETE', '/api/account', { confirm: 'DELETE' });
 
 const ev = (id: string) => `/api/events/${encodeURIComponent(id)}`;
 export const register = (id: string, entry_code = '') => post(`${ev(id)}/register`, { entry_code });
