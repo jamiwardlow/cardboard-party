@@ -369,9 +369,15 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 state/nonce/`next` ride in a separate signed `SameSite=None; Secure` cookie, not the Lax session. Accounts are
 `apple:<sub>` with `apple_id`; auto-link into an existing account only on a verified, non-relay email. `apple_refresh_token`
 and `apple_client_id` are stored on the user and must never appear in an API response.
+`POST /auth/apple/notifications` (#60) takes Apple's signed server events (JWS checked against Apple's JWKS, aud = bundle ID
+or Services ID, iss Apple): `email-disabled`/`email-enabled` set `users.apple_email_disabled` (`notify()` then sends no email);
+`consent-revoked`/`account-delete` set `users.apple_revoked` and delete all the user's `auth_tokens` (app sign-out; web
+cookie sessions are not revocable). The next Apple sign-in clears `apple_revoked`.
 
 Before launch (console steps only the owner can do, per environment):
 - Apple Developer: create a Services ID with return URL `https://<host>/auth/apple/callback`, plus a Sign in with Apple key (.p8); note Key ID and Team ID.
 - Add the four `APPLE_*` secrets to Secret Manager, then redeploy.
+- Apple Developer → the primary App ID (`gg.cardboardparty.app`) → Sign in with Apple → **Server-to-Server Notification Endpoint**:
+  `https://<host>/auth/apple/notifications` (prod `https://cardboardparty.gg/auth/apple/notifications`). Without it, the handler below never fires.
 - Register the mail sending domain (`mail.cardboardparty.gg`) with Apple's private email relay, or mail to relay addresses bounces.
 - Known gap: admins/co-organizers added by email (`pending:<email>`) never resolve for Apple private-relay addresses.

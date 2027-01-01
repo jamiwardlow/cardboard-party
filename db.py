@@ -186,6 +186,11 @@ def save_auth_token(token_hash: str, data: dict):
 def delete_auth_token(token_hash: str):
     get_db().collection('auth_tokens').document(token_hash).delete()
 
+def delete_user_auth_tokens(user_id: str):
+    """Sign a user out of every app device (Apple consent revoked, #60)."""
+    for doc in get_db().collection('auth_tokens').where('user_id', '==', user_id).stream():
+        doc.reference.delete()
+
 # auth_grants/<sha256 of value>: short-lived single-use app sign-in codes and link
 # nonces (#48): {kind, user_id, expires, challenge?, link?}. Firestore TTL on `expires`
 # clears unconsumed ones.
