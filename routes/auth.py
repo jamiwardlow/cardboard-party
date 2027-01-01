@@ -873,6 +873,8 @@ def me():
                     'is_admin': is_admin(user['id']),
                     'has_discord': bool((profile.get('discord') or '').strip()),
                     'discord_linked': bool(profile.get('discord_id')),
+                    # Bare ids are Google accounts; discord:/apple: ones link Google via google_sub.
+                    'google_linked': ':' not in user['id'] or bool(profile.get('google_sub')),
                     'discord_enabled': discord_login_enabled(),
                     'terms_accepted': _terms_ok(profile),
                     'terms_version': TERMS_VERSION})

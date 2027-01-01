@@ -57,8 +57,8 @@ function Account() {
   const history = p?.event_history ?? [];
   const sum = (k: 'wins' | 'losses' | 'draws') => history.reduce((n, h) => n + (h[k] ?? 0), 0);
   const accounts = [
-    // ponytail: ids without a prefix are Google accounts; a google_sub on discord:/apple: accounts isn't exposed by /auth/me.
-    { provider: 'google' as const, name: 'Google', linked: !me.user.id.includes(':') },
+    // Older backends lack google_linked: fall back to "bare id = Google account".
+    { provider: 'google' as const, name: 'Google', linked: me.google_linked ?? !me.user.id.includes(':') },
     ...(me.discord_enabled ? [{ provider: 'discord' as const, name: 'Discord', linked: !!me.discord_linked }] : []),
   ];
 

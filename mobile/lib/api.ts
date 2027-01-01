@@ -29,7 +29,7 @@ export async function fetchEvent(id: string, base = apiBase()): Promise<AppEvent
 
 export type Me = {
   signed_in: boolean; user?: { id: string; name?: string; email?: string; picture?: string };
-  discord_linked?: boolean; discord_enabled?: boolean;
+  discord_linked?: boolean; google_linked?: boolean; discord_enabled?: boolean;
 };
 
 export async function fetchMe(base = apiBase()): Promise<Me> {
