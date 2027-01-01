@@ -605,12 +605,12 @@ def login_apple():
     return resp
 
 
-def _apple_client_secret() -> str:
+def _apple_client_secret(client_id: str) -> str:
     """Apple's client secret is a short-lived ES256 JWT signed with the .p8 key."""
     now = datetime.now(timezone.utc)
     return jwt.encode({'iss': get_secret('APPLE_TEAM_ID'), 'iat': now,
                        'exp': now + timedelta(minutes=5), 'aud': APPLE_ISSUER,
-                       'sub': get_secret('APPLE_CLIENT_ID')},
+                       'sub': client_id},
                       get_secret('APPLE_PRIVATE_KEY'), algorithm='ES256',
                       headers={'kid': get_secret('APPLE_KEY_ID')})
 
@@ -634,6 +634,54 @@ def _resolve_account_for_apple(apple_id: str, email: str | None):
     return None
 
 
+def _apple_exchange(code: str, client_id: str, **extra) -> dict:
+    """Swap an authorization code for Apple's tokens (raises if Apple is unreachable)."""
+    return requests.post(APPLE_TOKEN_URL, data={
+        'client_id': client_id, 'client_secret': _apple_client_secret(client_id),
+        'grant_type': 'authorization_code', 'code': code, **extra}, timeout=10).json()
+
+
+def _apple_claims(id_token: str, audience: str) -> dict:
+    """Verify an Apple identity token's signature, audience, issuer and expiry."""
+    return jwt.decode(id_token, _apple_jwks.get_signing_key_from_jwt(id_token).key,
+                      algorithms=['RS256'], audience=audience, issuer=APPLE_ISSUER)
+
+
+def _apple_identity(claims: dict, display: str, refresh_token: str | None, client_id: str) -> dict:
+    """What an Apple sign-in knows about the person; also the pending_apple record."""
+    raw_email = (claims.get('email') or '').strip()
+    return {'sub': claims['sub'], 'email': raw_email,
+            'verified': _apple_flag(claims.get('email_verified')),
+            'relay': _apple_flag(claims.get('is_private_email')),
+            'name': display, 'refresh_token': refresh_token or '', 'client_id': client_id}
+
+
+def _apple_link_email(ident: dict) -> str | None:
+    return ident['email'] if ident['email'] and ident['verified'] and not ident['relay'] else None
+
+
+def _save_apple(account_id: str, ident: dict) -> dict:
+    """Write the Apple identity onto account_id (creating it if new), resolve pending
+    admin/co-organizer entries, and return the signed-in user dict."""
+    profile = get_user_profile(account_id)
+    updates = {'apple_id': ident['sub'],
+               # Stored for #60 (revoke / S2S notifications); private: no API returns it.
+               'apple_refresh_token': ident['refresh_token'] or profile.get('apple_refresh_token', ''),
+               'apple_client_id': ident['client_id']}
+    if ident['email'] and ident['verified'] and not profile.get('email'):
+        updates['email'] = ident['email']
+    if not (profile.get('name') or '').strip():
+        updates['name'] = ident['name']
+    save_user_profile(account_id, updates)
+    user = {'id': account_id, 'email': profile.get('email') or updates.get('email'),
+            'name': profile.get('name') or ident['name'], 'picture': ''}
+    if user['email']:
+        _resolve_pending_admin(user)
+        resolve_pending_co_organizer(user['email'], account_id)
+    user['picture'] = effective_picture(get_user_profile(account_id))
+    return user
+
+
 @auth_bp.route('/apple/callback', methods=['POST'])
 @limiter.limit('20 per minute')
 def apple_callback():
@@ -654,13 +702,8 @@ def apple_callback():
 
     client_id = get_secret('APPLE_CLIENT_ID')
     try:
-        token_data = requests.post(APPLE_TOKEN_URL, data={
-            'client_id':     client_id,
-            'client_secret': _apple_client_secret(),
-            'grant_type':    'authorization_code',
-            'code':          code,
-            'redirect_uri':  url_for('auth.apple_callback', _external=True),
-        }, timeout=10).json()
+        token_data = _apple_exchange(code, client_id,
+                                     redirect_uri=url_for('auth.apple_callback', _external=True))
     except Exception:
         return render_template('login_error.html', heading='Sign-in failed',
                                message='Could not reach Apple. Please try again.'), 503
@@ -668,14 +711,12 @@ def apple_callback():
     if not id_token:
         return 'Login failed: could not get id token.', 400
     try:
-        claims = jwt.decode(id_token, _apple_jwks.get_signing_key_from_jwt(id_token).key,
-                            algorithms=['RS256'], audience=client_id, issuer=APPLE_ISSUER)
+        claims = _apple_claims(id_token, client_id)
     except Exception:
         return fail
     if not hmac.compare_digest(str(claims.get('nonce', '')), saved_state['n']):
         return fail
-    apple_id = claims.get('sub')
-    if not apple_id:
+    if not claims.get('sub'):
         return 'Login failed: could not read Apple profile.', 400
 
     # `user` (name, email) is sent only on a person's first authorization.
@@ -684,31 +725,11 @@ def apple_callback():
     except ValueError:
         name = {}
     display = ' '.join(filter(None, (name.get('firstName'), name.get('lastName')))).strip() or 'Player'
-    raw_email = (claims.get('email') or '').strip()
-    verified = _apple_flag(claims.get('email_verified'))
-    relay = _apple_flag(claims.get('is_private_email'))
-    link_email = raw_email if raw_email and verified and not relay else None
-
-    account_id = _resolve_account_for_apple(apple_id, link_email) or f'apple:{apple_id}'
-    profile = get_user_profile(account_id)
-    updates = {'apple_id': apple_id,
-               # Stored for #60 (revoke / S2S notifications); private: no API returns it.
-               'apple_refresh_token': token_data.get('refresh_token') or profile.get('apple_refresh_token', ''),
-               'apple_client_id': client_id}
-    if raw_email and verified and not profile.get('email'):
-        updates['email'] = raw_email
-    if not (profile.get('name') or '').strip():
-        updates['name'] = display
-    save_user_profile(account_id, updates)
+    ident = _apple_identity(claims, display, token_data.get('refresh_token'), client_id)
+    account_id = _resolve_account_for_apple(ident['sub'], _apple_link_email(ident)) or f'apple:{ident["sub"]}'
 
     session.permanent = True
-    session['user'] = {'id': account_id,
-                       'email': profile.get('email') or updates.get('email'),
-                       'name': profile.get('name') or display, 'picture': ''}
-    if session['user']['email']:
-        _resolve_pending_admin(session['user'])
-        resolve_pending_co_organizer(session['user']['email'], account_id)
-    session['user']['picture'] = effective_picture(get_user_profile(account_id))
+    session['user'] = _save_apple(account_id, ident)
     session['oauth_next'] = saved_state.get('next')
     resp = _finish(account_id)
     resp.delete_cookie(APPLE_STATE_COOKIE, secure=True, samesite='None')
@@ -758,6 +779,78 @@ def api_link_start():
     /auth/app/login/<provider>?link_nonce=…"""
     nonce = _grant('link', get_current_user()['id'], timedelta(minutes=5))
     return jsonify({'link_nonce': nonce, 'expires_in': 300})
+
+
+APPLE_BUNDLE_ID = 'gg.cardboardparty.app'    # one bundle ID for every EAS profile (#21)
+PENDING_APPLE_TTL = timedelta(minutes=10)
+
+
+@api_auth_bp.route('/apple', methods=['POST'])
+@limiter.limit('20 per minute')
+def api_apple():
+    """Native Sign in with Apple (#59). Body: identityToken, authorizationCode, fullName
+    ({givenName, familyName}, first authorization only). Verifies the token for the
+    bundle ID and exchanges the code for the refresh token. Same linking rules as the
+    web: a known or auto-linkable account gets {token}; otherwise {pending_id} for the
+    New here (/api/auth/apple/create) / I already have an account choice (#58).
+    With a bearer token it links Apple to that account instead (#17 Q12)."""
+    if not all(get_secret(n) for n in ('APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY')):
+        return jsonify({'error': 'Apple sign-in is not configured.'}), 503
+    body = request.get_json(silent=True) or {}
+    code = str(body.get('authorizationCode') or '')
+    try:
+        claims = _apple_claims(str(body.get('identityToken') or ''), APPLE_BUNDLE_ID)
+    except Exception:
+        claims = {}
+    if not claims.get('sub') or not code:
+        return jsonify({'error': 'invalid_token'}), 400
+    try:
+        token_data = _apple_exchange(code, APPLE_BUNDLE_ID)
+    except Exception:
+        return jsonify({'error': 'Could not reach Apple. Please try again.'}), 503
+    try:   # the code must belong to the same Apple user as the identity token
+        same_user = jwt.decode(token_data['id_token'],
+                               options={'verify_signature': False})['sub'] == claims['sub']
+    except Exception:
+        same_user = False
+    if not same_user:
+        return jsonify({'error': 'invalid_grant'}), 400
+
+    name = body.get('fullName') if isinstance(body.get('fullName'), dict) else {}
+    display = ' '.join(filter(None, (str(name.get('givenName') or '').strip(),
+                                     str(name.get('familyName') or '').strip()))) or 'Player'
+    ident = _apple_identity(claims, display, token_data.get('refresh_token'), APPLE_BUNDLE_ID)
+
+    if _bearer_token() is not None:
+        cur = get_current_user()
+        if not cur:
+            return jsonify({'error': 'Not signed in.'}), 401
+        holder = (find_user_by_apple_id(ident['sub']) or {}).get('google_id')
+        mine = get_user_profile(cur['id']).get('apple_id')
+        if (holder and holder != cur['id']) or (mine and mine != ident['sub']):
+            return jsonify({'error': 'That Apple ID is already linked to a different account.'}), 409
+        _save_apple(cur['id'], ident)
+        return jsonify({'linked': True})
+
+    account_id = _resolve_account_for_apple(ident['sub'], _apple_link_email(ident))
+    if not account_id:
+        pending = _grant('pending_apple', None, PENDING_APPLE_TTL, apple=ident)
+        return jsonify({'pending_id': pending, 'expires_in': int(PENDING_APPLE_TTL.total_seconds())})
+    _save_apple(account_id, ident)
+    return jsonify({'token': issue_token(account_id)})
+
+
+@api_auth_bp.route('/apple/create', methods=['POST'])
+@limiter.limit('20 per minute')
+def api_apple_create():
+    """"New here": turn a pending Apple sign-in into its own `apple:<sub>` account."""
+    rec = _take_grant(str((request.get_json(silent=True) or {}).get('pending_id') or ''), 'pending_apple')
+    if not rec:
+        return jsonify({'error': 'invalid_grant'}), 400
+    ident = rec['apple']
+    account_id = _resolve_account_for_apple(ident['sub'], None) or f'apple:{ident["sub"]}'
+    _save_apple(account_id, ident)
+    return jsonify({'token': issue_token(account_id)})
 
 
 @auth_bp.route('/me')
