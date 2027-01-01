@@ -24,7 +24,7 @@ from db import (effective_picture, get_admins, add_admin, remove_admin,
                 get_user_profile, save_user_profile,
                 find_user_by_discord_id, find_user_by_email,
                 resolve_pending_co_organizer, merge_profiles, user_exists,
-                get_auth_token, save_auth_token, delete_auth_token,
+                get_auth_token, save_auth_token, delete_auth_token, delete_user_auth_tokens,
                 find_user_by_google_sub, find_user_by_apple_id, save_auth_grant, consume_auth_grant)
 from gcp_secrets import get_secret
 
@@ -667,7 +667,8 @@ def _save_apple(account_id: str, ident: dict) -> dict:
     updates = {'apple_id': ident['sub'],
                # Stored for #60 (revoke / S2S notifications); private: no API returns it.
                'apple_refresh_token': ident['refresh_token'] or profile.get('apple_refresh_token', ''),
-               'apple_client_id': ident['client_id']}
+               'apple_client_id': ident['client_id'],
+               'apple_revoked': None}   # signing in again re-consents (#60)
     if ident['email'] and ident['verified'] and not profile.get('email'):
         updates['email'] = ident['email']
     if not (profile.get('name') or '').strip():
@@ -734,6 +735,33 @@ def apple_callback():
     resp = _finish(account_id)
     resp.delete_cookie(APPLE_STATE_COOKIE, secure=True, samesite='None')
     return resp
+
+
+@auth_bp.route('/apple/notifications', methods=['POST'])
+@limiter.limit('60 per minute')
+def apple_notifications():
+    """Apple's server-to-server events (#60). Body: {"payload": <JWS signed by Apple>},
+    whose `events` claim (a JSON string) is {type, sub, email?, event_time}.
+    Registered on the primary App ID, so aud is the bundle ID (or the web Services ID)."""
+    try:
+        claims = _apple_claims(str((request.get_json(silent=True) or {}).get('payload') or ''),
+                               [APPLE_BUNDLE_ID, get_secret('APPLE_CLIENT_ID') or APPLE_BUNDLE_ID])
+        ev = claims['events']
+        ev = json.loads(ev) if isinstance(ev, str) else ev
+        kind, sub = ev['type'], ev['sub']
+    except Exception:
+        return jsonify({'error': 'invalid payload'}), 400
+    account = find_user_by_apple_id(sub)
+    if not account:
+        return jsonify({'ok': True})    # not ours (yet): nothing to update
+    uid = account['google_id']
+    if kind in ('email-disabled', 'email-enabled'):
+        save_user_profile(uid, {'apple_email_disabled': kind == 'email-disabled'})
+    elif kind in ('consent-revoked', 'account-delete'):
+        save_user_profile(uid, {'apple_revoked': kind})
+        delete_user_auth_tokens(uid)
+    current_app.logger.info('Apple notification %s for %s', kind, uid)
+    return jsonify({'ok': True})
 
 
 @auth_bp.route('/logout', methods=['POST'])
