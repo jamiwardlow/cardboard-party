@@ -39,6 +39,7 @@ from event_state import (MAX_TABLE, profile_summary, NO_DECKLIST_FORMATS, now_is
                          auto_check_in, make_player_entry, pairings_held_back, entry_code_ok)
 from round_actions import pair_next_round, cut_to_top, repair_round, delete_latest_round, auto_starts_timer
 from result_actions import record_result, edit_result, delete_result
+from blocked_words import blocked_word_error
 from player_lifecycle import (register_player, unregister_player,
                               join_waitlist, leave_waitlist,
                               add_player, remove_player, set_fixed_table, set_seat, shuffle_seats)
@@ -913,6 +914,9 @@ def api_join_guest(event_id):
     name = data.get('display_name', '').strip()
     if not name:
         return jsonify({'error': 'Name required'}), 400
+    bad = blocked_word_error(name, 'Display name')
+    if bad:
+        return jsonify({'error': bad}), 400
     token = uuid.uuid4().hex
     player = make_player_entry(
         name, e,
@@ -1070,6 +1074,9 @@ def api_rename_player(event_id, player_id):
     name = str((request.json or {}).get('name') or '').strip()[:80]
     if not name:
         return jsonify({'error': 'Name is required'}), 400
+    bad = blocked_word_error(name, 'Display name')
+    if bad:
+        return jsonify({'error': bad}), 400
     player = next((p for p in e['players'] if p['id'] == player_id), None)
     if not player:
         return jsonify({'error': 'Player not found'}), 404
@@ -2196,6 +2203,11 @@ def api_update_profile():
         updates['about'] = data['about'].strip()[:1000]
     if not updates:
         return jsonify({'error': 'Nothing to update'}), 400
+    for field, label in (('pronouns', 'Pronouns'), ('pronunciation', 'Pronunciation'),
+                         ('about', 'About')):
+        bad = field in updates and blocked_word_error(updates[field], label)
+        if bad:
+            return jsonify({'error': bad}), 400
     save_user_profile(user['id'], updates)
     return jsonify({'ok': True, **updates})
 
