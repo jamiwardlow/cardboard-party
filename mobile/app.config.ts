@@ -25,6 +25,8 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-web-browser',
+    // PHPicker only: no photo/camera/mic usage strings, so iOS never prompts.
+    ['expo-image-picker', { photosPermission: false, cameraPermission: false, microphonePermission: false }],
     ['@sentry/react-native/expo', { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
   ],
   experiments: { typedRoutes: true },

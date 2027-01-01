@@ -58,22 +58,43 @@ const b64url = (b64: string) => b64.replace(/\+/g, '-').replace(/\//g, '_').repl
 
 export type Provider = 'google' | 'discord';
 
-// Returns false when the user cancels the browser sheet.
-export async function signIn(provider: Provider, base: string): Promise<boolean> {
+// PKCE round trip through the browser sheet; null when the user cancels, else code + verifier.
+async function authorize(base: string, provider: Provider, extra = '') {
   const verifier = b64url(btoa(String.fromCharCode(...Crypto.getRandomBytes(32))));
   const challenge = b64url(await Crypto.digestStringAsync(
     Crypto.CryptoDigestAlgorithm.SHA256, verifier, { encoding: Crypto.CryptoEncoding.BASE64 }));
   const r = await WebBrowser.openAuthSessionAsync(
-    `${base}/auth/app/login/${provider}?code_challenge=${challenge}`, REDIRECT);
-  if (r.type !== 'success') return false;
+    `${base}/auth/app/login/${provider}?code_challenge=${challenge}${extra}`, REDIRECT);
+  if (r.type !== 'success') return null;
   const code = Linking.parse(r.url).queryParams?.code;
   if (typeof code !== 'string') throw new Error('Sign-in failed');
-  const res = await fetch(`${base}/api/auth/token`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code, code_verifier: verifier }),
-  });
+  return JSON.stringify({ code, code_verifier: verifier });
+}
+
+const JSON_POST = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+
+// Returns false when the user cancels the browser sheet.
+export async function signIn(provider: Provider, base: string): Promise<boolean> {
+  const body = await authorize(base, provider);
+  if (!body) return false;
+  const res = await fetch(`${base}/api/auth/token`, { ...JSON_POST, body });
   if (!res.ok) throw new Error('Sign-in failed');
   await save((await res.json()).token);
+  return true;
+}
+
+// Links another provider into the signed-in account (link-start nonce). The token swap must carry
+// the current bearer: the server only honours a link grant for the account that started it.
+export async function linkAccount(provider: Provider, base: string): Promise<boolean> {
+  const start = await apiFetch(`${base}/api/auth/link-start`, { method: 'POST' });
+  if (!start.ok) throw new Error('Linking failed');
+  const { link_nonce } = await start.json();
+  const body = await authorize(base, provider, `&link_nonce=${encodeURIComponent(link_nonce)}`);
+  if (!body) return false;
+  const res = await apiFetch(`${base}/api/auth/token`, { ...JSON_POST, body });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error('Linking failed');
+  await save(json.token);
   return true;
 }
 

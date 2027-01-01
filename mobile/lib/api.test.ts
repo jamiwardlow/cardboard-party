@@ -1,5 +1,5 @@
 jest.mock('expo-secure-store', () => ({ getItemAsync: async () => null, setItemAsync: async () => {}, deleteItemAsync: async () => {} }));
-import { fetchEvent, fetchEvents } from './api';
+import { fetchEvent, fetchEvents, fetchMyEvents, uploadAvatar } from './api';
 
 const mock = (status: number, body: unknown = {}) =>
   (global.fetch = jest.fn().mockResolvedValue({ status, ok: status < 400, json: async () => body }) as any);
@@ -39,4 +39,20 @@ describe('base URL', () => {
     mock(500);
     await expect(fetchEvents('https://x')).rejects.toThrow('API 500');
   });
+});
+
+test('fetchMyEvents returns the grouped lists and throws on error', async () => {
+  mock(200, { playing: [], waitlisted: [], running: [], past: [] });
+  expect((await fetchMyEvents('https://x')).running).toEqual([]);
+  expect(fetch).toHaveBeenCalledWith('https://x/api/me/events', {});
+  mock(401);
+  await expect(fetchMyEvents('https://x')).rejects.toThrow();
+});
+test('uploadAvatar posts multipart and surfaces the server error', async () => {
+  mock(200, { avatar_url: 'https://cdn/a.jpg' });
+  expect(await uploadAvatar('file:///a.jpg', 'https://x')).toBe('https://cdn/a.jpg');
+  const [url, init] = (fetch as jest.Mock).mock.calls[0];
+  expect([url, init.method, init.body instanceof FormData]).toEqual(['https://x/api/profile/avatar', 'POST', true]);
+  mock(400, { error: 'Image too large.' });
+  await expect(uploadAvatar('file:///a.jpg', 'https://x')).rejects.toThrow('Image too large.');
 });

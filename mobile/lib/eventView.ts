@@ -82,3 +82,8 @@ export function tableHeading(e: EventDetail, m: Match) {
 }
 
 export const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+
+// My Events: in-progress events first, otherwise the server's order.
+export const pinInProgress = <T extends EventDetail>(list: T[]) =>
+  list.map((e) => ({ e, live: eventStage(e) === 'inprogress' }))
+    .sort((a, b) => Number(b.live) - Number(a.live));
