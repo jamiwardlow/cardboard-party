@@ -7,6 +7,7 @@ from routes.auth import auth_bp, api_auth_bp
 from routes.events import events_bp, has_public_decklists
 from routes.discord import discord_bp
 from routes.notification_prefs import prefs_bp
+from routes.reports import reports_bp
 from gcp_secrets import get_secret
 from discord_notify import fmt_time
 from limiter import limiter
@@ -51,6 +52,7 @@ app.register_blueprint(api_auth_bp)
 app.register_blueprint(events_bp)
 app.register_blueprint(discord_bp)
 app.register_blueprint(prefs_bp)
+app.register_blueprint(reports_bp)
 
 limiter.init_app(app)
 

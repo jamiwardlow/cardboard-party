@@ -312,6 +312,28 @@ def is_invite_opted_out(discord_id: str) -> bool:
     return get_db().collection('invite_optouts').document(str(discord_id)).get().exists
 
 
+# ── Reports (#53) ────────────────────────────────────────────────────────────
+# One doc per report: reporter_id, target_type/target_id/target_label, reason, note,
+# status (open / dismissed / actioned), acted_by, created_at, acted_at.
+
+def create_report(data: dict) -> str:
+    _, ref = get_db().collection('reports').add(data)
+    return ref.id
+
+def get_report(report_id: str) -> dict | None:
+    doc = get_db().collection('reports').document(report_id).get()
+    return {**doc.to_dict(), 'id': doc.id} if doc.exists else None
+
+def update_report(report_id: str, data: dict):
+    get_db().collection('reports').document(report_id).set(data, merge=True)
+
+def list_open_reports() -> list[dict]:
+    """Open reports, oldest first (single-field filter, sorted in Python)."""
+    q = get_db().collection('reports').where(
+        filter=FieldFilter('status', '==', 'open')).stream()
+    return sorted(({**d.to_dict(), 'id': d.id} for d in q), key=lambda r: r.get('created_at'))
+
+
 # ── Event activity log ───────────────────────────────────────────────────────
 # Append-only audit of notable actions on an event (e.g. waitlist promotions),
 # stored one doc per entry so the log can grow without bloating the event
