@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Accept the Terms — Cardboard Party{% endblock %}
+
+{% block content %}
+<div class="page-header narrow">
+  <h1>Before you start</h1>
+</div>
+
+<div class="legal text-panel narrow">
+  <p>
+    Please read and accept our <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>
+    to keep using Cardboard Party. The short version:
+  </p>
+  <ul>
+    <li>There is <strong>zero tolerance</strong> for objectionable content or abusive users.</li>
+    <li>We review every report within 24 hours and remove content or suspend accounts that break the Terms.</li>
+    <li>Questions or appeals: <a href="mailto:support@cardboardparty.gg">support@cardboardparty.gg</a>.</li>
+  </ul>
+
+  {% if error %}<div class="form-errors">{{ error }}</div>{% endif %}
+  <form method="post" action="/auth/terms">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label style="display:flex; gap:0.55rem; align-items:flex-start; margin:1rem 0">
+      <input type="checkbox" name="agree" required>
+      I have read and agree to the Terms of Service
+    </label>
+    <button type="submit" class="btn btn-hero">Continue</button>
+  </form>
+</div>
+{% endblock %}

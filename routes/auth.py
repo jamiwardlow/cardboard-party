@@ -206,6 +206,82 @@ def _apply_link(account_id: str, link: dict):
         save_user_profile(account_id, link['updates'])
 
 
+# Terms gate (#52). Bump TERMS_VERSION when terms.html changes materially: everyone
+# is asked again. Acceptance is users/<id>.terms_accepted_at.
+TERMS_VERSION = '2026-12-31'
+_TERMS_SINCE = datetime.fromisoformat(TERMS_VERSION).replace(tzinfo=timezone.utc)
+# Reachable while the gate is up, so nobody (owner and admins included) is locked out.
+_GATE_OPEN_PREFIXES = ('/auth/', '/api/auth/', '/static/', '/_ah/', '/discord', '/.well-known/')
+_GATE_OPEN_PAGES = ('/terms', '/privacy', '/legal', '/favicon.ico')
+
+
+def _terms_ok(profile: dict | None) -> bool:
+    at = (profile or {}).get('terms_accepted_at')
+    return bool(at) and at >= _TERMS_SINCE
+
+
+def terms_accepted(user_id: str) -> bool:
+    return _terms_ok(get_user_profile(user_id))
+
+
+def accept_terms(user_id: str) -> datetime:
+    now = datetime.now(timezone.utc)
+    save_user_profile(user_id, {'terms_accepted_at': now})
+    return now
+
+
+@auth_bp.before_app_request
+def _terms_gate():
+    """Web sessions see the Terms gate before anything else. Bearer (app) clients
+    aren't gated here: the app reads terms_accepted from /auth/me and shows its own (#74)."""
+    if _bearer_token() is not None or 'user' not in session:
+        return None
+    if request.path.startswith(_GATE_OPEN_PREFIXES) or request.path in _GATE_OPEN_PAGES:
+        return None
+    user = get_current_user()
+    if not user:
+        return None
+    ok = f"{user['id']}:{TERMS_VERSION}"
+    if session.get('terms') == ok:
+        return None
+    if terms_accepted(user['id']):
+        session['terms'] = ok               # one profile read per session, not per request
+        return None
+    if request.method == 'GET' and not request.path.startswith('/api/'):
+        return redirect(url_for('auth.terms_gate', next=request.full_path))
+    return jsonify({'error': 'terms_not_accepted'}), 403
+
+
+@auth_bp.route('/terms', methods=['GET', 'POST'])
+@login_required
+def terms_gate():
+    user = get_current_user()
+    nxt = request.values.get('next', '')
+    dest = nxt if _is_safe_redirect(nxt) else url_for('events.index')
+    if request.method == 'POST':
+        if request.form.get('agree') != 'on':
+            return render_template('terms_gate.html', user=user, next=nxt,
+                                   error='Tick the box to accept the Terms.'), 400
+        accept_terms(user['id'])
+        session['terms'] = f"{user['id']}:{TERMS_VERSION}"
+        return redirect(dest)
+    if terms_accepted(user['id']):
+        return redirect(dest)
+    return render_template('terms_gate.html', user=user, next=nxt)
+
+
+@api_auth_bp.route('/terms', methods=['GET', 'POST'])
+@login_required
+def api_terms():
+    """Terms acceptance for the app: GET reads it, POST records it (#52)."""
+    uid = get_current_user()['id']
+    if request.method == 'POST':
+        at = accept_terms(uid)
+        return jsonify({'terms_accepted': True, 'terms_accepted_at': at.isoformat(),
+                        'terms_version': TERMS_VERSION})
+    return jsonify({'terms_accepted': terms_accepted(uid), 'terms_version': TERMS_VERSION})
+
+
 @auth_bp.route('/login')
 def login():
     """Provider chooser. Everything links here; it offers Google (and Discord, when
@@ -704,7 +780,9 @@ def me():
                     'is_admin': is_admin(user['id']),
                     'has_discord': bool((profile.get('discord') or '').strip()),
                     'discord_linked': bool(profile.get('discord_id')),
-                    'discord_enabled': discord_login_enabled()})
+                    'discord_enabled': discord_login_enabled(),
+                    'terms_accepted': _terms_ok(profile),
+                    'terms_version': TERMS_VERSION})
 
 
 def _resolve_pending_admin(user: dict):
