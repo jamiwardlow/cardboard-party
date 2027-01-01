@@ -23,11 +23,13 @@ function RootLayout() {
       <StatusBar style="light" />
       <Stack screenOptions={{
         headerStyle: { backgroundColor: colors.bg2 }, headerTintColor: colors.text,
-        headerTitleStyle: { fontFamily: fonts.label }, contentStyle: { backgroundColor: colors.bg },
+        headerTitleStyle: { fontFamily: fonts.label }, headerBackButtonDisplayMode: 'minimal', contentStyle: { backgroundColor: colors.bg },
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
         <Stack.Screen name="players/[id]" options={{ title: 'Player' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="legal" options={{ title: 'Legal' }} />
         <Stack.Screen name="sign-in" options={{ presentation: 'formSheet', headerShown: false,
           sheetAllowedDetents: [0.45], sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.bg2 } }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />

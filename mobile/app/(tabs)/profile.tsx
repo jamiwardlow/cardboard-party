@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { apiBase, fetchMe, fetchPlayer, Me, PlayerProfile, uploadAvatar } from '../../lib/api';
@@ -13,6 +14,7 @@ const label = { fontFamily: fonts.label, textTransform: 'uppercase', letterSpaci
 
 function Account() {
   const token = useToken();
+  const router = useRouter();
   const [me, setMe] = useState<Me>();
   const [p, setP] = useState<PlayerProfile | null>();
   const [busy, setBusy] = useState(false);
@@ -84,7 +86,8 @@ function Account() {
       {history.length === 0 && <Text style={[type.body, { color: colors.muted }]}>No events yet.</Text>}
       {history.map((h) => <HistoryCard key={h.id} h={h} />)}
 
-      <View style={{ alignItems: 'center', marginTop: 24 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 24 }}>
+        <Button title="Settings" onPress={() => router.push('/settings')} />
         <Button title="Sign out" danger onPress={() => signOut(apiBase())} />
       </View>
     </ScrollView>
