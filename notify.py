@@ -12,7 +12,12 @@ Per recipient, code defaults (CATEGORY_DEFAULTS) are merged with the user's stor
 `users/<id>.notification_prefs`; every enabled channel with a sender and a reachable
 address gets the message. No cross-channel fallback. Accountless recipients (ghost /
 bot-only players) have no prefs, so they get the defaults (Discord DM on).
-Only Discord ships here; push (#65) and email (#63/#64) register in SENDERS.
+Discord and email (#63) ship here; push (#65) registers in SENDERS later.
+
+Email goes only when the payload carries payload['email'] = {subject, html, text} (no
+generic rendering, so Discord-only calls never email), to recipient['email'] or the
+profile's email, and never when the profile has `apple_email_disabled` (set by #60 when
+Apple says the relay address stopped forwarding).
 """
 
 CATEGORIES = ('registration', 'rounds', 'announcements')
@@ -44,7 +49,26 @@ def _address(recipient: dict, channel: str):
     """Where this channel would deliver, or None if the recipient isn't reachable on it."""
     if channel == 'discord':
         return recipient.get('discord_id')
-    return None   # push/email addresses arrive with #65/#63
+    if channel == 'email':
+        return recipient.get('email')   # resolved in notify(): payload-gated, Apple flag
+    return None   # push addresses arrive with #65
+
+
+RESEND_URL = 'https://api.resend.com/emails'
+
+
+def _send_email(recipient, payload):
+    import requests
+    import emails
+    from gcp_secrets import get_secret
+    key = get_secret('RESEND_API_KEY')
+    if not key:
+        return None
+    m = payload['email']
+    r = requests.post(RESEND_URL, timeout=10, headers={'Authorization': f'Bearer {key}'},
+                      json={'from': emails.FROM, 'to': [recipient['email']], 'subject': m['subject'],
+                            'html': m['html'], 'text': m['text']})
+    return r.json() if r.ok else None
 
 
 def _send_discord(recipient, payload):
@@ -57,7 +81,7 @@ def _send_discord(recipient, payload):
                                d.get('components'), d.get('embeds'))
 
 
-SENDERS = {'discord': _send_discord}
+SENDERS = {'discord': _send_discord, 'email': _send_email}
 
 
 def notify(recipients, category: str, payload: dict) -> list:
@@ -66,11 +90,14 @@ def notify(recipients, category: str, payload: dict) -> list:
     results = []
     for r in recipients:
         gid = r.get('google_id')
-        stored = None
+        profile = {}
         if gid:
             from db import get_user_profile
-            stored = get_user_profile(gid).get('notification_prefs')
-        prefs = effective_prefs(stored)[category]
+            profile = get_user_profile(gid)
+        prefs = effective_prefs(profile.get('notification_prefs'))[category]
+        email = (payload.get('email') and not profile.get('apple_email_disabled')
+                 and (r.get('email') or profile.get('email')))
+        r = {**r, 'email': email or None}
         sent = {}
         for ch, send in SENDERS.items():
             if prefs.get(ch) and _address(r, ch):
