@@ -139,7 +139,7 @@ and Expo, `simctl` and Claude's iOS Simulator tool all use them. A plugged-in iP
    cd mobile && export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8   # CocoaPods crashes without a UTF-8 locale
    npx expo prebuild --platform ios --clean                   # ios/ is generated + gitignored; fixes stale Pods
    xcodebuild -workspace ios/Cparty.xcworkspace -scheme Cparty -configuration Debug -sdk iphonesimulator \
-     -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build # → ios/build/Build/Products/Debug-iphonesimulator/Cparty.app
+     -derivedDataPath ios/build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build # ad-hoc sign: Keychain needs it → ios/build/Build/Products/Debug-iphonesimulator/Cparty.app
    EXPO_PUBLIC_API_URL=https://cardboard-party-staging.wl.r.appspot.com npx expo start --dev-client
    ```
    In the dev launcher, enter `localhost:8081`. `cardboardparty://events/<id>` deep-links to an event.
@@ -163,8 +163,8 @@ only**: installed builds live for months, so never remove or rename a field the 
   cookie for a deleted profile gets 401. **Issuance is built (#48):** `/auth/app/login/<google|discord>?code_challenge=`
   (PKCE S256) ends at `cardboardparty://auth?code=` (60 s, single use, `auth_grants`), `POST /api/auth/token`
   swaps code + `code_verifier` for a token, `POST /api/auth/link-start` gives a 5-min `link_nonce`. Google linked
-  into a non-Google account is stored as `users.google_sub`. Not built yet: the app's Keychain storage
-  (`expo-secure-store`). The web keeps cookies.
+  into a non-Google account is stored as `users.google_sub`. **App side is built (#70):** `mobile/lib/auth.ts`
+  keeps the token in the Keychain (`expo-secure-store`) and clears it on any 401. The web keeps cookies.
   Google/Discord sign-in runs through `ASWebAuthenticationSession` and a one-time code to `cardboardparty://auth`.
   Sign in with Apple is a third provider on web and app (`apple:<sub>` accounts, auto-link only on a verified
   non-relay email).
