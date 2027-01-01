@@ -11,7 +11,7 @@ import requests
 
 from gcp_secrets import get_secret
 from discord_notify import describe_round, fmt_time
-from event_state import event_complete
+from event_state import event_complete, is_demo
 
 API = 'https://discord.com/api/v10'
 
@@ -266,6 +266,8 @@ def delete_guild_role(guild_id: str, role_id: str) -> bool:
 def sync_event_role(event: dict, role_id: str):
     """Assign the event role to every non-dropped player with a linked Discord ID,
     then post a summary to the linked channel. Background thread, best-effort."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     threading.Thread(target=_sync_event_role, args=(event, role_id), daemon=True).start()
 
 
@@ -382,6 +384,8 @@ def dm_event_invite(target_id: str, event: dict, event_url: str, inviter_name: s
     who invited them, plus a button to opt out of future invites. `message` is an
     optional personal note from the inviter. Best-effort; returns True only if the
     DM was actually delivered."""
+    if is_demo(event):
+        return False   # #66: demo events send nothing
     embeds, components = event_card(event, event_url, state, note)
     components.append({'type': 1, 'components': [
         {'type': 2, 'style': STYLE_GREY, 'label': "Don't invite me", 'custom_id': 'cbp_invite_optout'}]})
@@ -420,7 +424,8 @@ def dm_registration_confirmation(discord_id: str, event: dict, event_url: str, g
     ]}]
     notify.notify([{'google_id': google_id, 'discord_id': discord_id, 'email': email}], 'registration',
                   {'discord': {'embeds': [embed], 'components': components},
-                   'email': emails.registration_confirmation(event, event_url)})
+                   'email': emails.registration_confirmation(event, event_url)},
+                  event=event)
 
 
 def _round_end_unix(event: dict):
@@ -482,6 +487,8 @@ def announce_round(event: dict, round_num: int, base_url: str = ''):
     Includes the live countdown when the timer's already running (auto-start);
     otherwise there's no timer line until the organizer starts it (see
     update_round_pairings)."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     channel_id = event.get('discord_channel_id')
     rounds = event.get('rounds', [])
     if not channel_id or not (1 <= round_num <= len(rounds)):
@@ -498,6 +505,8 @@ def update_round_pairings(event: dict, base_url: str = ''):
     """Re-render the latest round's pairings post to show the live timer countdown
     (called when the organizer starts or restarts the round timer). Best-effort
     no-op if there's no stored pairings message for the current round."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     p = event.get('discord_pairings') or {}
     rounds = event.get('rounds', [])
     if not p.get('message_id') or p.get('round_num') != len(rounds):
@@ -549,6 +558,8 @@ def dm_result_recorded(event: dict, round_idx: int, match_idx: int,
     """DM the players in a match — except `exclude_player_id` (whoever just
     reported) — that the result is in, so they don't try to report it again.
     Background thread, best-effort."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     threading.Thread(target=_dm_result_recorded,
                      args=(event, round_idx, match_idx, exclude_player_id, base_url),
                      daemon=True).start()
@@ -615,6 +626,8 @@ def notify_result(event: dict, round_idx: int, match_idx: int, base_url: str = '
     no pairing DM. `exclude_player_id` skips the reporter when their own message is
     already handled (e.g. a Discord report's interaction response). Background
     thread, best-effort."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     threading.Thread(target=_notify_result,
                      args=(event, round_idx, match_idx, base_url, exclude_player_id),
                      daemon=True).start()
@@ -659,6 +672,8 @@ def dm_round_pairings(event: dict, round_num: int, base_url: str = ''):
     """DM each player (who has a linked Discord) their pairing for this round,
     with a 'Report my result' button and a link to the event page. Runs in a
     background thread so DMing a large field doesn't block the pairing response."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     threading.Thread(target=_dm_round_pairings,
                      args=(event, round_num, base_url), daemon=True).start()
 
@@ -748,6 +763,8 @@ def update_pairing_dm_for_match(event: dict, round_num: int, match_idx: int, bas
     table (preserving the match's reported state). Threaded + best-effort; no-op if
     we have no stored DMs for this round or it's a bye. Called when an organizer
     changes a match's table after pairings have been DM'd."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     info = event.get('discord_pairing_dms') or {}
     if info.get('round_num') != round_num:
         return
@@ -786,6 +803,8 @@ def dm_pairing_changed(event: dict, round_num: int, changed_pids, base_url: str 
     """A pairing edit changed these players' opponent and/or table: ping each with a
     fresh DM showing their new pairing, supersede their now-stale pairing DM, and
     re-track the new message. Background thread, best-effort."""
+    if is_demo(event):
+        return   # #66: demo events send nothing
     threading.Thread(target=_dm_pairing_changed,
                      args=(event, round_num, list(changed_pids), base_url), daemon=True).start()
 

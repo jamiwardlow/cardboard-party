@@ -603,15 +603,14 @@ def _my_open_match(e, rounds, uid):
 
 @events_bp.route('/api/events', methods=['GET'])
 def api_list_events():
-    # Test-mode events stay out of public discovery — only their owner (and global
-    # admins) see them listed, so organizers can rehearse setup without publishing
-    # fake events to players.
+    # Test-mode events stay out of public discovery (only their owner and global
+    # admins see them listed); demo events never list (#66). See listable().
     user  = get_current_user()
     uid   = user['id'] if user else None
     admin = bool(uid) and is_admin(uid)
     events = []
     for e in list_events():
-        if e.get('test_mode') and not admin and e.get('owner_id') != uid:
+        if not event_queries.listable(e, uid, admin):
             continue
         rounds = e.get('rounds') or []
         # Don't leak delayed pairings here either — hide the latest round from
@@ -692,6 +691,8 @@ def api_create_event():
         'brand_image_url':    '',
         'brand_image_object': '',
     }
+    if get_user_profile(user['id']).get('demo'):
+        event['demo'] = True   # #66: a demo account's events are demo events
     eid = create_event(event)
     event['id'] = eid
     return jsonify(event), 201

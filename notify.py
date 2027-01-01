@@ -84,7 +84,11 @@ def _send_discord(recipient, payload):
 SENDERS = {'discord': _send_discord, 'email': _send_email}
 
 
-def notify(recipients, category: str, payload: dict) -> list:
+def notify(recipients, category: str, payload: dict, event=None) -> list:
+    """`event`, when the message is about one: a demo event (#66) sends nothing."""
+    from event_state import is_demo
+    if is_demo(event):
+        return [{} for _ in recipients]
     if category not in CATEGORIES:
         raise ValueError(f'unknown notification category: {category}')
     results = []
