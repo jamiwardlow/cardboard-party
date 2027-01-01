@@ -20,6 +20,14 @@ def _no_real_firestore(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_blocks_by_default(monkeypatch):
+    # Signed-in views look up the viewer's block list (#54). Default to none so tests
+    # that don't care about blocking need not patch it; tests that do patch it.
+    import event_view
+    monkeypatch.setattr(event_view, 'get_user_profile', lambda uid: {})
+
+
+@pytest.fixture(autouse=True)
 def _no_firestore_nav_check(monkeypatch):
     # The inject_globals context processor calls has_public_decklists() on every
     # render, which scans Firestore. CI has no credentials, so stub it out.

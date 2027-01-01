@@ -72,6 +72,36 @@ def players_missing_discord_handle(event: dict) -> bool:
                for p in event.get('players', []) if not p.get('dropped'))
 
 
+BLOCKED_NAME = 'Blocked user'
+
+
+def viewer_blocked_ids(current_user: dict | None) -> set:
+    """Account ids the viewer has blocked (#54); empty when signed out."""
+    if not current_user:
+        return set()
+    return set(get_user_profile(current_user['id']).get('blocked_ids') or [])
+
+
+def mask_blocked(e: dict, blocked: set) -> None:
+    """Show the viewer's blocked players as "Blocked user" with no avatar, handle or
+    deck. Ids, pairings and standings order are untouched; only display fields change."""
+    if not blocked:
+        return
+    hidden = set()
+    for p in e.get('players', []):
+        if p.get('google_id') in blocked:
+            hidden.add(p['id'])
+            p.update(name=BLOCKED_NAME, discord='', picture='', blocked=True,
+                     has_decklist=False, decklist_status=None)
+            p.pop('decklist', None)
+    for s in [*e.get('standings', []), *(s for r in e.get('round_standings', []) for s in r)]:
+        if s.get('id') in hidden:
+            s['name'] = BLOCKED_NAME
+    for w in e.get('waitlist') or []:
+        if w.get('google_id') in blocked:
+            w.update(name=BLOCKED_NAME, discord='')
+
+
 def _standings(players: list[dict], rounds: list) -> list[dict]:
     standings = final_standings(compute_standings(players, rounds), rounds)
     for s in standings:
@@ -133,4 +163,5 @@ def build_event_view(event: dict, current_user: dict | None = None) -> dict:
     e['round_standings'] = [] if e.get('standings_hidden') else [
         _standings(e['players'], e['rounds'][:i + 1]) for i in range(len(e['rounds']) - 1)]
     redact_players(e)
+    mask_blocked(e, viewer_blocked_ids(current_user))
     return e
