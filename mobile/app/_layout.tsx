@@ -1,8 +1,10 @@
 import { Archivo_400Regular, Archivo_700Bold, useFonts as useArchivo } from '@expo-google-fonts/archivo';
 import { GrenzeGotisch_800ExtraBold } from '@expo-google-fonts/grenze-gotisch';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { loadToken, setOnUnauthorized } from '../lib/auth';
 import { initSentry, wrap } from '../lib/sentry';
 import { colors, fonts } from '../lib/theme';
 
@@ -10,6 +12,11 @@ initSentry();
 
 function RootLayout() {
   const [loaded] = useArchivo({ Archivo_400Regular, Archivo_700Bold, GrenzeGotisch_800ExtraBold, SpaceGrotesk_700Bold });
+  const router = useRouter();
+  useEffect(() => {
+    loadToken();
+    setOnUnauthorized(() => router.push('/sign-in')); // any 401: token is gone, ask again
+  }, [router]);
   if (!loaded) return null;
   return (
     <>
@@ -20,6 +27,8 @@ function RootLayout() {
       }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="events/[id]" options={{ title: 'Event' }} />
+        <Stack.Screen name="sign-in" options={{ presentation: 'formSheet', headerShown: false,
+          sheetAllowedDetents: [0.45], sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.bg2 } }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
       </Stack>
     </>
