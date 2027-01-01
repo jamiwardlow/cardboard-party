@@ -57,18 +57,22 @@ def _address(recipient: dict, channel: str):
 RESEND_URL = 'https://api.resend.com/emails'
 
 
-def _send_email(recipient, payload):
+def send_email(to: str, subject: str, html: str, text: str):
+    """Send one email via Resend. Returns Resend's JSON, or None if unset/failed."""
     import requests
     import emails
     from gcp_secrets import get_secret
     key = get_secret('RESEND_API_KEY')
     if not key:
         return None
-    m = payload['email']
     r = requests.post(RESEND_URL, timeout=10, headers={'Authorization': f'Bearer {key}'},
-                      json={'from': emails.FROM, 'to': [recipient['email']], 'subject': m['subject'],
-                            'html': m['html'], 'text': m['text']})
+                      json={'from': emails.FROM, 'to': [to], 'subject': subject,
+                            'html': html, 'text': text})
     return r.json() if r.ok else None
+
+
+def _send_email(recipient, payload):
+    return send_email(recipient['email'], **payload['email'])
 
 
 def _send_discord(recipient, payload):

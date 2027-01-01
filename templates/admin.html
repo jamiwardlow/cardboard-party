@@ -40,12 +40,36 @@
     <button class="btn btn-sm" onclick="addAdmin()">Add</button>
   </div>
   <div id="admin-msg" style="font-size:0.85rem;margin-top:0.5rem"></div>
+
+  <h2>Open reports</h2>
+  <ul id="report-list" class="player-list"><li class="text-muted">Loading…</li></ul>
 </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
+async function loadReports() {
+  const list = document.getElementById('report-list');
+  const res = await fetch('/api/admin/reports');
+  if (!res.ok) { list.innerHTML = '<li class="text-muted">Couldn’t load reports.</li>'; return; }
+  const { reports } = await res.json();
+  list.innerHTML = reports.length ? reports.map(r => `
+    <li>
+      <span class="player-name">${escapeHtml(r.target_type)}: ${escapeHtml(r.target_label || r.target_id)}</span>
+      <span class="player-discord">${escapeHtml(r.reason)}${r.note ? ' · ' + escapeHtml(r.note) : ''}
+        · ${escapeHtml(new Date(r.created_at).toLocaleString())} · id ${escapeHtml(r.target_id)}</span>
+      <button class="btn btn-sm" data-id="${escapeHtml(r.id)}" onclick="dismissReport(this.dataset.id)">Dismiss</button>
+    </li>`).join('') : '<li class="text-muted">No open reports.</li>';
+}
+
+async function dismissReport(id) {
+  const res = await fetch(`/api/admin/reports/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });
+  if (res.ok) loadReports();
+  else alert((await res.json()).error || 'Failed to dismiss report.');
+}
+loadReports();
+
 async function addAdmin() {
   const email = document.getElementById('new-admin-email').value.trim();
   const msg   = document.getElementById('admin-msg');

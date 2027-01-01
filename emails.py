@@ -9,6 +9,7 @@ from html import escape
 from discord_notify import fmt_time
 
 FROM = 'Cardboard Party <noreply@mail.cardboardparty.gg>'
+SUPPORT = 'support@cardboardparty.gg'
 
 _FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@800'
           '&family=Space+Grotesk:wght@700&family=Archivo:wght@400;600&display=swap" rel="stylesheet">')
@@ -79,3 +80,15 @@ def registration_confirmation(event: dict, event_url: str) -> dict:
             + f'{drop_url}\n\n--\nCardboard Party · cardboardparty.gg\n'
             "You got this because you registered for this event. It's a one-off receipt, not a mailing list.")
     return {'subject': subject, 'html': html, 'text': text}
+
+
+def report_notice(report: dict, admin_url: str) -> dict:
+    """Plain notice to the support address for a new report (#53)."""
+    rows = [('Target', f"{report['target_type']}: {report.get('target_label') or ''} ({report['target_id']})"),
+            ('Reason', report['reason']), ('Note', report.get('note') or '—'),
+            ('Reporter', report['reporter_id'])]
+    text = ''.join(f'{k}: {v}\n' for k, v in rows) + f'\nReview it: {admin_url}\n'
+    html = ('<table>' + ''.join(f'<tr><td><b>{k}</b></td><td>{escape(v)}</td></tr>' for k, v in rows)
+            + f'</table><p><a href="{escape(admin_url)}">Open the reports queue</a></p>')
+    return {'subject': f"New report: {report['target_type']} ({report['reason']})",
+            'html': html, 'text': text}
