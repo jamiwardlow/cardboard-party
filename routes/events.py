@@ -644,6 +644,30 @@ def api_list_events():
         events.append(slim)
     return jsonify(events)
 
+@events_bp.route('/api/me/events', methods=['GET'])
+def api_my_events():
+    """The caller's events (#50): current ones grouped by role (an event can be in
+    more than one group), past ones as one paged list (`past_offset`, `past_limit`)."""
+    user = get_current_user()
+    if not user:
+        return jsonify({'error': 'Not signed in.'}), 401
+    try:
+        offset = max(0, int(request.args.get('past_offset', 0)))
+        limit  = min(50, max(1, int(request.args.get('past_limit', 20))))
+    except ValueError:
+        return jsonify({'error': 'past_offset and past_limit must be integers.'}), 400
+    current, past = event_queries.events_for_user(user['id'])
+    current = [build_event_view(e, user) for e in current]
+    page = [build_event_view(e, user) for e in past[offset:offset + limit]]
+    return jsonify({
+        'playing':    [e for e in current if 'playing' in e['my_roles']],
+        'waitlisted': [e for e in current if 'waitlisted' in e['my_roles']],
+        'running':    [e for e in current if 'running' in e['my_roles']],
+        'past':       page,
+        'past_total': len(past),
+        'past_next_offset': offset + limit if offset + limit < len(past) else None,
+    })
+
 @events_bp.route('/api/events', methods=['POST'])
 @login_required
 def api_create_event():

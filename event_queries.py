@@ -9,6 +9,8 @@ Callers should import from here rather than calling list_events() directly with
 inline filters.
 """
 from db import list_events
+import datetime
+
 from event_state import self_registration_blocked, is_full, event_complete
 
 
@@ -86,3 +88,43 @@ def with_standings(limit: int = 25) -> list[dict]:
     out = [e for e in list_events() if e.get('rounds') and not e.get('test_mode')]
     out.sort(key=lambda e: e.get('date', ''), reverse=True)
     return out[:limit]
+
+
+def my_roles(event: dict, uid: str) -> list[str]:
+    """The caller's roles in an event: 'playing', 'waitlisted' and/or 'running'."""
+    roles = []
+    if any(p.get('google_id') == uid for p in event.get('players') or []):
+        roles.append('playing')
+    if any(w.get('google_id') == uid and w.get('status') == 'waitlisted'
+           for w in event.get('waitlist') or []):
+        roles.append('waitlisted')
+    if uid == event.get('owner_id') or uid in (event.get('co_organizer_ids') or []):
+        roles.append('running')
+    return roles
+
+
+def is_past(event: dict) -> bool:
+    """Finished, or its date has gone by without a round ever being paired
+    (a league that started on a past date but is still running is not past)."""
+    if event_complete(event):
+        return True
+    date = (event.get('date') or '')[:10]
+    return not event.get('rounds') and bool(date) and date < datetime.date.today().isoformat()
+
+
+def events_for_user(uid: str) -> tuple[list[dict], list[dict]]:
+    """(current, past) events the user plays in, is waitlisted for or runs; each
+    gets `my_roles`. Current: in-progress first, then soonest. Past: newest first,
+    and a waitlist place on a past event doesn't count."""
+    current, past = [], []
+    for e in list_events():
+        roles = my_roles(e, uid)
+        if is_past(e):
+            roles = [r for r in roles if r != 'waitlisted']
+            if roles:
+                past.append({**e, 'my_roles': roles})
+        elif roles:
+            current.append({**e, 'my_roles': roles})
+    current.sort(key=lambda e: (not e.get('rounds'), e.get('date', '')))
+    past.sort(key=lambda e: e.get('date', ''), reverse=True)
+    return current, past
