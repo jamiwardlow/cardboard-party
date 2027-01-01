@@ -319,6 +319,8 @@ and falls back to Secret Manager in production. All fetched values are `@lru_cac
 | `MOXFIELD_USER_AGENT` | Moxfield deck import (`decklist.py`) |
 | `MAPS_API_KEY` | Google Maps autocomplete on event location field |
 | `RESEND_API_KEY` | Outbound email via Resend; sends from `noreply@mail.cardboardparty.gg` (DNS at GoDaddy). No code uses it yet |
+| `APPLE_CLIENT_ID` | Sign in with Apple: the **Services ID** (web). Login button hidden until all four Apple secrets exist |
+| `APPLE_TEAM_ID` / `APPLE_KEY_ID` / `APPLE_PRIVATE_KEY` | Sign in with Apple: Team ID, Key ID and the `.p8` key (PEM) that signs the ES256 client secret |
 
 - `GOOGLE_CLIENT_ID` stays in `app.yaml` env_variables — it's public (sent to browsers).
 - Discord prod uses command name `cparty`; staging uses `cpstaging` (set via
@@ -360,3 +362,16 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Sign in with Apple (web, #57)
+
+`GET /auth/login/apple` → Apple → `POST /auth/apple/callback` (form_post). Apple's callback is a cross-site POST, so
+state/nonce/`next` ride in a separate signed `SameSite=None; Secure` cookie, not the Lax session. Accounts are
+`apple:<sub>` with `apple_id`; auto-link into an existing account only on a verified, non-relay email. `apple_refresh_token`
+and `apple_client_id` are stored on the user and must never appear in an API response.
+
+Before launch (console steps only the owner can do, per environment):
+- Apple Developer: create a Services ID with return URL `https://<host>/auth/apple/callback`, plus a Sign in with Apple key (.p8); note Key ID and Team ID.
+- Add the four `APPLE_*` secrets to Secret Manager, then redeploy.
+- Register the mail sending domain (`mail.cardboardparty.gg`) with Apple's private email relay, or mail to relay addresses bounces.
+- Known gap: admins/co-organizers added by email (`pending:<email>`) never resolve for Apple private-relay addresses.

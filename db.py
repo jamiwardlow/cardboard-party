@@ -242,6 +242,10 @@ def find_user_by_google_sub(sub: str) -> dict | None:
     are keyed by the sub itself and have no google_sub field."""
     return _find_user_by('google_sub', sub)
 
+def find_user_by_apple_id(apple_id: str) -> dict | None:
+    """The account an Apple identity (`sub`) belongs to, or None."""
+    return _find_user_by('apple_id', apple_id)
+
 def _find_user_by(field: str, value: str) -> dict | None:
     docs = list(get_db().collection('users').where(
         filter=FieldFilter(field, '==', value)
@@ -378,7 +382,8 @@ def merge_profiles(source_id: str, target_id: str) -> dict:
         if changed:
             save_event(e['id'], {'players': e['players']})
     src, tgt = get_user_profile(source_id), get_user_profile(target_id)
-    fill = {k: src[k] for k in ('discord', 'discord_id', 'discord_picture',
+    fill = {k: src[k] for k in ('apple_id', 'apple_refresh_token', 'apple_client_id',
+                                'discord', 'discord_id', 'discord_picture',
                                 'google_picture', 'avatar_url', 'avatar_object',
                                 'email', 'about', 'pronouns', 'pronunciation', 'name')
             if src.get(k) and not tgt.get(k)}

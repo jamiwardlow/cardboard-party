@@ -127,7 +127,7 @@
 <div class="text-panel acct-panel" id="account-panel">
   <h2>Account</h2>
   <p class="field-help">Only you can see this.</p>
-  <div class="rowline"><div class="t">Google{% if google_id.startswith('discord:') %}<span class="pill off">Not linked</span>{% else %}<span class="pill live">Linked</span>{% endif %}<small>Signs you in</small></div></div>
+  <div class="rowline"><div class="t">Google{% if google_id.startswith(('discord:', 'apple:')) %}<span class="pill off">Not linked</span>{% else %}<span class="pill live">Linked</span>{% endif %}<small>Signs you in</small></div></div>
   <div class="rowline">
     {% if profile.discord_linked %}
     <div class="t">Discord<span class="pill live">Linked</span><small>{{ profile.discord }} · lets PartyBot recognise you</small></div>
@@ -159,7 +159,7 @@
         <input id="edit-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"
                onchange="openCropper(event)" hidden>
         <button id="remove-avatar-btn" class="btn-link{% if not profile.custom_avatar %} hidden{% endif %}" type="button"
-                onclick="removeAvatar()">{{ 'Remove custom picture' if google_id.startswith('discord:') else 'Use my Google picture' }}</button>
+                onclick="removeAvatar()">{{ 'Remove custom picture' if google_id.startswith(('discord:', 'apple:')) else 'Use my Google picture' }}</button>
         <div id="avatar-msg" class="field-help"></div>
       </div>
     </div>

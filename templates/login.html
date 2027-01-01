@@ -16,6 +16,9 @@
   {% if discord_enabled %}
   <a class="btn btn-hero" href="/auth/login/discord?next={{ next | urlencode }}">Continue with Discord</a>
   {% endif %}
+  {% if apple_enabled %}
+  <a class="btn" href="/auth/login/apple?next={{ next | urlencode }}">Continue with Apple</a>
+  {% endif %}
   <a class="btn" href="/auth/login/google?next={{ next | urlencode }}">Continue with Google</a>
 </div>
 </div>
