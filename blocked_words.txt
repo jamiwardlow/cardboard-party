@@ -1,0 +1,86 @@
+# Blocked words and phrases for free-text saves (issue #51). FIRST DRAFT — owner review.
+# One entry per line; '#' starts a comment. Matching is case-insensitive, NFKC-normalised
+# and whole-word only (a multi-word entry matches that exact word sequence), so list
+# each inflection you want caught (e.g. singular and plural).
+# Scope: slurs and hate terms only, not general profanity.
+
+# Racial / ethnic slurs
+nigger
+niggers
+nigga
+niggas
+nigguh
+negroid
+coon
+coons
+jigaboo
+jigaboos
+porch monkey
+porch monkeys
+spic
+spics
+spick
+spicks
+wetback
+wetbacks
+beaner
+beaners
+chink
+chinks
+gook
+gooks
+zipperhead
+zipperheads
+slant eye
+slant eyes
+raghead
+ragheads
+towelhead
+towelheads
+sand nigger
+sand niggers
+paki
+pakis
+kike
+kikes
+yid
+yids
+kaffir
+kaffirs
+kafir
+gyppo
+gyppos
+pikey
+pikeys
+redskin
+redskins
+squaw
+abo
+abos
+
+# Anti-LGBTQ slurs
+fag
+fags
+faggot
+faggots
+fagot
+dyke
+dykes
+tranny
+trannies
+shemale
+shemales
+
+# Ableist slurs
+retard
+retards
+retarded
+
+# Hate slogans and symbols in text
+heil hitler
+sieg heil
+white power
+1488
+14 88
+gas the jews
+kill all jews

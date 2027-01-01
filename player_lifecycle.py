@@ -16,6 +16,7 @@ import datetime
 import random
 import uuid
 
+from blocked_words import blocked_word_error
 from db import get_event, save_event, set_player_dropped
 from event_state import MAX_TABLE
 from event_state import (
@@ -43,6 +44,9 @@ def register_player(event_id: str, *, name: str, google_id=None, discord: str = 
                     entry_code: str = '') -> tuple:
     """Validate and register a player. Re-activates dropped entries in place.
     Returns (player_dict, None) or (None, error_str)."""
+    bad = blocked_word_error(name, 'Display name')
+    if bad:
+        return None, bad
     e = get_event(event_id)
     if not e:
         return None, 'That event no longer exists.'
@@ -116,6 +120,9 @@ def join_waitlist(event_id: str, *, google_id: str = None, discord_id: str = Non
                   entry_code: str = '', extra_fields: dict = None) -> tuple:
     """Validate and add a player to the waitlist.
     Returns ({'position': int}, None) or (None, error_str)."""
+    bad = blocked_word_error(name, 'Display name')
+    if bad:
+        return None, bad
     e = get_event(event_id)
     if not e:
         return None, 'That event no longer exists.'
@@ -179,6 +186,9 @@ def add_player(event: dict, *, name: str, google_id=None, discord: str = '',
     Returns (player_dict, None), ({'waitlisted': True, 'name': ...}, None),
     or (None, error_str). Caller resolves google_id -> trusted name/discord/
     email from the user directory before calling."""
+    bad = blocked_word_error(name, 'Display name')
+    if bad:
+        return None, bad
     if google_id and any(p.get('google_id') == google_id for p in event['players']):
         return None, 'That player is already in this event'
     if is_full(event):

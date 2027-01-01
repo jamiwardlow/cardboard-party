@@ -10,6 +10,7 @@ Returns (cleaned, errors) where errors maps field name → error message string.
 
 import datetime
 from urllib.parse import urlparse
+from blocked_words import blocked_word_error
 from decklist import VALIDATION_FORMATS
 from event_state import MAX_TABLE, decklists_allowed
 
@@ -21,6 +22,10 @@ PROXY_POLICIES = ('unlimited', 'limited', 'custom')
 BEST_OF_OPTIONS = (1, 3)
 COMMS_FIELDS = ('rules', 'schedule', 'prizes', 'contact')
 COMMS_MAX = 5000
+# Free text other people see; location is deliberately not filtered (#51).
+FREE_TEXT_FIELDS = ('name', 'game', 'event_type', 'format', 'description', 'entry_cost',
+                    'drop_policy_text', 'refund_policy_text', 'rules', 'schedule', 'prizes',
+                    'contact', 'decklist_visibility_note', 'proxy_note', 'brand_text')
 
 
 def clean_tags(raw) -> list:
@@ -273,5 +278,14 @@ def clean_event_fields(raw: dict, partial: bool = False) -> tuple[dict, dict]:
     if (c.get('requires_decklists', True) and c.get('closed_decklists') and _has('decklist_visibility_note')
             and not c.get('decklist_visibility_note', '').strip()):
         errors['decklist_visibility_note'] = 'Tell players when closed decklists will become public'
+
+    for field in FREE_TEXT_FIELDS:
+        label = 'Event name' if field == 'name' else field.replace('_', ' ').capitalize()
+        bad = field in c and blocked_word_error(c[field], label)
+        if bad:
+            errors[field] = bad
+    bad = blocked_word_error(' / '.join(c.get('table_labels', {}).values()), 'Table labels')
+    if bad:
+        errors['table_labels'] = bad
 
     return c, errors
