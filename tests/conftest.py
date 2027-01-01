@@ -35,6 +35,14 @@ def _session_users_exist(monkeypatch):
     monkeypatch.setattr(routes.auth, 'user_exists', lambda uid: True)
 
 
+@pytest.fixture(autouse=True)
+def _terms_already_accepted(monkeypatch):
+    # The web Terms gate (#52) would redirect every seeded session; tests of the
+    # gate itself override this.
+    import routes.auth
+    monkeypatch.setattr(routes.auth, 'terms_accepted', lambda uid: True)
+
+
 @pytest.fixture()
 def token_store(monkeypatch):
     """In-memory auth_tokens collection: {token_hash: record}."""
