@@ -18,6 +18,11 @@ MAX_TABLE = 999
 NO_DECKLIST_FORMATS = {'limited', 'draft', 'sealed'}
 
 
+def is_demo(event) -> bool:
+    """A demo event (#66): hidden from public lists and never sends anything outbound."""
+    return bool(event and event.get('demo'))
+
+
 def decklists_allowed(fmt) -> bool:
     return str(fmt or '').strip().lower() not in NO_DECKLIST_FORMATS
 

@@ -11,7 +11,7 @@ inline filters.
 from db import list_events
 import datetime
 
-from event_state import self_registration_blocked, is_full, event_complete
+from event_state import self_registration_blocked, is_full, event_complete, is_demo
 
 
 # ── Predicates ────────────────────────────────────────────────────────────────
@@ -20,7 +20,7 @@ def is_decklist_public(event: dict) -> bool:
     """True when this event's decklists are publicly visible:
     requires_decklists is set, and either the event is complete or decklists have
     been explicitly released (but not still closed without a release)."""
-    if not event.get('requires_decklists'):
+    if not event.get('requires_decklists') or is_demo(event):
         return False
     closed = bool(event.get('closed_decklists'))
     released = bool(event.get('decklists_released'))
@@ -60,7 +60,7 @@ def registerable_for_discord(owner_gid: str = None, include_full: bool = False,
     for e in list_events():
         if owner_gid and e.get('owner_id') != owner_gid:
             continue
-        if e.get('test_mode') or e.get('entry_code'):
+        if e.get('test_mode') or e.get('entry_code') or is_demo(e):
             continue
         if self_registration_blocked(e):
             continue
@@ -77,7 +77,7 @@ def linkable_for_discord(owner_gid: str = None, limit: int = 25) -> list[dict]:
     `owner_gid` restricts to events owned by that organizer.
     """
     out = [e for e in list_events()
-           if not e.get('test_mode')
+           if not e.get('test_mode') and not is_demo(e)
            and (not owner_gid or e.get('owner_id') == owner_gid)]
     out.sort(key=lambda e: e.get('date', ''), reverse=True)
     return out[:limit]
@@ -85,7 +85,7 @@ def linkable_for_discord(owner_gid: str = None, limit: int = 25) -> list[dict]:
 
 def with_standings(limit: int = 25) -> list[dict]:
     """Non-test events that have at least one round (i.e. have standings); newest first."""
-    out = [e for e in list_events() if e.get('rounds') and not e.get('test_mode')]
+    out = [e for e in list_events() if e.get('rounds') and not e.get('test_mode') and not is_demo(e)]
     out.sort(key=lambda e: e.get('date', ''), reverse=True)
     return out[:limit]
 
@@ -101,6 +101,15 @@ def my_roles(event: dict, uid: str) -> list[str]:
     if uid == event.get('owner_id') or uid in (event.get('co_organizer_ids') or []):
         roles.append('running')
     return roles
+
+
+def listable(event: dict, uid: str = None, admin: bool = False) -> bool:
+    """Whether an event shows in the public listing (/api/events, and so "near me"):
+    never a demo event (reachable by link only); a test-mode event only for its owner
+    and global admins."""
+    if is_demo(event):
+        return False
+    return not event.get('test_mode') or admin or event.get('owner_id') == uid
 
 
 def is_past(event: dict) -> bool:

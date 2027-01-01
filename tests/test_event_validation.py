@@ -16,7 +16,8 @@ _MAX = 5000
 # ── Create event ─────────────────────────────────────────────────────────────
 
 def test_create_event_caps_description(auth_client):
-    with patch('routes.events.create_event', return_value='evt1'):
+    with patch('routes.events.create_event', return_value='evt1'), \
+         patch('routes.events.get_user_profile', return_value={}):
         resp = auth_client.post('/api/events', json={
             'name': 'Test Event',
             'description': _OVER,
@@ -26,7 +27,8 @@ def test_create_event_caps_description(auth_client):
 
 
 def test_create_event_caps_entry_cost(auth_client):
-    with patch('routes.events.create_event', return_value='evt1'):
+    with patch('routes.events.create_event', return_value='evt1'), \
+         patch('routes.events.get_user_profile', return_value={}):
         resp = auth_client.post('/api/events', json={
             'name': 'Test Event',
             'entry_cost': _OVER,

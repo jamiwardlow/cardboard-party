@@ -4,7 +4,7 @@ No Flask context: pure functions over plain dicts.
 """
 import discord_api
 from db import get_event, save_event
-from event_state import self_registration_blocked
+from event_state import self_registration_blocked, is_demo
 
 
 def registration_card_status(event: dict):
@@ -33,6 +33,8 @@ def announce_event_to_channel(event_id: str, channel_id: str, base_url: str, mes
     e = get_event(event_id)
     if not e:
         return None, False
+    if is_demo(e):
+        return e.get('name', 'the event'), False   # #66: demo events post nothing
     base = (base_url or '').rstrip('/')
     state, note = registration_card_status(e)
     embeds, components = discord_api.event_card(e, f'{base}/events/{event_id}', state, note)
@@ -56,7 +58,7 @@ def refresh_event_announcement(event: dict) -> None:
     current registration status (open / full / closed). Best-effort no-op when
     there's no card. `event` must reflect the current players/registration."""
     ann = event.get('discord_announce') or {}
-    if not ann.get('message_id'):
+    if is_demo(event) or not ann.get('message_id'):
         return
     base = (ann.get('base_url') or '').rstrip('/')
     state, note = registration_card_status(event)
