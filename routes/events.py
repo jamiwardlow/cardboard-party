@@ -78,10 +78,8 @@ def _entry_code_error(event: dict, data: dict) -> str | None:
 
 
 def _dm_registration_confirmation(google_id: str, event: dict, event_id: str, host_url: str):
-    """Fire a Discord DM confirmation in a background thread if the user has a linked Discord ID."""
+    """Send the registration confirmation (Discord DM and/or email, per prefs) in a background thread."""
     did = get_user_profile(google_id).get('discord_id')
-    if not did:
-        return
     event_url = host_url.rstrip('/') + f'/events/{event_id}'
     threading.Thread(
         target=discord_api.dm_registration_confirmation,

@@ -79,9 +79,10 @@ def register_player_via_discord(event_id: str, discord_id: str, discord_name: st
     if err:
         return None, err
     event_name = e.get('name', 'the event')
-    refresh_event_announcement(get_event(event_id))
+    e = get_event(event_id) or e
+    refresh_event_announcement(e)
     _log_discord(event_id, player.get('name', ''), 'register', 'registered via Discord')
-    _dm_discord_reg_confirmation(discord_id, e, event_id, host_url)
+    _dm_discord_reg_confirmation(discord_id, e, event_id, host_url, google_id)
     return {'player': player, 'event_name': event_name}, None
 
 
@@ -190,12 +191,13 @@ def _log_discord(event_id: str, actor_name: str, action: str, detail: str = ''):
     add_event_log(event_id, {'at': now_iso(), 'action': action, 'detail': detail,
                              'actor_id': '', 'actor_name': actor_name or 'A Discord user'})
 
-def _dm_discord_reg_confirmation(discord_id: str, event: dict, event_id: str, host_url: str = ''):
-    """Fire a Discord DM confirmation for a Discord-button registration."""
+def _dm_discord_reg_confirmation(discord_id: str, event: dict, event_id: str, host_url: str = '',
+                                 google_id=None):
+    """Confirm a Discord-button registration (DM, plus email when the account has one)."""
     event_url = (host_url or '').rstrip('/') + f'/events/{event_id}'
     threading.Thread(
         target=discord_api.dm_registration_confirmation,
-        args=(discord_id, event, event_url),
+        args=(discord_id, event, event_url, google_id),
         daemon=True,
     ).start()
 

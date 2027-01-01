@@ -404,8 +404,12 @@ def _dm(category: str, discord_id, google_id=None, **discord):
     return r.get('discord')
 
 
-def dm_registration_confirmation(discord_id: str, event: dict, event_url: str, google_id=None):
-    """DM a player confirming their registration for an event. Best-effort."""
+def dm_registration_confirmation(discord_id: str, event: dict, event_url: str, google_id=None,
+                                 email=None):
+    """Confirm a registration: Discord DM plus the one confirmation email (#63), in a
+    single notify() call so each channel goes at most once. Best-effort."""
+    import emails
+    import notify
     meta = ' · '.join(x for x in (event.get('event_type'), event.get('date'),
                                    fmt_time(event.get('start_time')),
                                    event.get('format')) if x)
@@ -414,7 +418,9 @@ def dm_registration_confirmation(discord_id: str, event: dict, event_url: str, g
     components = [{'type': 1, 'components': [
         {'type': 2, 'style': STYLE_LINK, 'label': 'View event', 'url': event_url},
     ]}]
-    _dm('registration', discord_id, google_id, embeds=[embed], components=components)
+    notify.notify([{'google_id': google_id, 'discord_id': discord_id, 'email': email}], 'registration',
+                  {'discord': {'embeds': [embed], 'components': components},
+                   'email': emails.registration_confirmation(event, event_url)})
 
 
 def _round_end_unix(event: dict):
