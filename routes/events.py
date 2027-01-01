@@ -1892,8 +1892,8 @@ def api_remove_admin(admin_id):
 
 # ── Player profiles ────────────────────────────────────────────────────────────
 
-@events_bp.route('/players/<google_id>')
-def player_profile(google_id):
+def _player_profile_data(google_id):
+    """(profile, event_history) behind the player page and /api/players/<id>, or None if unknown."""
     all_events = event_queries.events_for_player(google_id)
     profile = None
     event_history = []
@@ -1956,7 +1956,7 @@ def player_profile(google_id):
         elif cur and cur['id'] == google_id:
             profile = {'name': cur.get('name', ''), 'discord': ''}
         else:
-            return 'Player not found', 404
+            return None
 
     # Merge with saved user profile (display name / discord edits)
     if saved.get('name'):
@@ -1971,7 +1971,15 @@ def player_profile(google_id):
     # "Link Discord" button on the edit screen (the handle is no longer free-text).
     profile['discord_linked'] = bool(saved.get('discord_id'))
     profile['custom_avatar'] = bool(saved.get('avatar_url'))
+    return profile, event_history
 
+
+@events_bp.route('/players/<google_id>')
+def player_profile(google_id):
+    data = _player_profile_data(google_id)
+    if not data:
+        return 'Player not found', 404
+    profile, event_history = data
     cur = get_current_user()
     return render_template('player.html',
         user=cur,
@@ -1983,6 +1991,28 @@ def player_profile(google_id):
         event_history=event_history,
         summary=profile_summary(event_history),
     )
+
+
+@events_bp.route('/api/players/<google_id>')
+def api_player_profile(google_id):
+    """Public profile: exactly what the player page shows anyone, nothing owner-only."""
+    data = _player_profile_data(google_id)
+    if not data:
+        return jsonify({'error': 'Player not found'}), 404
+    profile, event_history = data
+    discord = profile.get('discord') or ''
+    return jsonify({
+        'id': google_id,
+        'name': profile['name'],
+        'picture': profile['picture'],
+        'pronouns': profile['pronouns'],
+        'pronunciation': profile['pronunciation'],
+        'about': profile['about'],
+        # Same display rule as player.html: a value with a space is a display name, not a handle.
+        'discord': discord if ' ' not in discord else '',
+        'event_history': event_history,
+        'summary': profile_summary(event_history),
+    })
 
 
 # ── Result editing (organizer only) ───────────────────────────────────────────
