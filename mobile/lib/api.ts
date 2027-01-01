@@ -27,7 +27,10 @@ export async function fetchEvent(id: string, base = apiBase()): Promise<AppEvent
   return res.json();
 }
 
-export type Me = { signed_in: boolean; user?: { id: string; name?: string; email?: string; picture?: string } };
+export type Me = {
+  signed_in: boolean; user?: { id: string; name?: string; email?: string; picture?: string };
+  discord_linked?: boolean; discord_enabled?: boolean;
+};
 
 export async function fetchMe(base = apiBase()): Promise<Me> {
   const res = await apiFetch(`${base}/auth/me`);
@@ -50,4 +53,23 @@ export async function fetchPlayer(id: string, base = apiBase()): Promise<PlayerP
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${res.status}`);
   return res.json();
+}
+
+// GET /api/me/events (#50): current lists come in-progress first from the server.
+export type MyEvents = { playing: AppEvent[]; waitlisted: AppEvent[]; running: AppEvent[]; past: AppEvent[] };
+
+export async function fetchMyEvents(base = apiBase()): Promise<MyEvents> {
+  const res = await apiFetch(`${base}/api/me/events`);
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  return res.json();
+}
+
+// Multipart upload of a local image URI; returns the new avatar URL.
+export async function uploadAvatar(uri: string, base = apiBase()): Promise<string> {
+  const body = new FormData();
+  body.append('avatar', { uri, name: 'avatar.jpg', type: 'image/jpeg' } as unknown as Blob);
+  const res = await apiFetch(`${base}/api/profile/avatar`, { method: 'POST', body });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error ?? `API ${res.status}`);
+  return json.avatar_url;
 }

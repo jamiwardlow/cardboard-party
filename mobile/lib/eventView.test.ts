@@ -1,4 +1,4 @@
-import { EventDetail, bracketRoundName, eventStage, myMatch, seatGames, tableHeading } from './eventView';
+import { EventDetail, bracketRoundName, eventStage, myMatch, pinInProgress, seatGames, tableHeading } from './eventView';
 
 const ev = (o: Partial<EventDetail> = {}): EventDetail =>
   ({ id: 'e', name: 'E', players: [{ id: 'a', name: 'A', google_id: 'u1' }, { id: 'b', name: 'B' }], rounds: [], ...o });
@@ -25,4 +25,10 @@ test('labels and scores', () => {
   expect([seatGames(m, 'b'), seatGames(m, 'a')]).toEqual([2, 1]);
   expect(tableHeading(ev({ table_labels: { '3': 'Back' } }), m)).toBe('Table 3 · Back');
   expect(tableHeading(ev({ tables_enabled: true }), { ...m, table: null })).toBe('Table TBD');
+});
+
+test('in-progress events pin to the top, order otherwise kept', () => {
+  const open = [{ player1_id: 'a', player2_id: 'b' }];
+  const list = [ev({ id: 'x' }), ev({ id: 'live', rounds: [open], num_rounds: 1 }), ev({ id: 'y' })];
+  expect(pinInProgress(list).map((r) => [r.e.id, r.live])).toEqual([['live', true], ['x', false], ['y', false]]);
 });
