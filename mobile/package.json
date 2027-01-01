@@ -27,6 +27,7 @@
     "react-native-screens": "~4.31.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.2.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",

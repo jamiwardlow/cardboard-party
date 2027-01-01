@@ -1,16 +1,21 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { fetchEvent, fetchMe } from '../../lib/api';
-import { useToken } from '../../lib/auth';
+import { ActivityIndicator, Alert, AppState, Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { apiBase, fetchEvent, fetchMe, joinWaitlist, leaveWaitlist, register, unregister } from '../../lib/api';
+import { requireSignIn, useToken } from '../../lib/auth';
+import { Button } from '../../lib/Button';
+import { ResultSheet } from '../../lib/ResultSheet';
 import {
-  EventDetail, Match, SECTION_ORDER, Section, Standing, eventStage, isBracketRound, isDone, isDrawResult, myMatch, pct,
+  EventDetail, Match, SECTION_ORDER, Section, Standing, eventStage, isBracketRound, isDone, isDrawResult, myMatch, myPlayer, pct,
   roundLabel, seatGames, tableHeading,
 } from '../../lib/eventView';
 import { captureException } from '../../lib/sentry';
 import { colors, fonts, keyline, radius, type } from '../../lib/theme';
 
 const POLL_MS = 30_000;
+const DECK_STATUS: Record<string, string> = {
+  valid: 'Submitted · legal', warnings: 'Submitted · has warnings', errors: 'Submitted · has errors', none: 'Not submitted',
+};
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>{children}</View>;
@@ -81,7 +86,7 @@ function MatchRow({ e, m }: { e: EventDetail; m: Match }) {
   );
 }
 
-function YourMatch({ e, m }: { e: EventDetail; m: Match }) {
+function YourMatch({ e, m, onReport }: { e: EventDetail; m: Match; onReport: () => void }) {
   const pts = (id: string) => e.standings?.find((s) => s.id === id)?.points ?? 0;
   const [a, b] = [pts(m.player1_id), pts(m.player2_id)];
   return (
@@ -94,6 +99,7 @@ function YourMatch({ e, m }: { e: EventDetail; m: Match }) {
         <Name e={e} id={m.player2_id} bold />
       </View>
       {!e.standings_hidden && <Muted>{a === b ? `Both on ${a} pts` : `${a} vs ${b} pts`}</Muted>}
+      <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title="Report result" onPress={onReport} /></View>
     </Box>
   );
 }
@@ -127,6 +133,10 @@ export default function EventScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [uid, setUid] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null); // null = latest round
+  const [reporting, setReporting] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrolled = useRef(false);
 
@@ -148,6 +158,19 @@ export default function EventScreen() {
     const t = setInterval(() => { if (AppState.currentState === 'active') load(); }, POLL_MS);
     return () => clearInterval(t);
   }, [stage, load]));
+
+  // Register / withdraw / waitlist: on failure keep the entry code and show the error next to the button.
+  const act = async (fn: () => Promise<unknown>) => {
+    if (!requireSignIn(router)) return;
+    setBusy(true);
+    setActionError(null);
+    try { await fn(); setCode(''); await load(); } catch (err) { setActionError(err instanceof Error ? err.message : String(err)); }
+    setBusy(false);
+  };
+  const withdraw = () => Alert.alert('Withdraw from this event?', undefined, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Withdraw', style: 'destructive', onPress: () => act(() => unregister(id)) },
+  ]);
 
   const refresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
@@ -174,6 +197,35 @@ export default function EventScreen() {
   const shownRound = picked ?? swissIdx[swissIdx.length - 1];
   const mine = myMatch(e, uid);
   const active = e.players.filter((p) => !p.dropped);
+  const me = myPlayer(e, uid);
+
+  // What the viewer can do about their place in the event; null when nothing applies.
+  const canJoin = stage === 'notstarted' && !me && !e.my_waitlist;
+  const actions = canJoin || me || e.my_waitlist ? (
+    <Box hero={canJoin}>
+      {canJoin && e.entry_code_required && (
+        <TextInput value={code} onChangeText={setCode} placeholder="Entry code" placeholderTextColor={colors.muted}
+          autoCapitalize="none" autoCorrect={false}
+          style={[type.body, { borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.bg3, padding: 10, marginBottom: 10 }]} />
+      )}
+      {me && <Text style={[type.body, { marginBottom: 10 }]}>You're registered as {me.name}.</Text>}
+      {canJoin && e.is_full && <Text style={[type.body, { marginBottom: 10 }]}>This event is full.</Text>}
+      {me && e.requires_decklists && (
+        <View style={{ marginBottom: 10 }}>
+          <Text style={type.body}>Decklist: {DECK_STATUS[me.decklist_status ?? (me.has_decklist ? 'valid' : 'none')] ?? 'Submitted'}</Text>
+          <Text accessibilityRole="link" onPress={() => Linking.openURL(`${apiBase()}/events/${encodeURIComponent(id)}`)}
+            style={[type.body, { color: colors.violetText, textDecorationLine: 'underline' }]}>Submit or edit on the web</Text>
+        </View>
+      )}
+      <View style={{ alignSelf: 'flex-start' }}>
+        {canJoin && !e.is_full && <Button hero title="Register" disabled={busy} onPress={() => act(() => register(id, code))} />}
+        {canJoin && e.is_full && <Button hero title="Join waitlist" disabled={busy} onPress={() => act(() => joinWaitlist(id, code))} />}
+        {me && stage !== 'completed' && <Button danger title="Withdraw" disabled={busy} onPress={withdraw} />}
+        {e.my_waitlist && <Button danger title="Leave waitlist" disabled={busy} onPress={() => act(() => leaveWaitlist(id))} />}
+      </View>
+      {actionError && <Text style={[type.body, { color: colors.danger, marginTop: 8 }]}>{actionError}</Text>}
+    </Box>
+  ) : null;
 
   const onLayout = (s: Section) => (ev: { nativeEvent: { layout: { y: number } } }) => {
     if (section === s && !scrolled.current) {
@@ -215,7 +267,7 @@ export default function EventScreen() {
     rounds: swissIdx.length ? (
       <>
         <Heading>{picked == null && stage === 'inprogress' ? 'Current round' : 'Rounds'}</Heading>
-        {mine && picked == null && <YourMatch e={e} m={mine} />}
+        {mine && picked == null && <YourMatch e={e} m={mine} onReport={() => setReporting(true)} />}
         {swissIdx.length > 1 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
             {swissIdx.map((i) => (
@@ -259,7 +311,11 @@ export default function EventScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.matcha} />}>
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 24, color: colors.text }}>{e.name}</Text>
       {failed && <Muted>Couldn't refresh — showing the last loaded data.</Muted>}
+      <View style={{ marginTop: 12 }}>{actions}</View>
       {order.map((s) => blocks[s] && <View key={s} onLayout={onLayout(s)}>{blocks[s]}</View>)}
+      {reporting && mine && (
+        <ResultSheet e={e} m={mine} onClose={() => setReporting(false)} onDone={() => { setReporting(false); load(); }} />
+      )}
     </ScrollView>
   );
 }
