@@ -79,6 +79,10 @@ python register_commands.py
 
 # Seed staging Firestore with sample events (safe — refuses to run against prod)
 GOOGLE_CLOUD_PROJECT=cardboard-party-staging python seed_staging.py
+
+# Reset the App Review demo world (demo-reviewer + 3 demo events; #67). Idempotent,
+# touches only demo docs. --project is required: staging first, prod right before each App Store submission
+python seed_demo.py --project=cardboard-party-staging
 ```
 
 There is **no linter or build step**. The app runs directly from source.
@@ -319,6 +323,7 @@ and falls back to Secret Manager in production. All fetched values are `@lru_cac
 | `MOXFIELD_USER_AGENT` | Moxfield deck import (`decklist.py`) |
 | `MAPS_API_KEY` | Google Maps autocomplete on event location field |
 | `RESEND_API_KEY` | Outbound email via Resend; sends from `noreply@mail.cardboardparty.gg` (DNS at GoDaddy). No code uses it yet |
+| `DEMO_ACCOUNT_PASSWORD` | App Review sign-in: `POST /api/auth/demo` (username + this password, `demo: true` accounts only, 5/min per IP). Unset → 404 |
 | `APPLE_CLIENT_ID` | Sign in with Apple: the **Services ID** (web). Login button hidden until all four Apple secrets exist |
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` / `APPLE_PRIVATE_KEY` | Sign in with Apple: Team ID, Key ID and the `.p8` key (PEM) that signs the ES256 client secret |
 
