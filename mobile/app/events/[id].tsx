@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
-import { apiBase, fetchEvent, fetchMe, joinWaitlist, leaveWaitlist, register, unregister } from '../../lib/api';
+import { ActionSheetIOS, ActivityIndicator, Alert, AppState, Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { apiBase, deleteEvent, fetchEvent, fetchMe, joinWaitlist, leaveWaitlist, register, unregister } from '../../lib/api';
 import { requireSignIn, useToken } from '../../lib/auth';
 import { Button } from '../../lib/Button';
 import { ResultSheet } from '../../lib/ResultSheet';
@@ -145,7 +145,7 @@ export default function EventScreen() {
     setFailed(true);
   }), [id]);
 
-  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load])); // also picks up edits from the event-form modal
   useEffect(() => {
     if (!token) { setUid(null); return; }
     fetchMe().then((m) => setUid(m.user?.id ?? null), () => {});
@@ -171,6 +171,23 @@ export default function EventScreen() {
     { text: 'Cancel', style: 'cancel' },
     { text: 'Withdraw', style: 'destructive', onPress: () => act(() => unregister(id)) },
   ]);
+
+  // Organizer menu (#77): core edits in-app, the rest on the web.
+  const confirmDelete = () => Alert.alert('Delete this event?', 'Players, rounds and results are removed for good.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: async () => {
+      try { await deleteEvent(id); router.back(); }
+      catch (err) { Alert.alert("Couldn't delete", err instanceof Error ? err.message : String(err)); }
+    } },
+  ]);
+  const manage = () => ActionSheetIOS.showActionSheetWithOptions(
+    { options: ['Edit event', 'More settings on web', 'Delete event', 'Cancel'], destructiveButtonIndex: 2, cancelButtonIndex: 3 },
+    (i) => {
+      if (i === 0) router.push({ pathname: '/event-form', params: { id } });
+      if (i === 1) Linking.openURL(`${apiBase()}/events/${encodeURIComponent(id)}/edit`);
+      if (i === 2) confirmDelete();
+    },
+  );
 
   const refresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
@@ -309,7 +326,10 @@ export default function EventScreen() {
   return (
     <ScrollView ref={scroll} contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.matcha} />}>
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 24, color: colors.text }}>{e.name}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+        <Text style={{ flex: 1, fontFamily: fonts.bodyBold, fontSize: 24, color: colors.text }}>{e.name}</Text>
+        {e.can_manage && <Button title="Manage" onPress={manage} />}
+      </View>
       {failed && <Muted>Couldn't refresh — showing the last loaded data.</Muted>}
       <View style={{ marginTop: 12 }}>{actions}</View>
       {order.map((s) => blocks[s] && <View key={s} onLayout={onLayout(s)}>{blocks[s]}</View>)}

@@ -1,6 +1,6 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { fetchMyEvents, MyEvents } from '../../lib/api';
 import { Card, Chip } from '../../lib/EventCard';
 import { pinInProgress } from '../../lib/eventView';
@@ -47,9 +47,8 @@ function List() {
         <Chip label="Playing" on={seg !== 'running'} onPress={() => setSeg('playing')} />
         <Chip label="Running" on={seg === 'running'} onPress={() => setSeg('running')} />
         {seg === 'running' && (
-          // Placeholder until the organizer create flow lands (its own ticket).
           <Pressable accessibilityRole="button" accessibilityLabel="Create event" hitSlop={8}
-            onPress={() => Alert.alert('Create event', 'Coming soon to the app. For now, create events on the web.')}
+            onPress={() => router.push('/event-form')}
             style={({ pressed }) => ({ marginLeft: 'auto', width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
               backgroundColor: pressed ? colors.matcha : colors.keylineRing, borderWidth: 2, borderColor: colors.ink })}>
             <Text style={{ fontFamily: fonts.label, fontSize: 22, lineHeight: 26, color: colors.onFill }}>+</Text>

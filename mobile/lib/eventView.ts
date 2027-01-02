@@ -21,7 +21,7 @@ export type EventDetail = {
   my_waitlist?: { status: string; position: number; total: number } | null; waitlist_count?: number;
   owner_name?: string; date?: string; start_time?: string; location?: string; format?: string; game?: string;
   event_type?: string; registration_cap?: number | null; entry_cost?: string; description?: string;
-  is_full?: boolean; entry_code_required?: boolean; best_of?: number; advanced?: boolean;
+  is_full?: boolean; entry_code_required?: boolean; best_of?: number; advanced?: boolean; can_manage?: boolean;
   intentional_draws_frowned?: boolean; requires_decklists?: boolean;
 };
 

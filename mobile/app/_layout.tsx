@@ -32,6 +32,7 @@ function RootLayout() {
         <Stack.Screen name="legal" options={{ title: 'Legal' }} />
         <Stack.Screen name="sign-in" options={{ presentation: 'formSheet', headerShown: false,
           sheetAllowedDetents: [0.45], sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.bg2 } }} />
+        <Stack.Screen name="event-form" options={{ title: 'Event' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Not found' }} />
       </Stack>
     </>
