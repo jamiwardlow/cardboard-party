@@ -89,6 +89,10 @@ const post = (path: string, body: object = {}) => send('POST', path, body);
 export const deleteAccount = () => send('DELETE', '/api/account', { confirm: 'DELETE' });
 
 const ev = (id: string) => `/api/events/${encodeURIComponent(id)}`;
+// Organizer CRUD (#77). A 400's `error` is the first validation message; EventForm maps it to a field.
+export const createEvent = (body: object): Promise<{ id: string }> => send('POST', '/api/events', body);
+export const updateEvent = (id: string, body: object) => send('PUT', ev(id), body);
+export const deleteEvent = (id: string) => send('DELETE', ev(id));
 export const register = (id: string, entry_code = '') => post(`${ev(id)}/register`, { entry_code });
 export const unregister = (id: string) => post(`${ev(id)}/unregister`);
 export const joinWaitlist = (id: string, entry_code = '') => post(`${ev(id)}/waitlist`, { entry_code });
