@@ -611,6 +611,24 @@ async function sendAnnounce() {
   document.getElementById('dc-msg').textContent = res.ok ? '✓ Posted to Discord.' : (d.error || 'Could not post.');
 }
 
+async function sendPlayerAnnouncement() {
+  const box = document.getElementById('player-announce-msg');
+  const status = document.getElementById('player-announce-status');
+  const btn = document.getElementById('btn-player-announce');
+  const message = box.value.trim();
+  if (!message) return;
+  btn.disabled = true;
+  const res = await fetch(`/api/events/${EVENT_ID}/announce`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ message }),
+  });
+  const d = await res.json().catch(() => ({}));
+  btn.disabled = false;
+  if (res.ok) box.value = '';
+  status.textContent = res.ok ? '✓ Sent to players.'
+    : res.status === 429 ? 'Too many announcements for this event. Try again later.'
+    : (d.error || 'Could not send.');
+}
+
 async function unlinkDiscord() {
   if (!await confirmDialog('Disconnect Discord? The event role (if any) is removed and pairings '
       + 'stop auto-posting to the channel.', { okLabel: 'Disconnect', danger: true })) return;

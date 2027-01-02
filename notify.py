@@ -64,7 +64,7 @@ def _address(recipient: dict, channel: str):
 RESEND_URL = 'https://api.resend.com/emails'
 
 
-def send_email(to: str, subject: str, html: str, text: str):
+def send_email(to: str, subject: str, html: str, text: str, headers: dict = None):
     """Send one email via Resend. Returns Resend's JSON, or None if unset/failed."""
     import requests
     import emails
@@ -74,7 +74,7 @@ def send_email(to: str, subject: str, html: str, text: str):
         return None
     r = requests.post(RESEND_URL, timeout=10, headers={'Authorization': f'Bearer {key}'},
                       json={'from': emails.FROM, 'to': [to], 'subject': subject,
-                            'html': html, 'text': text})
+                            'html': html, 'text': text, **({'headers': headers} if headers else {})})
     return r.json() if r.ok else None
 
 
@@ -187,3 +187,51 @@ def notify(recipients, category: str, payload: dict, event=None) -> list:
                 sent[ch] = send(r, payload)
         results.append(sent)
     return results
+
+
+# ── Announcements (#64) ────────────────────────────────────────────────────────
+
+def _unsub_serializer(secret: str):
+    from itsdangerous import URLSafeSerializer
+    return URLSafeSerializer(secret, salt='unsubscribe-announcements')
+
+
+def unsubscribe_token(secret: str, uid: str) -> str:
+    """Signed, non-expiring token naming the account whose announcement email to stop."""
+    return _unsub_serializer(secret).dumps(uid)
+
+
+def read_unsubscribe_token(secret: str, token: str):
+    """The account id in a token, or None if it's forged/garbled."""
+    from itsdangerous import BadData
+    try:
+        uid = _unsub_serializer(secret).loads(token)
+    except BadData:
+        return None
+    return uid if isinstance(uid, str) and uid else None
+
+
+def announce(event: dict, message: str, host_url: str, secret: str) -> int:
+    """Send an organizer announcement to every active player on their enabled channels.
+    One notify() call per player, since each email carries that player's own unsubscribe
+    link. Returns how many players were tried."""
+    import discord_api
+    import emails
+    base = host_url.rstrip('/')
+    event_url = f"{base}/events/{event.get('id', '')}"
+    title = f"{event.get('name') or 'Event'}: announcement"
+    push = push_payload(event, 'Announcement', message[:178], section='info')
+    n = 0
+    for p in event.get('players') or []:
+        if p.get('dropped'):
+            continue
+        gid, did = p.get('google_id'), discord_api._player_discord_id(p)
+        if not (gid or did):
+            continue
+        payload = {'title': title, 'body': message, 'link': event_url, 'push': push}
+        if gid:   # email needs an account: prefs gate it and the link unsubscribes it
+            unsub = f'{base}/unsubscribe/{unsubscribe_token(secret, gid)}'
+            payload['email'] = emails.announcement(event, message, event_url, unsub)
+        notify([{'google_id': gid, 'discord_id': did}], 'announcements', payload, event=event)
+        n += 1
+    return n

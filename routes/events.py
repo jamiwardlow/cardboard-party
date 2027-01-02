@@ -1729,6 +1729,34 @@ def api_discord_announce(event_id):
     return jsonify({'ok': True})
 
 
+def _event_key() -> str:
+    return request.view_args.get('event_id', '')
+
+
+@events_bp.route('/api/events/<event_id>/announce', methods=['POST'])
+@login_required
+@limiter.limit('5 per hour', key_func=_event_key, deduct_when=lambda r: r.status_code == 202)
+def api_announce(event_id):
+    """Organizer announcement to every active player on the channels each has enabled
+    (push, Discord DM, opt-in email), via notify(). Rate-limited per event, not per user,
+    so co-organizers share one budget. Delivery runs in the background (#64)."""
+    e = get_event(event_id)
+    if not e:
+        return jsonify({'error': 'Not found'}), 404
+    _require_manage(e)
+    message = str((request.get_json(silent=True) or {}).get('message') or '').strip()
+    if not message:
+        return jsonify({'error': 'Write a message first.'}), 400
+    if len(message) > 2000:
+        return jsonify({'error': 'Keep it under 2000 characters.'}), 400
+    import notify
+    from flask import current_app
+    threading.Thread(target=notify.announce, daemon=True,
+                     args=(e, message, request.host_url, current_app.secret_key)).start()
+    _log_action(event_id, 'announce', 'sent an announcement to players')
+    return jsonify({'ok': True}), 202
+
+
 # ── API: edit pairings ─────────────────────────────────────────────────────────
 
 @events_bp.route('/api/events/<event_id>/rounds/<int:round_num>/pairings', methods=['PUT'])

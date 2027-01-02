@@ -276,6 +276,16 @@ Refund policy: {{ event.refund_policy_text }}{% if event.refund_window_end %} (r
     <div class="state"><span class="dot" id="reg-dot"></span><span id="reg-state"></span></div>
     <div class="row"><button class="btn btn-sm" type="button" id="btn-toggle-reg" onclick="toggleRegistration()"></button><button class="link hidden" type="button" id="btn-release-standings" onclick="releaseDelivery('standings')">Release standings</button></div>
   </div>
+  <div class="panel ocard" id="announce-card"><h3>Announcement</h3>
+    <p>Message every player on the channels they've turned on (app, Discord, email).</p>
+    <form onsubmit="event.preventDefault(); sendPlayerAnnouncement()">
+      <textarea id="player-announce-msg" rows="3" maxlength="2000" required aria-label="Announcement"
+                placeholder="e.g. Doors open at 6, round 1 at 6:30."
+                style="width:100%;padding:0.4rem 0.6rem;border:1px solid var(--border);font-size:0.9rem;font-family:inherit"></textarea>
+      <div class="row"><button class="btn btn-sm" type="submit" id="btn-player-announce">Send announcement</button></div>
+    </form>
+    <p id="player-announce-status" class="field-help" role="status"></p>
+  </div>
   <div class="panel ocard"><h3>Discord</h3><div id="discord-role-controls" class="dc"></div></div>
   <div class="panel ocard"><h3>Co-organizers</h3>
     <ul class="colist" id="co-org-list"></ul>

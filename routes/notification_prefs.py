@@ -2,10 +2,10 @@
 (cookie or bearer). Stored prefs only change when the user PUTs; OS-permission or token
 state never rewrites them (#18)."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, render_template, request
 
 from db import get_user_profile, save_user_profile, has_devices
-from notify import CATEGORIES, CHANNELS, LOCKED, effective_prefs
+from notify import CATEGORIES, CHANNELS, LOCKED, effective_prefs, read_unsubscribe_token
 from routes.auth import login_required, get_current_user
 
 prefs_bp = Blueprint('notification_prefs', __name__)
@@ -45,3 +45,18 @@ def put_prefs():
     if updates:
         save_user_profile(uid, {'notification_prefs': updates})   # merge=True deep-merges maps
     return jsonify({'prefs': effective_prefs(get_user_profile(uid).get('notification_prefs'))})
+
+
+@prefs_bp.route('/unsubscribe/<token>', methods=['GET', 'POST'])
+def unsubscribe(token):
+    """Announcement-email unsubscribe (#64). GET shows a confirm page (link scanners
+    prefetch GETs, so it changes nothing); POST, from that page or a mail client's
+    RFC 8058 one-click, turns announcements.email off. The signed token is the auth."""
+    uid = read_unsubscribe_token(current_app.secret_key, token)
+    profile = get_user_profile(uid) if uid else {}
+    if not profile:
+        return render_template('unsubscribe.html', state='invalid'), 404
+    if request.method == 'POST':
+        save_user_profile(uid, {'notification_prefs': {'announcements': {'email': False}}})
+        return render_template('unsubscribe.html', state='done')
+    return render_template('unsubscribe.html', state='confirm')

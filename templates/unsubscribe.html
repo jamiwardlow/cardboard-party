@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Unsubscribe — Cardboard Party{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if state == 'done' %}You’re unsubscribed{% elif state == 'invalid' %}Link not recognised{% else %}Unsubscribe{% endif %}</h1>
+</div>
+<div class="text-panel narrow">
+  {% if state == 'done' %}
+  <p class="about-text">You won’t get organizer announcements by email any more. Registration
+    receipts still arrive, and you can turn announcement email back on in your notification settings.</p>
+  {% elif state == 'invalid' %}
+  <p class="about-text">This unsubscribe link is broken or the account no longer exists.
+    Sign in to change your notification settings.</p>
+  {% else %}
+  <p class="about-text" style="margin-bottom:1rem">Stop getting organizer announcements by email?
+    Push and Discord messages aren’t affected.</p>
+  <form method="post"><button class="btn btn-hero" type="submit">Unsubscribe</button></form>
+  {% endif %}
+</div>
+{% endblock %}

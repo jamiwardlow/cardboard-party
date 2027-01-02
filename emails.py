@@ -92,3 +92,32 @@ def report_notice(report: dict, admin_url: str) -> dict:
             + f'</table><p><a href="{escape(admin_url)}">Open the reports queue</a></p>')
     return {'subject': f"New report: {report['target_type']} ({report['reason']})",
             'html': html, 'text': text}
+
+
+def announcement(event: dict, message: str, event_url: str, unsubscribe_url: str) -> dict:
+    """An organizer's announcement to players (#64). Carries the one-click unsubscribe
+    headers (RFC 8058) plus a visible link, both to the signed /unsubscribe/<token> URL."""
+    name = event.get('name') or 'your event'
+    e = escape
+    paras = ''.join(f'<p style="margin:0 0 12px">{e(line)}</p>'
+                    for line in message.split('\n') if line.strip())
+    html = f'''<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="dark">{_FONTS}<style>body{{margin:0}}</style></head>
+<body><div style="display:none;max-height:0;overflow:hidden">{e(message[:120])}</div>
+<div style="background:#0D0B10;padding:28px 0">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto">
+<tr><td style="background:#17141C;{_RING}padding:26px 28px">
+<div style="font:700 12px {_LAB};letter-spacing:.08em;text-transform:uppercase;color:#A1CA76;margin-bottom:6px">Announcement</div>
+<div style="font:800 30px/1.1 {_DISP};color:#F4F9E4;margin-bottom:18px">{e(name)}</div>
+<div style="font:15px/1.6 {_BODY};color:#F4F9E4">{paras}</div>
+<div style="margin:18px 0 0"><a href="{e(event_url)}" style="display:inline-block;background:#F2E52E;color:#0D0B10;font:700 14px {_LAB};text-transform:uppercase;letter-spacing:.04em;padding:13px 22px;text-decoration:none;border:2px solid #000">Open the event page</a></div>
+</td></tr>
+<tr><td style="padding:20px 28px 0;font:12px/1.6 {_BODY};color:#B8B2C6;text-align:center">You got this because you’re registered for {e(name)} and turned on announcement email.<br>
+<a href="{e(unsubscribe_url)}" style="color:#B8B2C6">Unsubscribe from announcement email</a> · Cardboard Party · cardboardparty.gg</td></tr>
+</table></div></body></html>'''
+    text = (f'Announcement: {name}\n\n{message}\n\nEvent page: {event_url}\n\n--\n'
+            "You got this because you're registered for this event and turned on announcement email.\n"
+            f'Unsubscribe: {unsubscribe_url}\n')
+    return {'subject': f'{name}: announcement', 'html': html, 'text': text,
+            'headers': {'List-Unsubscribe': f'<{unsubscribe_url}>',
+                        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'}}
