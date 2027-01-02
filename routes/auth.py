@@ -11,6 +11,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import os
 import secrets
 import jwt
@@ -922,3 +923,23 @@ def _resolve_pending_admin(user: dict):
     if entry:
         remove_admin(pending_key)
         add_admin(user['id'], user['email'], user['name'])
+
+
+_DEMO_USERNAME = re.compile(r'^demo-[a-z0-9-]{1,40}$')
+
+
+@api_auth_bp.route('/demo', methods=['POST'])
+@limiter.limit('5 per minute')
+def api_demo():
+    """App Reviewer sign-in (#25, #67): username + the DEMO_ACCOUNT_PASSWORD secret, for
+    `demo: true` accounts only. App-only (no web page); 404 when the secret is unset."""
+    secret = get_secret('DEMO_ACCOUNT_PASSWORD')
+    if not secret:
+        return jsonify({'error': 'Not found.'}), 404
+    body = request.get_json(silent=True) or {}
+    username = str(body.get('username') or '').strip().lower()
+    ok = hmac.compare_digest(str(body.get('password') or '').encode(), secret.encode())
+    profile = get_user_profile(username) if ok and _DEMO_USERNAME.match(username) else None
+    if not (profile or {}).get('demo'):
+        return jsonify({'error': 'Wrong username or password.'}), 401
+    return jsonify({'token': issue_token(username)})
