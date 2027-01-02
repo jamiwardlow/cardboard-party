@@ -5,7 +5,7 @@ import { fetchEvent } from '../lib/api';
 import { EventForm } from '../lib/EventForm';
 import { EventDetail } from '../lib/eventView';
 
-// Create (no id) or edit (id) an event. A plain pushed screen: RN <Modal> and presentation: 'modal' draw nothing in this dev build.
+// Create (no id) or edit (id) an event.
 export default function EventFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [e, setE] = useState<EventDetail>();

@@ -19,7 +19,9 @@ const config: ExpoConfig = {
     bundleIdentifier: 'gg.cardboardparty.app',
     supportsTablet: false,
     associatedDomains: ['applinks:cardboardparty.gg'],
-    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+    // EXDevMenuShowFloatingActionButton: the dev-menu gear's overlay window stops RN <Modal> and
+    // modal routes from drawing in dev builds. Shake or Cmd+D still opens the menu.
+    infoPlist: { ITSAppUsesNonExemptEncryption: false, EXDevMenuShowFloatingActionButton: false },
   },
   plugins: [
     'expo-router',
